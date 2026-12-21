@@ -1,35 +1,52 @@
 'use client';
 
-import { Fragment, useMemo, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import { IoClose, IoTrash } from 'react-icons/io5'
 import ConfirmModal from './ConfirmModal';
 
 interface ProfileDrawerProps {
+  groupId: string;
+  isCreator: boolean;
   isOpen: boolean;
   onClose: () => void;
 }
 
 const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
+  groupId,
+  isCreator,
   isOpen,
   onClose
 }) => {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
+  // One dialog at a time: the confirmation opens once the drawer is closed.
+  const confirmNext = useRef(false);
+  const askConfirmation = () => {
+    confirmNext.current = true;
+    onClose();
+  };
+  const afterClose = () => {
+    if (confirmNext.current) setConfirmOpen(true);
+    confirmNext.current = false;
+  };
+
   return (
     <>
-      <ConfirmModal 
+      <ConfirmModal
+        groupId={groupId}
+        isCreator={isCreator}
         isOpen={confirmOpen} 
         onClose={() => setConfirmOpen(false)}
       />
-      <Transition.Root show={isOpen} as={Fragment}>
+      <Transition.Root show={isOpen} as={Fragment} afterLeave={afterClose}>
         <Dialog as="div" className="relative z-50" onClose={onClose}>
           <Transition.Child
             as={Fragment}
-            enter="ease-out duration-500"
+            enter="ease-out duration-200"
             enterFrom="opacity-0"
             enterTo="opacity-100"
-            leave="ease-in duration-500"
+            leave="ease-in duration-200"
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
@@ -41,10 +58,10 @@ const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
               <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
                 <Transition.Child
                   as={Fragment}
-                  enter="transform transition ease-in-out duration-500"
+                  enter="transform transition ease-in-out duration-200"
                   enterFrom="translate-x-full"
                   enterTo="translate-x-0"
-                  leave="transform transition ease-in-out duration-500"
+                  leave="transform transition ease-in-out duration-200"
                   leaveFrom="translate-x-0"
                   leaveTo="translate-x-full"
                 >
@@ -67,14 +84,14 @@ const ProfileDrawer: React.FC<ProfileDrawerProps> = ({
                       <div className="relative mt-6 flex-1 px-4 sm:px-6">
                         <div className="flex flex-col items-center">
                           <div className="flex gap-10 my-8">
-                            <div onClick={() => setConfirmOpen(true)} className="flex flex-col gap-3 items-center cursor-pointer hover:opacity-75">
+                            <button type="button" onClick={askConfirmation} className="flex flex-col gap-3 items-center cursor-pointer hover:opacity-75">
                               <div className="w-10 h-10 bg-neutral-100 rounded-full flex items-center justify-center">
                                 <IoTrash size={20} />
                               </div>
                               <div className="text-sm font-light text-neutral-600">
-                                Delete
+                                {isCreator ? 'Delete' : 'Leave'}
                               </div>
-                            </div>
+                            </button>
                           </div>
                         </div>
                       </div>

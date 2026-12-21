@@ -1,0 +1,17 @@
+# Tests only: GitHub is replaced by a local stand-in.
+# Started by tests/run.sh.
+name: hertz-test
+
+services:
+  fake-github:
+    image: node:24-alpine
+    init: true
+    command: node /server.mjs
+    volumes:
+      - ./tests/fake-github/server.mjs:/server.mjs:ro
+    ports:
+      - "127.0.0.1:4000:4000"
+
+  auth:
+    environment:
+      GOTRUE_EXTERNAL_GITHUB_URL: http://fake-github:4000

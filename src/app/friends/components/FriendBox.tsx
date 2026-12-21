@@ -1,67 +1,37 @@
-import { User } from '@supabase/supabase-js';
-import { User_Relation, UserMetadata } from '@/types/databases.types';
-import { useEffect, useState } from 'react';
-import clsx from 'clsx';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
+import { UserMetadata } from '@/types/databases.types';
 import Avatar from '@/app/components/Avatar';
 import { removeFriend } from '../actions';
 
-interface FriendBoxProps {
-  data: User_Relation
-  onRemove: (idsRelation: any) => void;
-  usersMetadata: UserMetadata[],
-  user: User | null,
-}
+const FriendBox: React.FC<{ friend: UserMetadata }> = ({ friend }) => {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
 
-const FriendBox: React.FC<FriendBoxProps> = ({
-  data,
-  usersMetadata,
-  user,
-  onRemove
-}) => {
-  const [otherUser, setOtherUser] = useState<UserMetadata | null>(null);
-
-  useEffect(() => {
-    const fetchOtherUser = () => {
-      try {
-        const dataUser = user;
-        let otherU = usersMetadata.filter(e => e.id ===data.id_other_user)[0];
-        //let otherU = usersMetadata.filter((m) => m.id === data.id_other_user)[0]; //await getUserById(data.id_other_user);
-        if (data.id_user!==user?.id) {
-          otherU = usersMetadata.filter(e => e.id === data.id_user)[0];
-        }
-        if (otherU) {
-          setOtherUser(otherU);
-        }
-      } catch (error) {
-        console.error('Error fetching user:', error);
-      }
-    };
-    fetchOtherUser();
-  }, [otherUser])
-
-
-  const isOwn = user?.id === data.id_user;
-  const avatar = clsx(isOwn);
-  const body = clsx('flex flex-col gap-2', isOwn && 'items-end');
-
-  const handleRemove = async (id: string) => {
-    const data = await removeFriend(id);
-    onRemove(data);
+  const handleRemove = async () => {
+    setIsLoading(true);
+    const { error } = await removeFriend(friend.id);
+    setIsLoading(false);
+    if (error) {
+      toast.error(error);
+      return;
+    }
+    toast.success(`${friend.user_pseudo} was removed from your friends.`);
+    router.refresh();
   }
 
   return (
-    <div className='top-5 flex justify-between items-center'>
-      <div className={avatar}>
-        <Avatar user={otherUser!} />
-      </div>
-      <div className={body}>
-        <div className="flex items-center gap-1">
-          <div className="text-sm text-gray-500">
-            {otherUser !== null ? otherUser.user_pseudo : ""}
-          </div>
-        </div>
-      </div>
-      <button onClick={() => handleRemove(otherUser!.id)}>
+    <div className="flex items-center gap-3 py-2">
+      <Avatar user={friend} />
+      <div className="flex-1 truncate text-sm text-gray-500">{friend.user_pseudo}</div>
+      <button
+        type="button"
+        disabled={isLoading}
+        onClick={handleRemove}
+        aria-label={`Remove ${friend.user_pseudo}`}
+        className="disabled:opacity-50"
+      >
         delete
       </button>
     </div>

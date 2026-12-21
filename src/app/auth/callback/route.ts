@@ -1,88 +1,61 @@
-import { cookies } from 'next/headers'
-import { NextResponse } from 'next/server'
-import { type CookieOptions, createServerClient } from '@supabase/ssr'
-import { io } from "socket.io-client";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
 import { createClient } from "@/utils/supabase/server";
-import crypto from "node:crypto";
+import { siteUrl } from "@/utils/env";
+import { generateUserKeyPair, isMatchingPair, legacyPrivateKeyCookie, privateKeyCookie } from "@/utils/userKeys";
 
-const generateUserKeyPair = () => {
+const KEY_LIFETIME = 365 * 24 * 60 * 60; // seconds
+
+/** Only allows a page of this site, never another address. */
+const localTarget = (next: string | null) => {
+  const home = new URL("/", siteUrl());
   try {
-    const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
-      modulusLength: 2048,
-      // publicExponent: 0x10101,
-      publicKeyEncoding: {
-        type: 'spki',
-        format: 'pem'
-      },
-      privateKeyEncoding: {
-        type: 'pkcs8',
-        format: 'pem',
-      }
-    });
-
-    return { publicKey, privateKey };
-  } catch (error) {
-    console.error("Error generating key pair:", error);
-    throw error;
+    const target = new URL(next ?? "/", home);
+    return target.origin === home.origin ? target : home;
+  } catch {
+    return home;
   }
 };
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url)
-  const code = searchParams.get('code')
-  // if "next" is in param, use it as the redirect URL
-  const next = searchParams.get('next') ?? '/'
+  const { searchParams } = new URL(request.url);
+  const code = searchParams.get("code");
+  const failure = NextResponse.redirect(`${siteUrl()}/error`);
+  if (!code) return failure;
 
-  if (code) {
-    const cookieStore = cookies()
-    const supabase = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set(name: string, value: string, options: CookieOptions) {
-            cookieStore.set({ name, value, ...options })
-          },
-          remove(name: string, options: CookieOptions) {
-            cookieStore.delete({ name, ...options })
-          },
-        },
-      }
-    )
-    const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (!error) {
-      const response = NextResponse.redirect(`${origin}${next}`, { status: 302 });
-        const supabase = createClient(cookieStore);
-        const { privateKey, publicKey } = generateUserKeyPair();
-
-        const user = (await supabase.auth.getUser()).data.user;
-        const { error } = await supabase.schema("public").from('users').update({ public_key: publicKey }).eq('id', user?.id);
-
-        if (error) {
-          console.error("Error saving public key to Supabase database:", error.message);
-        } else {
-          //console.log("Public key saved successfully to Supabase database!");
-        }
-
-        //console.log("End of socket call");
-        let date = new Date();
-        const time = date.getTime();
-        const expireTime = time + 30 * 24 * 60 * 60 * 1000; // 1 month
-        date.setTime(expireTime);
-        // @ts-ignore
-        response.cookies.set('privateKey', privateKey.toString('utf8'), {
-          path: "/",
-          expires: date,
-          secure: true,
-          httpOnly: true,
-        })
-      return response;
-    }
+  const cookieStore = cookies();
+  const supabase = createClient(cookieStore);
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) {
+    console.error("Sign-in failed:", error.message);
+    return failure;
   }
 
-  // return the user to an error page with instructions
-  return NextResponse.redirect(`${origin}/auth/auth-code-error`)
+  const userId = data.user.id;
+  const { data: profile } = await supabase.from("users").select("public_key").eq("id", userId).single();
+
+  // Keep the key pair of this device when it is still the current one.
+  // A new pair makes all earlier messages unreadable.
+  const known = [privateKeyCookie(userId), legacyPrivateKeyCookie].map((name) => cookieStore.get(name)?.value);
+  let privateKey = known.find((key) => key && profile?.public_key && isMatchingPair(key, profile.public_key));
+
+  if (!privateKey) {
+    const pair = generateUserKeyPair();
+    const { error: saveError } = await supabase.from("users").update({ public_key: pair.publicKey }).eq("id", userId);
+    if (saveError) {
+      console.error("Saving the public key failed:", saveError.message);
+      return failure;
+    }
+    privateKey = pair.privateKey;
+  }
+
+  const response = NextResponse.redirect(localTarget(searchParams.get("next")));
+  response.cookies.set(privateKeyCookie(userId), privateKey, {
+    path: "/",
+    maxAge: KEY_LIFETIME,
+    httpOnly: true,
+    sameSite: "lax",
+    secure: siteUrl().startsWith("https:"),
+  });
+  return response;
 }

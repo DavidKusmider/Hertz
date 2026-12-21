@@ -1,70 +1,32 @@
-'use server'
+"use server";
 
-import { createClient } from "@/utils/supabase/server";
-import { User } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { getAuthUser } from "../conversations/actions";
+import { createClient } from "@/utils/supabase/server";
+import { ActionResult } from "@/types/databases.types";
 
-export async function addFriend(newFriend : any) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const user = await getAuthUser();
-  try {
-    const { error } = await supabase
-      .from('user_relation')
-      .insert({ id_user: user.user?.id, id_other_user: newFriend.members.value, state_relation: 0})
-    if (error) {
-      throw new Error(error.message);
-    }
-    return {id1: user.user?.id, id2: newFriend.members.value};
-  } catch(error) {
-    console.error('Error inserting new relation between:',user,' and ',newFriend);
-    console.error(error);
-    return null;
-  } 
+const UNIQUE_VIOLATION = "23505";
+
+export async function addFriend(friendId: string): Promise<ActionResult> {
+  const { error } = await createClient(cookies())
+    .from("user_relation")
+    .insert({ id_other_user: friendId, state_relation: 0 });
+  if (error?.code === UNIQUE_VIOLATION) return { error: "This person is already in your friends." };
+  if (error) {
+    console.error("addFriend:", error.message);
+    return { error: "This friend could not be added." };
+  }
+  return { error: null };
 }
 
-export async function removeFriend(otherUserId : string) {
-    const cookieStore = cookies();
-    const supabase = createClient(cookieStore);
-    const user = await getAuthUser();
-    const userId = user.user?.id;
-    try {
-      const { error } = await supabase
-        .from('user_relation')
-        .delete()
-        .or(`and(id_user.eq.${userId},id_other_user.eq.${otherUserId}),and(id_user.eq.${otherUserId},id_other_user.eq.${userId})`);
-      if (error) {
-        throw new Error(error.message);
-      }
-      //console.log('Void',{id1: userId, id2: otherUserId})
-      return {id1: userId, id2: otherUserId};
-    } catch(error) {
-      console.error('Error deleting relation between:',userId,' and ',otherUserId);
-      console.error(error);
-      return null;
-    } 
+export async function removeFriend(friendId: string): Promise<ActionResult> {
+  // The database only shows relations of the signed-in user, whatever the side.
+  const supabase = createClient(cookies());
+  const sides = ["id_user", "id_other_user"] as const;
+  const results = await Promise.all(sides.map((side) => supabase.from("user_relation").delete().eq(side, friendId)));
+  const failed = results.find((result) => result.error);
+  if (failed) {
+    console.error("removeFriend:", failed.error?.message);
+    return { error: "This friend could not be removed." };
   }
-
-  export async function getRelationsUser(user: User | null) {
-    const cookieStore = cookies();
-    const supabase = createClient(cookieStore);
-    //console.log("USER.ID r: ", user?.id);
-  
-    try {
-      const userId = user?.id;
-      const { data, error } = await supabase
-        .from('user_relation')
-        .select()
-        .or(`id_user.eq.${userId},id_other_user.eq.${userId}`);
-      if (error) {
-        throw new Error(error.message);
-      }
-      //console.log("DATA relation: ", data);
-  
-      return data;
-    } catch (error) {
-      console.error('Error fetching user relations getRelationsUser:');
-      return null;
-    }
-  }
+  return { error: null };
+}

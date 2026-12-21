@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MdOutlineGroupAdd } from 'react-icons/md';
 import clsx from "clsx";
 
@@ -8,39 +8,20 @@ import useConversation from "@/app/hooks/useConversation";
 import GroupChatModal from "@/app/components/modals/GroupChatModal";
 import ConversationBox from "./ConversationBox";
 import { User } from "@supabase/supabase-js";
-import { Group, User_Group, User_Relation, UserMetadata } from "@/types/databases.types";
+import { Group, User_Group, UserMetadata } from "@/types/databases.types";
 
 
 interface ConversationListProps {
-  initialItems: any[];
-  users: User[];
-  title?: string;
-  currentUser: User | null;
-  groups: Group[];
-  friends: User_Relation[],
+  items: Group[];
+  currentUser: User;
   usersMetadata: UserMetadata[],
   userGroupsData: User_Group[],
 }
 
-const ConversationList: React.FC<ConversationListProps> = ({
-  initialItems,
-  users,
-  currentUser,
-  groups,
-  friends,
-  usersMetadata,
-  userGroupsData
-}) => {
-  const [items, setItems] = useState(initialItems);
+const ConversationList: React.FC<ConversationListProps> = ({ items, currentUser, usersMetadata, userGroupsData }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [usersM, setUsersM] = useState<UserMetadata[]>([]);
 
   const { conversationId, isOpen } = useConversation();
-
-  useEffect(() => {
-
-    setItems(initialItems);
-  }, [initialItems]);
 
   const closeModal = () => {
     setIsModalOpen(false)
@@ -50,31 +31,26 @@ const ConversationList: React.FC<ConversationListProps> = ({
       <GroupChatModal
         isOpen={isModalOpen}
         onClose={closeModal}
-        currentUser={currentUser}
-        groups={groups}
-        friends={friends}
-        usersMetadata={usersMetadata}
-        userGroupsData={userGroupsData}
+        people={usersMetadata.filter((person) => person.id !== currentUser.id)}
       />
       <aside className={clsx(`
         fixed 
-        inset-y-0 
-        pb-20
-        lg:pb-0
+        top-20
+        bottom-20
         lg:left-0
-        lg:top-16 
-        lg:w-[25rem] 
+                lg:w-[25rem] 
         lg:block
         border-r 
         border-gray-200 
-        max-h-[80%]
       `, isOpen ? 'hidden' : 'block w-full left-0')}>
-        <div className="px-5 h-[100%]">
+        <div className="px-5 h-full flex flex-col">
           <div className="flex justify-between mb-4 pt-4">
             <div className="text-2xl font-bold text-neutral-800">
               Groups
             </div>
-            <div
+            <button
+              type="button"
+              aria-label="New group"
               onClick={() => setIsModalOpen(true)}
               className="
                 rounded-full 
@@ -87,9 +63,9 @@ const ConversationList: React.FC<ConversationListProps> = ({
               "
             >
               <MdOutlineGroupAdd size={20} />
-            </div>
+            </button>
           </div>
-          <div className="overflow-y-auto lg:h-[90%] h-[120%]">
+          <div className="overflow-y-auto flex-1">
             {items.map((item) => {
               const groupUsers = userGroupsData
                 .filter((userGroup) => userGroup.id_group === item.id)
@@ -101,11 +77,10 @@ const ConversationList: React.FC<ConversationListProps> = ({
 
               return (
                 <ConversationBox
-                  name={item.group_name}
                   key={item.id}
-                  data={item}
+                  group={item}
+                  members={groupUsersMetadata}
                   selected={conversationId === item.id}
-                  usersM={groupUsersMetadata}
                 />
               );
             })}

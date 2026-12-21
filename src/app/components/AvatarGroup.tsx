@@ -1,7 +1,6 @@
 'use client';
 
-import Image from "next/image";
-import { User } from "../types";
+import AvatarImage from "./AvatarImage";
 import { UserMetadata } from "@/types/databases.types";
 
 interface AvatarGroupProps {
@@ -33,11 +32,7 @@ const AvatarGroup: React.FC<AvatarGroupProps> = ({
             w-[21px]
             ${positionMap[index as keyof typeof positionMap]}
           `}>
-          <Image
-            fill
-            src={user.user_profile_picture || '/images/placeholder.jpg'}
-            alt="Avatar"
-          />
+          <AvatarImage user={user} />
         </div>
       ))}
     </div>

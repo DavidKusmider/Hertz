@@ -35,11 +35,23 @@ npm install
 
 ## Construction et Exécution
 
-Pour exécuter l'instance Next (serveur et client), utilisez la commande :
+Avec Docker (base de données et authentification incluses) :
+
+1. Créer une « OAuth App » sur <https://github.com/settings/developers>, avec l'URL de retour `http://localhost:8000/auth/v1/callback`.
+2. Mettre `GITHUB_CLIENT_ID` et `GITHUB_CLIENT_SECRET` dans un fichier `.env` (voir [.env.example](./.env.example)).
+3. Ajouter les secrets générés, puis lancer le tout :
 
 ```bash
-node socket.js
+node tools/generate-secrets.mjs >> .env
 ```
+
+```bash
+docker compose up -d --build --wait
+```
+
+Le site est sur <http://localhost:3000>.
+
+Sans Docker, avec un projet Supabase (`NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` dans `.env`) : `npm run dev`. Le HTTPS est facultatif : il s'active si `certificates/private-key.pem` et `certificates/certificate.pem` existent, avec `SITE_URL=https://localhost:3000`.
 
 ## Contributeurs
 

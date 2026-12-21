@@ -1,331 +1,102 @@
 "use server";
 
-import { createClient } from '@/utils/supabase/server';
-import { cookies } from 'next/headers';
-import { User } from '@supabase/supabase-js';
-import { Group, User_Group, UserMetadata } from '@/types/databases.types';
-import { Message } from '@/types/databases.types';
+import { cookies } from "next/headers";
+import { createClient } from "@/utils/supabase/server";
+import { ActionResult, Group, Message, User_Group, User_Relation, UserMetadata } from "@/types/databases.types";
 
-export async function insertMessage(nMessage: Message, conversationId: string, user: User | null) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
+const MAX_GROUP_NAME = 80;
+const MAX_ENCRYPTED_LENGTH = 200_000;
 
-  //console.log("Inserting message", nMessage);
+const db = () => createClient(cookies());
 
-  if (user !== null) {
-    //console.log("With user");
-    const { error } = await supabase.from("message").insert({
-      content: nMessage.content,
-      id_user: user.id,
-      id_group: conversationId,
-    });
-    if (error !== null) {
-      //console.log("insertMessage with user id:\n");
-      console.log(error);
-    }
-  } else {
-    //console.log("Without user");
-    const { error } = await supabase
-      .from("message")
-      .insert({
-        content: nMessage.content,
-        id_group: conversationId,
-      });
-    if (error !== null) {
-      //console.log("insertMessage without user id:\n");
-      console.log(error);
-    }
-  }
-}
-
-export async function insertMessageBis(nMessage: Message, conversationId: string, user: User | null) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-
-  //console.log("Inserting messageBis", nMessage);
-
-  if (user !== null) {
-    //console.log("With user");
-    const { error } = await supabase.from("message_bis").insert({
-      content: nMessage.content,
-      id_user: user.id,
-      id_group: conversationId,
-    });
-    if (error !== null) {
-      //console.log("insertMessageBis with user id:\n");
-      console.log(error);
-    }
-  } else {
-    //console.log("Without user");
-    const { error } = await supabase
-      .from("message_bis")
-      .insert({
-        content: nMessage.content,
-        id_group: conversationId,
-      });
-    if (error !== null) {
-      //console.log("insertMessage without user id:\n");
-      console.log(error);
-    }
-  }
-}
-
-export async function getGroupsUserByUserId(user: User | null) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  //console.log("USER.ID : ", user?.id);
-
-  try {
-    const { data, error } = await supabase
-      .from('group')
-      .select(`id, created_at, group_name, id_user_creator, user_group!inner(id)`).eq('user_group.id_user', user?.id);
-    if (error) {
-      throw new Error(error.message);
-    }
-    //console.log("DATA : ", data);
-
-
-    return data;
-  } catch (error) {
-    console.error('Error fetching user groups getGroupsUser:');
-    return null;
-  }
-}
-
-export async function getUsersByUsername(username: string): Promise<User[]> {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-
-  try {
-    const { data, error } = await supabase
-      .from('users')
-      .select()
-      .ilike('user_pseudo', `%${username}%`); // Utiliser ilike pour une recherche insensible à la casse
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    //console.log("DATA USERNAME SEARCH: ", data);
-    return data || [];
-  } catch (error) {
-    console.error('Error fetching users by username:', error);
-    return [];
-  }
-}
-
-export async function getUserById(id: string): Promise<User | null> {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-
-  try {
-    const { data, error } = await supabase
-      .from('users')
-      .select()
-      .eq('id', id);
-    if (error) {
-      throw new Error(error.message);
-    }
-    return data[0];
-  } catch (error) {
-    console.error('Error fetching users by username:', error);
-    return null;
-  }
-}
-
-export async function createGroup(name: string, members: UserMetadata[], user: User | null): Promise<void> {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const groupData: Group = {
-    group_name: name,
-    id_user_creator: user?.id!
-  }
-  try {
-    // Insérer le nouveau groupe dans la table "groups"
-    const { data, error } = await supabase
-      .schema("public")
-      .from('group')
-      .insert(groupData)
-      .select();
-
-    if (error) {
-      throw new Error(error.message);
-    }
-
-    // Insérer les membres du groupe dans la table de liaison "user_group"
-    const groupId = data[0].id; // Récupérer l'ID du groupe créé
-    const memberInserts = members.map(memberId => ({
-      id_group: groupId,
-      id_user: memberId.id
-    }));
-    {
-      const groupData: User_Group = {
-        id_user: user?.id!,
-        id_group: groupId
-      }
-      const { data, error } = await supabase
-        .from('user_group')
-        .insert(memberInserts)
-        .select();
-    }
-  } catch (error) {
-    console.error('Error creating group:', error);
-    throw new Error('Error creating group');
-  }
-}
-
-export async function getRelationsUser(user: User | null) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  //console.log("USER.ID r: ", user?.id);
-
-  try {
-    const userId = user?.id;
-    const { data, error } = await supabase
-      .from('user_relation')
-      .select()
-      .or(`id_user.eq.${userId},id_other_user.eq.${userId}`);
-    if (error) {
-      throw new Error(error.message);
-    }
-    //console.log("DATA relation: ", data);
-
-    return data;
-  } catch (error) {
-    console.error('Error fetching user relations getRelationsUser:');
-    return [];
-  }
-}
-
-// Fetch all of 'message' table
-export async function getAllMessages(user: User | null, conversationId: any) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  if (user !== null) {
-    const { data, error } = await supabase.from("message").select().eq("id_group", conversationId).order("id");
-    if (error != null) {
-      console.log("getAllMessages:\n" + error);
-    }
-    if (data) {
-      return data;
-    }
-    return [];
-  }
-  return [];
-}
-
-// Fetch all of 'message_bis' table
-export async function getAllMessagesBis(conversationId: any) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-
-  const { data, error } = await supabase.from("message_bis").select().eq("id_group", conversationId).order("id");
-  if (error != null) {
-    console.log("getAllMessagesBis:\n" + error);
-  }
-  if (data) {
-    return data;
-  }
-  return [];
+/** Logs a database error and returns the rows, or an empty list. */
+function rows<T>(label: string, { data, error }: { data: any; error: { message: string } | null }): T[] {
+  if (error) console.error(`${label}: ${error.message}`);
+  return data ?? [];
 }
 
 export async function getAuthUser() {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const { data } = await supabase.auth.getUser();
-
+  const { data } = await db().auth.getUser();
   return data;
 }
 
-// Fetch all of 'users' table
+// The row level security rules of the database limit what each query returns.
+
 export async function getUsersMetadata() {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const { data, error } = await supabase.schema("public").from("users").select();
-  if (error !== null) {
-    console.log(error);
-  }
-  if (data) {
-    return data;
-  }
-  return [];
+  return rows<UserMetadata>("getUsersMetadata", await db().from("users").select().order("user_pseudo"));
 }
 
-// Fetch all of 'group' table
 export async function getAllGroups() {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const { data, error } = await supabase.from("group").select();
-  if (error != null) {
-    console.log("getAllGroups:\n" + error);
-  }
-  if (data) {
-    return data;
-  }
-  return [];
+  return rows<Group>("getAllGroups", await db().from("group").select().order("created_at", { ascending: false }));
 }
 
-// Fetch all of 'user_group' table
 export async function getAllUserGroup() {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const { data, error } = await supabase.from("user_group").select();
-  if (error != null) {
-    console.log("getAllUserGroup:\n" + error);
-  }
-  if (data) {
-    return data;
-  }
-  return [];
+  return rows<User_Group>("getAllUserGroup", await db().from("user_group").select());
 }
 
-// Fetch all of 'user_relation' table
 export async function getAllUserRelation() {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const { data, error } = await supabase.from("user_relation").select();
-  if (error != null) {
-    console.log("getAllUserRelation:\n" + error);
-  }
-  if (data) {
-    return data;
-  }
-  return [];
-}
-export async function getUserGroupFromIdGroup(id: string) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const { data, error } = await supabase.schema("public").from("user_group").select().eq("id_group", id);
-  if (error !== null) {
-    console.log(error);
-  }
-  if (data) {
-    return data;
-  }
-  return [];
+  return rows<User_Relation>("getAllUserRelation", await db().from("user_relation").select().order("created_at"));
 }
 
-export async function getAllUsers() {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const { data, error } = await supabase.schema("public").from("users").select();
-  if (error !== null) {
-    console.log(error);
-  }
-  if (data) {
-    return data;
-  }
-  return [];
+export async function getGroup(groupId: string) {
+  return rows<Group>("getGroup", await db().from("group").select().eq("id", groupId))[0];
 }
 
-export async function getGroupFromIdGroup(idGroup: string, idUser: string) {
-  const cookieStore = cookies();
-  const supabase = createClient(cookieStore);
-  const { data, error } = await supabase.schema("public").from("group").select('*, user_group ( id_user, id_group)').eq('id', idGroup).eq('user_group.id_group', idGroup).eq('user_group.id_user', idUser);
-  if (error !== null) {
-    console.log(error);
+export async function getGroupMembers(groupId: string) {
+  return rows<User_Group>("getGroupMembers", await db().from("user_group").select().eq("id_group", groupId));
+}
+
+export async function getAllMessages(groupId: string) {
+  return rows<Message>("getAllMessages", await db().from("message").select().eq("id_group", groupId).order("id"));
+}
+
+/** Saves an encrypted message and returns the stored row, or null. */
+export async function insertMessage(content: string, groupId: string): Promise<Message | null> {
+  if (typeof content !== "string" || content.length > MAX_ENCRYPTED_LENGTH) return null;
+  return rows<Message>("insertMessage", await db().from("message").insert({ content, id_group: groupId }).select())[0] ?? null;
+}
+
+export async function createGroup(name: string, memberIds: string[]): Promise<ActionResult> {
+  const { user } = await getAuthUser();
+  if (!user) return { error: "Your session has expired. Please sign in again." };
+
+  const groupName = String(name ?? "").trim();
+  if (!groupName) return { error: "Please enter a group name." };
+  if (groupName.length > MAX_GROUP_NAME) return { error: `The name is limited to ${MAX_GROUP_NAME} characters.` };
+
+  const supabase = db();
+  const { data: group, error } = await supabase.from("group").insert({ group_name: groupName }).select().single();
+  if (error) {
+    console.error("createGroup:", error.message);
+    return { error: "The group could not be created." };
   }
-  if (data) {
-    return data;
+
+  // The creator is always a member.
+  const members = Array.from(new Set([user.id, ...memberIds]));
+  const { error: memberError } = await supabase
+    .from("user_group")
+    .insert(members.map((id_user) => ({ id_group: group.id, id_user })));
+  if (memberError) {
+    console.error("createGroup members:", memberError.message);
+    await supabase.from("group").delete().eq("id", group.id);
+    return { error: "The members could not be added." };
   }
-  return [];
+  return { error: null };
+}
+
+/** The creator deletes the group for everyone. The other members leave it. */
+export async function deleteConversation(groupId: string): Promise<ActionResult> {
+  const { user } = await getAuthUser();
+  const group = await getGroup(groupId);
+  if (!user || !group) return { error: "This conversation no longer exists." };
+
+  const { error } =
+    group.id_user_creator === user.id
+      ? await db().from("group").delete().eq("id", groupId)
+      : await db().from("user_group").delete().eq("id_group", groupId).eq("id_user", user.id);
+  if (error) {
+    console.error("deleteConversation:", error.message);
+    return { error: "The conversation could not be deleted." };
+  }
+  return { error: null };
 }

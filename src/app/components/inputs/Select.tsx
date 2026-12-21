@@ -2,13 +2,17 @@
 
 import ReactSelect from 'react-select'
 
+interface Option {
+  value: string;
+  label: string;
+}
+
 interface SelectProps {
   label: string;
-  value?: Record<string, any>;
-  onChange: (value: Record<string, any>) => void;
-  options: Record<string, any>[];
+  value: Option | null;
+  onChange: (value: Option | null) => void;
+  options: Option[];
   disabled?: boolean;
-  multi?: boolean;
 }
 
 const Select: React.FC<SelectProps> = ({
@@ -17,14 +21,11 @@ const Select: React.FC<SelectProps> = ({
   onChange,
   options,
   disabled,
-  multi,
 }) => {
-  if (multi == null) {
-    multi = true;
-  }
   return (
     <div className="z-[100]">
       <label
+        htmlFor="select"
         className="
           block 
           text-sm 
@@ -40,7 +41,8 @@ const Select: React.FC<SelectProps> = ({
           isDisabled={disabled}
           value={value}
           onChange={onChange}
-          isMulti={multi}
+          inputId="select"
+          instanceId="select"
           options={options}
           menuPortalTarget={document.body}
           styles={{

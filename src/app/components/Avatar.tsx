@@ -1,11 +1,10 @@
 'use client';
 
-import Image from "next/image";
-import { User } from "@supabase/supabase-js";
+import AvatarImage from "./AvatarImage";
 import { UserMetadata } from "@/types/databases.types";
 
 interface AvatarProps {
-  user: UserMetadata;
+  user?: UserMetadata;
 }
 
 const Avatar: React.FC<AvatarProps> = ({ user }) => {
@@ -24,11 +23,7 @@ const Avatar: React.FC<AvatarProps> = ({ user }) => {
         md:h-11 
         md:w-11
       ">
-        <Image
-          fill
-          src={user != null ? user.user_profile_picture : '/images/placeholder.jpg'}
-          alt="Avatar"
-        />
+        <AvatarImage user={user} />
       </div>
       {isActive ? (
         <span

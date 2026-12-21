@@ -2,26 +2,27 @@
 
 import { HiChevronLeft } from 'react-icons/hi'
 import { HiEllipsisHorizontal } from 'react-icons/hi2';
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 
 import ProfileDrawer from "./ProfileDrawer";
-import {User_Group} from "@/types/databases.types";
+import { Group } from "@/types/databases.types";
 
 interface HeaderProps {
-  name: string,
-  userGroupData : User_Group[],
+  group: Group,
+  memberCount: number,
+  isCreator: boolean,
 }
 
-const Header: React.FC<HeaderProps> = ({ name, userGroupData }) => {
+const Header: React.FC<HeaderProps> = ({ group, memberCount, isCreator }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const statusText = useMemo(() => {
-    return `${userGroupData.length} members`;
-  }, [userGroupData.length]);
+  const statusText = `${memberCount} ${memberCount === 1 ? 'member' : 'members'}`;
 
   return (
   <>
-    <ProfileDrawer 
+    <ProfileDrawer
+      groupId={group.id}
+      isCreator={isCreator}
       isOpen={drawerOpen}
       onClose={() => setDrawerOpen(false)}
     />
@@ -42,7 +43,8 @@ const Header: React.FC<HeaderProps> = ({ name, userGroupData }) => {
     >
       <div className="flex gap-3 items-center">
         <Link
-          href="/conversations" 
+          href="/conversations"
+          aria-label="Back to the conversations"
           className="
             lg:hidden 
             block 
@@ -54,18 +56,16 @@ const Header: React.FC<HeaderProps> = ({ name, userGroupData }) => {
         >
           <HiChevronLeft size={32} />
         </Link>
-        {/*{(*/}
-        {/*    <AvatarGroup users={conversation.users}/>*/}
-        {/*)}*/}
         <div className="flex flex-col">
-          <div>{name}</div>
+          <div>{group.group_name}</div>
           <div className="text-sm font-light text-neutral-500">
             {statusText}
           </div>
         </div>
       </div>
-      <HiEllipsisHorizontal
-        size={32}
+      <button
+        type="button"
+        aria-label="Conversation options"
         onClick={() => setDrawerOpen(true)}
         className="
           text-sky-500
@@ -73,7 +73,9 @@ const Header: React.FC<HeaderProps> = ({ name, userGroupData }) => {
           hover:text-sky-600
           transition
         "
-      />
+      >
+        <HiEllipsisHorizontal size={32} />
+      </button>
     </div>
     </>
   );

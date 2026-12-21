@@ -17,7 +17,7 @@ export default async function Home() {
                         <h2 className="mt-6 text-center text-3xl font-bold tracking-tight text-gray-900">
                             Sign in to your account
                         </h2>
-                        <LoginButton user={data.user}/>
+                        <LoginButton/>
                     </div>
                 </div>
                 :
@@ -26,7 +26,7 @@ export default async function Home() {
                     <Link href="/conversations"
                           className="py-2 px-4 max-w-md flex justify-center items-center bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 focus:ring-offset-blue-200 text-white w-full transition ease-in duration-200 text-center text-base font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 rounded-lg">Go
                         to conversations</Link>
-                    <LogoutButton user={data.user}/>
+                    <LogoutButton/>
                 </div>
                 </div>
             }

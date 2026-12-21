@@ -1,19 +1,20 @@
 'use client';
 
-import DesktopItem from "./DesktopItem";
-import useRoutes from "@/app/hooks/useRoutes";
-import { useContext, useEffect, useState } from "react";
-import Avatar from "../Avatar";
-import ConversationList from "@/app/conversations/components/ConversationList";
+import clsx from "clsx";
+import { useContext, useEffect } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { User } from "@supabase/supabase-js"
-import { Group, User_Group, User_Relation, UserMetadata } from "@/types/databases.types"
+import DesktopItem from "./DesktopItem";
+import Avatar from "../Avatar";
+import useRoutes from "@/app/hooks/useRoutes";
 import useConversation from "@/app/hooks/useConversation";
-import { usePathname } from "next/navigation";
+import ConversationList from "@/app/conversations/components/ConversationList";
 import FriendList from "@/app/friends/components/FriendList";
 import { SocketContext } from "@/app/conversations/socketContext";
+import { Group, User_Group, User_Relation, UserMetadata } from "@/types/databases.types"
 
 interface DesktopSidebarProps {
-  currentUser: User | null;
+  currentUser: User;
   groups: Group[];
   friends: User_Relation[],
   usersMetadata: UserMetadata[],
@@ -28,152 +29,65 @@ const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   userGroupsData
 }) => {
   const routes = useRoutes();
-  const [isOpen, setIsOpen] = useState(false);
-  const [conversations, setConversations] = useState<Group[]>([]);
-  const [groupsTemp, setGroupsTemp] = useState<Group[]>(groups);
-  const [userGroupsLink, setUserGroups] = useState(userGroupsData);
-  const [relations, setRelations] = useState(friends);
-  const [user, setUser] = useState<User | null>(currentUser);
-
-  const { conversationId } = useConversation();
+  const router = useRouter();
   const pathname = usePathname();
-  let users: User[] = [];
-
-  const userMeta = currentUser
-    ? usersMetadata.find((userMetadata) => userMetadata.id === currentUser.id)
-    : undefined;
-
+  const { isOpen: isConversationOpen } = useConversation();
   const socket = useContext(SocketContext);
-  if (user) {
-    users = [user];
-  }
-
-  socket.on("update_group", (newUserGroup: User_Group[], newGroups: Group[]) => {
-    setGroupsTemp(newGroups);
-    setUserGroups(newUserGroup);
-  });
 
   useEffect(() => {
-    const userGroups: Group[] = [];
-    groupsTemp.forEach((g) => {
-      const groupsFiltered = userGroupsLink.filter((m) => m.id_group === g.id);
-      groupsFiltered.forEach((f) => {
-        if (f.id_user === user?.id && !userGroups.includes(g)) {
-          userGroups.push(g);
-        }
-      });
-    });
-    if (userGroups.length > 0) {
-      setConversations(userGroups);
-    }
-  }, [groupsTemp, user?.id, userGroupsLink]);
+    const reload = () => router.refresh();
+    socket.on("groups_changed", reload);
+    return () => {
+      socket.off("groups_changed", reload);
+    };
+  }, [socket, router]);
 
-
-  useEffect(() => {
-    const userRelations = friends.filter((f) => f.id_user === user?.id);
-    if (userRelations.length > 0) {
-      setRelations(userRelations);
-    }
-  }, [friends, user]);
-  //console.log("currentUser: ", {currentUser});
+  const conversations = groups.filter((group) =>
+    userGroupsData.some((link) => link.id_group === group.id && link.id_user === currentUser.id)
+  );
 
   return (
-    <>
-      {/* <SettingsModal currentUser={currentUser} isOpen={isOpen} onClose={() => setIsOpen(false)} /> */}
-      <div className="
-        hidden
-        lg:fixed
-        lg:inset-y-0
-        lg:left-0
-        lg:z-40
-        lg:w-[25rem]
-        xl:px-6
-        lg:overflow-y-auto
-        lg:pb-4
-        lg:flex
-        lg:flex-col
-        justify-between
-      ">
-        <nav className="mt-4 flex flex-row justify-between">
-          <div className="flex flex-row items-center space-y-1 space-x-10 m-auto">
-            {routes.map((item) => (
-              <DesktopItem
-                key={item.label}
-                href={item.href}
-                label={item.label}
-                icon={item.icon}
-                active={item.active}
-                onClick={item.onClick}
-              />
-            ))}
-          </div>
-        </nav>
-        {(pathname === '/conversations' || !!conversationId) ? (
-          <div className="absolute top-20 left-5">
-            <div>
-              <ConversationList
-                users={users}
-                title="Messages"
-                initialItems={conversations}
-                currentUser={currentUser}
-                groups={groups}
-                friends={friends}
-                usersMetadata={usersMetadata}
-                userGroupsData={userGroupsLink}
-              // initialItems={[{ id: '1', name: 'Test', users: users, messages: [] }]}
-              // initialItems={groupsTest}
-              />
-            </div>
-          </div>
-        ) : (pathname === '/friends') ? (
-          <div className="absolute top-20 left-5">
-            <div>
-              <FriendList
-                initialItems={relations}
-                users={users}
-                usersMetadata={usersMetadata}
-                user={user}
-                title="Friend"
-              />
-            </div>
-          </div>
-        ) : (pathname === '/notifications') ? (
-          <div className="absolute top-20 left-5">
-            <div className="text-2xl font-bold text-neutral-800">
-              Notifications
-            </div>
-          </div>
-        ) :
-          (
-            <div className="absolute top-20 left-5">
-              <div>
-                <ConversationList
-                  users={users}
-                  title="Messages"
-                  initialItems={conversations}
-                  currentUser={currentUser}
-                  groups={groups}
-                  friends={friends}
-                  usersMetadata={usersMetadata}
-                  userGroupsData={userGroupsLink}
-                // initialItems={[{ id: '1', name: 'Test', users: users, messages: [] }]}
-                // initialItems={groupsTest}
-                />
-              </div>
-            </div>
-          )
-        }
-        <div className="mt-4 flex flex-col justify-between items-center">
-          <div
-            onClick={() => setIsOpen(true)}
-            className="cursor-pointer hover:opacity-75 transition"
-          >
-            <Avatar user={userMeta!} />
-
-          </div>
+    <div className={clsx(`
+      fixed
+      inset-y-0
+      left-0
+      z-40
+      w-full
+      lg:w-[25rem]
+      xl:px-6
+      overflow-y-auto
+      pb-4
+      lg:flex
+      flex-col
+      justify-between
+      bg-white
+    `, isConversationOpen ? 'hidden' : 'flex')}>
+      <nav className="mt-4 flex flex-row justify-between" aria-label="Main">
+        <div className="flex flex-row items-center space-x-10 m-auto">
+          {routes.map((item) => <DesktopItem key={item.label} {...item} />)}
         </div>
+      </nav>
+
+      {pathname === '/friends' ? (
+        <FriendList relations={friends} usersMetadata={usersMetadata} user={currentUser} />
+      ) : pathname === '/notifications' ? (
+        <div className="absolute top-20 left-5 text-2xl font-bold text-neutral-800">
+          Notifications
+        </div>
+      ) : (
+        <ConversationList
+          items={conversations}
+          currentUser={currentUser}
+          usersMetadata={usersMetadata}
+          userGroupsData={userGroupsData}
+        />
+      )}
+
+      <div className="mt-4 flex flex-col justify-between items-center">
+        <Avatar user={usersMetadata.find((person) => person.id === currentUser.id)} />
       </div>
-    </>
+    </div>
   );
 }
+
 export default DesktopSidebar;

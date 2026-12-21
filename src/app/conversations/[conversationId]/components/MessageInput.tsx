@@ -27,7 +27,9 @@ const MessageInput: React.FC<MessageInputProps> = ({
       <input
         id={id}
         type={type}
-        autoComplete={id}
+        autoComplete="off"
+        aria-label={placeholder}
+        maxLength={4000}
         {...register(id, { required })}
         placeholder={placeholder}
         className="

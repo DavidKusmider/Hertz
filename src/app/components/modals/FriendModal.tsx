@@ -1,84 +1,45 @@
 'use client';
 
-import axios from 'axios';
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useRouter } from 'next/navigation';
-import {
-  FieldValues,
-  SubmitHandler,
-  useForm
-} from 'react-hook-form';
-
 import Select from '../inputs/Select';
 import Modal from './Modal';
 import Button from '../Button';
 import { toast } from 'react-hot-toast';
-import { User } from '@supabase/supabase-js';
-import { getAllUsers, getUsersByUsername } from '@/app/conversations/actions';
 import { addFriend } from '@/app/friends/actions';
+import { UserMetadata } from '@/types/databases.types';
 
 interface FriendModalProps {
-  isOpen?: boolean;
+  isOpen: boolean;
   onClose: () => void;
-  users: User[];
-  user: User | undefined;
-  onAdd: (idsRelation: any) => void;
+  people: UserMetadata[];
 }
 
-const FriendModal: React.FC<FriendModalProps> = ({
-  isOpen,
-  onClose,
-  users = [],
-    user,
-  onAdd
-}) => {
+const FriendModal: React.FC<FriendModalProps> = ({ isOpen, onClose, people }) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-  const [usersOtherThanFriends, setUsers] = useState(users);
+  const [friendId, setFriendId] = useState<string | null>(null);
+  const options = people.map((person) => ({ value: person.id, label: person.user_pseudo }));
 
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    watch,
-    formState: {
-      errors,
-    }
-  } = useForm<FieldValues>({
-    defaultValues: {
-      name: '',
-      members: []
-    }
-  });
-
-  const members = watch('members');
-
-  const onSubmit: SubmitHandler<FieldValues> = async (data) => {
+  const onSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!friendId) return;
     setIsLoading(true);
-    try {
-      const idsRelation = await addFriend(data);
-      onAdd(idsRelation);
-      toast.success('Friend added successfully!');
-      router.refresh();
-      onClose();
-    } catch (error) {
-      toast.error('Failed to add friend. Please try again later.');
-    } finally {
-      setIsLoading(false);
+    const { error } = await addFriend(friendId);
+    setIsLoading(false);
+    if (error) {
+      toast.error(error);
+      return;
     }
+    toast.success('Friend added successfully!');
+    setFriendId(null);
+    onClose();
+    router.refresh();
   }
-
-  useEffect(() => {
-    const fetchOtherUser = async () => {
-      const otherUsers = await getAllUsers();
-      setUsers(otherUsers.filter(e => e.id !== user?.id));
-    };
-    fetchOtherUser();
-  }, []);
 
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form onSubmit={onSubmit}>
         <div className="space-y-12">
           <div className="border-b border-gray-900/10 pb-12">
             <h2
@@ -93,17 +54,11 @@ const FriendModal: React.FC<FriendModalProps> = ({
             </h2>
             <div className="mt-10 flex flex-col gap-y-8">
               <Select
-                multi={false}
                 disabled={isLoading}
                 label="New friend user name"
-                options={usersOtherThanFriends.map((user) => ({
-                  value: user.id,
-                  label: user.user_pseudo,
-                }))}
-                onChange={(value) => setValue('members', value, {
-                  shouldValidate: true
-                })}
-                value={members}
+                options={options}
+                onChange={(option) => setFriendId(option?.value ?? null)}
+                value={options.find((option) => option.value === friendId) ?? null}
               />
             </div>
           </div>
@@ -117,7 +72,7 @@ const FriendModal: React.FC<FriendModalProps> = ({
           >
             Cancel
           </Button>
-          <Button disabled={isLoading} type="submit">
+          <Button disabled={isLoading || !friendId} type="submit">
             Add
           </Button>
         </div>
