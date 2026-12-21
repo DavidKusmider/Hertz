@@ -5,53 +5,70 @@ Hertz est une application de messagerie sécurisée avec une cryptographie avanc
 
 ## Cryptographie
 
-Le code lié à la cryptographie est situé dans [cryptoUtils.ts](./src/utils/cryptoUtils.ts). Il utilise des règles de chiffrement asymétrique avec des paires de clés privées/publiques, ainsi que les algorithmes RSA, AES et SHA256.
+Le chiffrement se fait de bout en bout, dans le navigateur. Le serveur ne reçoit que des textes et des fichiers chiffrés.
 
-## Fonctionnalités Principales
+- [envelope.ts](./src/crypto/envelope.ts) : chaque message a sa propre clé AES-256-GCM, chiffrée pour chaque membre avec RSA-OAEP (3072 bits) et signée par l'auteur (ECDSA P-256).
+- [identity.ts](./src/crypto/identity.ts) : création de la paire de clés et sauvegarde chiffrée par 12 mots.
+- [deviceStore.ts](./src/crypto/deviceStore.ts) : clés privées non exportables, gardées par le navigateur.
 
-- [socket.js](./socket.js) : Fichier contenant le code serveur et le code lié à socket.io pour la gestion des sockets.
-- [cryptoUtils.ts](./src/utils/cryptoUtils.ts) : Fichier contenant le code lié à la cryptographie.
+> [!WARNING]
+> Les messages écrits avant cette version utilisaient des clés créées par le serveur. Ils restent dans la base de données, mais ne sont plus lisibles.
 
-### Authentification
+## Fonctionnalités
 
-- [Accueil](./src/app/page.tsx) : Page d'accueil de la plateforme, fonctionnalités d'authentification
+- Inscription par e-mail et mot de passe, ou avec Google, GitHub, LinkedIn et Facebook
+- Connexion en deux étapes facultative, liste des appareils connectés, suppression du compte
+- Demandes d'amis, notifications, messages non lus, « écrit… », présence en ligne
+- Conversations à deux et groupes, réponses, réactions, modification, suppression
+- Images et fichiers chiffrés, messages éphémères, recherche dans le navigateur
+- Quatre styles, thème clair ou sombre, anglais et français
 
-### Conversations
+## Démarrage
 
-- [Conversations](./src/app/conversations) : Dossier contenant les composants et les actions liés aux conversations.
+Il faut Docker, et Node.js pour générer les secrets.
 
-### Amis
-
-- [Friends](./src/app/friends) : Dossier contenant les composants et les actions liés à la gestion des amis.
-
-## Clonage du repository et initialisation
-
-- Cloner le repository localement (HTTPS ou SSH)
-- Télécharger les paquetages nodes. Pour ceci, utiliser cette commande à la racine du projet (à l'emplacement du dossier node_modules) :
-
-```bash
-npm install
-```
-
-## Construction et Exécution
-
-Avec Docker (base de données et authentification incluses) :
-
-1. Créer une « OAuth App » sur <https://github.com/settings/developers>, avec l'URL de retour `http://localhost:8000/auth/v1/callback`.
-2. Mettre `GITHUB_CLIENT_ID` et `GITHUB_CLIENT_SECRET` dans un fichier `.env` (voir [.env.example](./.env.example)).
-3. Ajouter les secrets générés, puis lancer le tout :
+1. Ajouter les secrets à `.env` (les options sont dans [.env.example](./.env.example)) :
 
 ```bash
 node tools/generate-secrets.mjs >> .env
 ```
 
+2. Lancer le site :
+
 ```bash
 docker compose up -d --build --wait
 ```
 
-Le site est sur <http://localhost:3000>.
+3. Créer quatre comptes de démonstration. La commande affiche leurs mots de passe et leurs mots :
 
-Sans Docker, avec un projet Supabase (`NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` dans `.env`) : `npm run dev`. Le HTTPS est facultatif : il s'active si `certificates/private-key.pem` et `certificates/certificate.pem` existent, avec `SITE_URL=https://localhost:3000`.
+```bash
+docker compose run --rm demo
+```
+
+Le site est sur <https://localhost> et ses e-mails sur <http://localhost:8025>.
+
+Le navigateur affiche un avertissement tant que l'autorité locale n'est pas approuvée. Ce script explique comment faire :
+
+```bash
+sh tools/trust-certificate.sh
+```
+
+> [!CAUTION]
+> Les comptes de démonstration sont faits pour un ordinateur local. Ne les créez pas sur un site public.
+
+## Tests
+
+```bash
+npm install
+```
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npm test
+```
 
 ## Contributeurs
 

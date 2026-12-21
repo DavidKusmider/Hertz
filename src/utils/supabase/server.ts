@@ -1,35 +1,22 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr'
-import { supabaseAnonKey, supabaseUrl } from '@/utils/env'
-import { type cookies } from 'next/headers'
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { siteUrl, supabaseAnonKey, supabaseUrl } from "@/utils/env";
+import { sessionCookie } from "./cookie";
 
-export function createClient(cookieStore: ReturnType<typeof cookies>) {
-  return createServerClient(
-    supabaseUrl(),
-    supabaseAnonKey(),
-    {
-      cookies: {
-        get(name: string) {
-          return cookieStore.get(name)?.value
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          try {
-            cookieStore.set({ name, value, ...options })
-          } catch (error) {
-            // The `set` method was called from a Server Component.
-            // This can be ignored if you have middleware refreshing
-            // user sessions.
-          }
-        },
-        remove(name: string, options: CookieOptions) {
-          try {
-            cookieStore.set({ name, value: '', ...options })
-          } catch (error) {
-            // The `delete` method was called from a Server Component.
-            // This can be ignored if you have middleware refreshing
-            // user sessions.
-          }
-        },
+/** Talks to Supabase as the person who sent this request. */
+export function createClient() {
+  const store = cookies();
+  return createServerClient(supabaseUrl(), supabaseAnonKey(), {
+    cookieOptions: sessionCookie(siteUrl()),
+    cookies: {
+      getAll: () => store.getAll(),
+      setAll: (list) => {
+        try {
+          list.forEach(({ name, value, options }) => store.set(name, value, options));
+        } catch {
+          // Pages cannot set cookies: the middleware has already done it.
+        }
       },
-    }
-  )
+    },
+  });
 }

@@ -1,9 +1,9 @@
 import Avatar from "./Avatar";
-import { UserMetadata } from "@/types/databases.types";
+import { Person } from "@/types";
 
 /** Up to two members, overlapping. */
-const AvatarStack: React.FC<{ users: UserMetadata[] }> = ({ users }) => {
-  if (users.length < 2) return <Avatar user={users[0]} />;
+const AvatarStack: React.FC<{ users: Person[], isOnline?: boolean }> = ({ users, isOnline }) => {
+  if (users.length < 2) return <Avatar user={users[0]} isOnline={isOnline} />;
   return (
     <span className="relative block h-10 w-10 shrink-0">
       <Avatar user={users[0]} className="!absolute right-0 top-0 h-7 w-7" />

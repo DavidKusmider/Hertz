@@ -1,74 +1,26 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr'
-import { supabaseAnonKey, supabaseUrl } from '@/utils/env'
-import { NextResponse, type NextRequest } from 'next/server'
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { siteUrl, supabaseAnonKey, supabaseUrl } from "@/utils/env";
+import { sessionCookie } from "@/utils/supabase/cookie";
 
+/** Renews the session cookie when it is about to expire. */
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
-  })
-
-  const supabase = createServerClient(
-    supabaseUrl(),
-    supabaseAnonKey(),
-    {
-      cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value,
-            ...options,
-          })
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          })
-          response.cookies.set({
-            name,
-            value,
-            ...options,
-          })
-        },
-        remove(name: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value: '',
-            ...options,
-          })
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          })
-          response.cookies.set({
-            name,
-            value: '',
-            ...options,
-          })
-        },
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(supabaseUrl(), supabaseAnonKey(), {
+    cookieOptions: sessionCookie(siteUrl()),
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => {
+        list.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
-    }
-  )
-
-  await supabase.auth.getUser()
-
-  return response
+    },
+  });
+  await supabase.auth.getUser();
+  return response;
 }
 
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * Feel free to modify this pattern to include more paths.
-     */
-    '/((?!api/health|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
-}
+  matcher: ["/((?!api/health|_next/static|_next/image|.*\\.(?:svg|png|jpg|webp|woff2)$).*)"],
+};

@@ -3,6 +3,7 @@
 import React, { Fragment } from 'react'
 import { Dialog, Transition } from '@headlessui/react'
 import { HiXMark } from 'react-icons/hi2'
+import { useT } from '@/i18n/client'
 
 interface ModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ interface ModalProps {
 }
 
 const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, sheet, afterLeave, children }) => {
+  const t = useT();
   const hidden = sheet ? 'translate-x-full' : 'opacity-0 translate-y-3';
   const shown = sheet ? 'translate-x-0' : 'opacity-100 translate-y-0';
 
@@ -41,7 +43,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, sheet, afterLeave
               }`}>
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <Dialog.Title className="display pt-2 text-xl">{title}</Dialog.Title>
-                  <button type="button" aria-label="Close" className="icon-btn -mr-2" onClick={onClose}>
+                  <button type="button" aria-label={t("Close")} className="icon-btn -mr-2" onClick={onClose}>
                     <HiXMark size={24} aria-hidden="true" />
                   </button>
                 </div>

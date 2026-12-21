@@ -1,4 +1,4 @@
-# Tests only: GitHub is replaced by a local stand-in.
+# Tests only: GitHub is replaced by a local stand-in, on ports of its own.
 # Started by tests/run.sh.
 name: hertz-test
 
@@ -15,3 +15,4 @@ services:
   auth:
     environment:
       GOTRUE_EXTERNAL_GITHUB_URL: http://fake-github:4000
+      GOTRUE_SMTP_MAX_FREQUENCY: 1s

@@ -1,17 +1,20 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { createClient } from "@/utils/supabase/server";
+import { activeProviders } from "@/server/providers";
 import { siteUrl, supabasePublicUrl, supabaseUrl } from "@/utils/env";
+import { createClient } from "@/utils/supabase/server";
 
-export async function POST() {
-  const supabase = createClient(cookies());
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "github",
-    options: { redirectTo: `${siteUrl()}/auth/callback`, skipBrowserRedirect: true },
-  });
-
+/** Leaves for Google, GitHub, LinkedIn or Facebook. The way back is auth/callback. */
+export async function POST(request: Request) {
+  const wanted = (await request.formData()).get("provider");
+  const provider = activeProviders().find(({ id }) => id === wanted);
+  const { data, error } = provider
+    ? await createClient().auth.signInWithOAuth({
+        provider: provider.id,
+        options: { redirectTo: `${siteUrl()}/auth/callback`, skipBrowserRedirect: true },
+      })
+    : { data: { url: null }, error: { message: "unknown service" } };
   if (error || !data.url) {
-    console.error("GitHub sign-in failed:", error?.message);
+    console.error("OAuth sign-in failed:", error?.message);
     return NextResponse.redirect(`${siteUrl()}/error`, 303);
   }
   return NextResponse.redirect(data.url.replace(supabaseUrl(), supabasePublicUrl()), 303);

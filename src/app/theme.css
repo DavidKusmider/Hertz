@@ -1,50 +1,161 @@
 /* The whole look of Hertz is decided here.
-   light-dark(day, night) follows the system, or the choice saved by the theme button. */
+   light-dark(day, night) follows the system, or the choice of the theme button.
+   A look is one block: colours, letters, shapes, and how the wave is drawn. */
 :root {
   color-scheme: light dark;
 
-  /* Surfaces */
-  --page: light-dark(#edf3f8, #081a2b);
-  --surface: light-dark(#ffffff, #0f273c);
-  --raised: light-dark(#e0eaf2, #1a3953);
-  --line: light-dark(#c9d7e2, #28465f);
-
-  /* Text */
-  --ink: light-dark(#0b2239, #e8f3fb);
-  --muted: light-dark(#4c6176, #a0b6c8);
-
-  /* Sky: the medium the waves travel in. Home page and your own messages. */
-  --sky: light-dark(#7ccbf5, #0c3552);
-  --sky-bubble: light-dark(#b3e0fa, #1a5a86);
-
-  /* Signal: everything you can press */
-  --signal: light-dark(#0064ab, #7ccbf5);
-  --signal-strong: light-dark(#004c84, #a5dcfa);
-  --on-signal: light-dark(#ffffff, #082036);
-
-  /* Needle: the tuner needle and dangerous actions, nothing else */
-  --needle: light-dark(#c8201d, #ff7466);
-  --on-needle: light-dark(#ffffff, #2b0805);
-
-  /* One tint per key, always under --ink */
-  --key-0: light-dark(#b3e0fa, #14517c);
-  --key-1: light-dark(#ffd2c2, #7a3524);
-  --key-2: light-dark(#cdebc4, #2b5a36);
-  --key-3: light-dark(#fbe3a0, #66500f);
-  --key-4: light-dark(#dcd5fb, #4a3f86);
-  --key-5: light-dark(#f8cfe2, #73304f);
-
-  --veil: light-dark(rgb(11 34 57 / 0.45), rgb(2 9 16 / 0.7));
-  --shadow-float: 0 12px 32px light-dark(rgb(11 34 57 / 0.18), rgb(0 0 0 / 0.45));
-
-  /* Shape: small for controls, large for speech */
-  --radius-control: 10px;
-  --radius-panel: 16px;
-  --radius-bubble: 20px;
-
+  --veil: light-dark(rgb(20 10 25 / 0.45), rgb(4 2 6 / 0.72));
+  --shadow-float: 0 12px 32px light-dark(rgb(20 10 25 / 0.18), rgb(0 0 0 / 0.5));
+  --radius-avatar: 50%;
   --quick: 160ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+
+/* page, surface, raised: backgrounds.   ink, muted: text.
+   sky: the medium the waves travel in.  sky-bubble: your own messages.
+   signal: everything you can press.     needle: the tuner and dangerous actions.
+   key-0 to key-5: one tint per key, always under ink. */
+
+/* Ultraviolet: just past what the eye can see. The line glows. */
+[data-look="ultraviolet"] {
+  --page: light-dark(#f5f0fb, #140922);
+  --surface: light-dark(#ffffff, #211235);
+  --raised: light-dark(#e9dff6, #35204f);
+  --line: light-dark(#d8cae9, #432c60);
+  --ink: light-dark(#24103a, #f3ebfc);
+  --muted: light-dark(#655179, #b8a5cf);
+  --sky: light-dark(#cbb0f7, #2b1450);
+  --sky-bubble: light-dark(#dccafa, #50298a);
+  --signal: light-dark(#5a1fb0, #cdf24e);
+  --signal-strong: light-dark(#431485, #e0fa8b);
+  --on-signal: light-dark(#ffffff, #1c2600);
+  --needle: light-dark(#bb0f55, #ff7dab);
+  --on-needle: light-dark(#ffffff, #38001a);
+  --key-0: light-dark(#dccafa, #50298a);
+  --key-1: light-dark(#def58c, #4a5a0c);
+  --key-2: light-dark(#ffcadb, #7d2348);
+  --key-3: light-dark(#ffdba8, #74480c);
+  --key-4: light-dark(#bdeed8, #14573f);
+  --key-5: light-dark(#f3c4f5, #6f2673);
+  --font-text: var(--font-onest);
+  --font-display: var(--font-anybody);
+  --display-width: 112%;
+  --radius-control: 12px;
+  --radius-panel: 20px;
+  --radius-bubble: 20px;
+  --wave: glow;
+  --wave-filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 55%, transparent));
+  --button-shadow: none;
+  --sky-image: none;
+  --sky-tile: auto;
+}
+
+/* Phosphor: the screen of an old oscilloscope. A dot sweeps and fades. */
+[data-look="phosphor"] {
+  --page: light-dark(#e9f2ea, #050e09);
+  --surface: light-dark(#f8fcf8, #0a1a11);
+  --raised: light-dark(#d5e6d8, #143022);
+  --line: light-dark(#b3cfb9, #1f4731);
+  --ink: light-dark(#0b2919, #d2f8df);
+  --muted: light-dark(#456452, #88b59a);
+  --sky: light-dark(#bfe3c7, #07150d);
+  --sky-bubble: light-dark(#c5e8cd, #0f4a2b);
+  --signal: light-dark(#0a6236, #56f79c);
+  --signal-strong: light-dark(#064a27, #9dfcc6);
+  --on-signal: light-dark(#ffffff, #002411);
+  --needle: light-dark(#a33c00, #ffb13d);
+  --on-needle: light-dark(#ffffff, #2e1a00);
+  --key-0: light-dark(#bfe3c7, #0f4a2b);
+  --key-1: light-dark(#f2dfa0, #574608);
+  --key-2: light-dark(#d9e6a4, #3f5212);
+  --key-3: light-dark(#f4cdb0, #6a3512);
+  --key-4: light-dark(#b0e4da, #0c4f48);
+  --key-5: light-dark(#d5dcd6, #35473c);
+  --font-text: var(--font-martian);
+  --font-display: var(--font-martian);
+  --display-width: 100%;
+  --radius-control: 3px;
+  --radius-panel: 4px;
+  --radius-bubble: 4px;
+  --radius-avatar: 4px;
+  --wave: trace;
+  --wave-filter: drop-shadow(0 0 3px currentColor);
+  --button-shadow: none;
+  --sky-image:
+    linear-gradient(color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 45%, transparent) 1px, transparent 1px);
+  --sky-tile: 40px 40px;
+}
+
+/* Riso: a poster printed with two inks that never line up. */
+[data-look="riso"] {
+  --page: light-dark(#f1f3ec, #12211a);
+  --surface: light-dark(#ffffff, #1a3025);
+  --raised: light-dark(#dfe6d8, #274435);
+  --line: light-dark(#1c4531, #4c705d);
+  --ink: light-dark(#12382a, #fbf3d2);
+  --muted: light-dark(#46604f, #b5c4ac);
+  --sky: light-dark(#ffcf38, #1d4a36);
+  --sky-bubble: light-dark(#ffe07f, #2d6a4c);
+  --signal: light-dark(#12553c, #ffcf38);
+  --signal-strong: light-dark(#0a3a28, #ffe07f);
+  --on-signal: light-dark(#ffffff, #2b2100);
+  --needle: light-dark(#bd2410, #ff8f7a);
+  --on-needle: light-dark(#ffffff, #3a0800);
+  --second-ink: light-dark(#ff7a62, #ff6b52);
+  --key-0: light-dark(#ffe07f, #6b540a);
+  --key-1: light-dark(#ffc3b7, #82331f);
+  --key-2: light-dark(#c4e6cd, #235c3d);
+  --key-3: light-dark(#dfe6d8, #3f5748);
+  --key-4: light-dark(#ffd3a1, #7a4a10);
+  --key-5: light-dark(#e6e98c, #555b10);
+  --font-text: var(--font-onest);
+  --font-display: var(--font-anybody);
+  --display-width: 72%;
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --radius-bubble: 10px;
+  --shadow-float: 6px 6px 0 var(--second-ink);
+  --wave: bars;
+  --wave-filter: drop-shadow(2px 2px 0 var(--second-ink));
+  --button-shadow: 3px 3px 0 var(--second-ink);
+  --sky-image: none;
+  --sky-tile: auto;
+}
+
+/* Dusk: late-night radio, when the sky goes from peach to plum. */
+[data-look="dusk"] {
+  --page: light-dark(#fcf0ec, #1c0c15);
+  --surface: light-dark(#fffaf8, #2a1420);
+  --raised: light-dark(#f7ddd5, #432134);
+  --line: light-dark(#ebc6bc, #563046);
+  --ink: light-dark(#3b1122, #fdeae3);
+  --muted: light-dark(#7d4c5a, #d0a3ab);
+  --sky: light-dark(#ffb08e, #4b1733);
+  --sky-bubble: light-dark(#ffd0ba, #7b2747);
+  --signal: light-dark(#a3174b, #ffa77c);
+  --signal-strong: light-dark(#7b0d36, #ffc7a9);
+  --on-signal: light-dark(#ffffff, #3b0f05);
+  --needle: light-dark(#8e1d1d, #ffd166);
+  --on-needle: light-dark(#ffffff, #342400);
+  --sky-end: light-dark(#f8839a, #24102f);
+  --key-0: light-dark(#ffd0ba, #7b2747);
+  --key-1: light-dark(#fbc0cf, #83304a);
+  --key-2: light-dark(#ffe0a3, #704a0c);
+  --key-3: light-dark(#e8cdf0, #5b3068);
+  --key-4: light-dark(#f5d3c0, #6b4030);
+  --key-5: light-dark(#d9e2b5, #48521c);
+  --font-text: var(--font-onest);
+  --font-display: var(--font-anybody);
+  --display-width: 135%;
+  --radius-control: 22px;
+  --radius-panel: 28px;
+  --radius-bubble: 24px;
+  --wave: ribbons;
+  --wave-filter: none;
+  --button-shadow: none;
+  --sky-image: linear-gradient(var(--sky), var(--sky-end));
+  --sky-tile: auto;
+}

@@ -3,6 +3,7 @@
 .env*
 node_modules
 certificates
+data
 tests
 docker*
 Dockerfile

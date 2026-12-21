@@ -11,6 +11,7 @@ body {
 body {
   background: var(--page);
   color: var(--ink);
+  font-family: var(--font-text), system-ui, sans-serif;
 }
 
 ::selection {
@@ -26,7 +27,7 @@ body {
 @layer components {
   .display {
     font-family: var(--font-display);
-    font-stretch: 112%;
+    font-stretch: var(--display-width);
     font-weight: 750;
     letter-spacing: -0.01em;
     line-height: 1.1;
@@ -67,9 +68,48 @@ body {
   .field:focus-visible { outline-offset: 0; border-color: var(--signal); }
 }
 
+/* The medium of the waves */
+.bg-sky { background-color: var(--sky); background-image: var(--sky-image); background-size: var(--sky-tile); }
+.key-wave { filter: var(--wave-filter); }
+:is(.btn-main, .btn-home) { box-shadow: var(--button-shadow); }
+[data-look="riso"] .bubble { border: 1.5px solid var(--line); }
+[data-look="riso"] .wordmark span { text-shadow: 0.035em 0.03em 0 var(--second-ink); }
+[data-look="phosphor"] { letter-spacing: -0.03em; }
+[data-look="phosphor"] .text-lg { font-size: 1rem; }
+[data-look="phosphor"] nav .text-xs { font-size: 0.625rem; }
+
+.avatar { border-radius: var(--radius-avatar); }
+.online-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: light-dark(#1b8a4b, #4be08a);
+}
+.badge {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--signal);
+  color: var(--on-signal);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.message-more { opacity: 0; }
+.group:hover .message-more, .message-more:focus-visible { opacity: 1; }
+@media (hover: none) { .message-more { opacity: 0.7; } }
+
 /* "Hertz" is a wave: its letters are compressed, then stretched. */
 .wordmark {
-  font-family: var(--font-display);
+  font-family: var(--font-anybody);
   font-weight: 800;
   line-height: 0.78;
   display: flex;
@@ -91,6 +131,21 @@ body {
   from { clip-path: inset(0 100% 0 0 round var(--radius-bubble)); }
   to { clip-path: inset(0 0 0 0 round var(--radius-bubble)); }
 }
+[data-look="phosphor"] .tune-in { animation-name: light-up; animation-duration: 600ms; }
+@keyframes light-up {
+  from { filter: brightness(2.2) blur(2px); opacity: 0.2; }
+  to { filter: none; opacity: 1; }
+}
+[data-look="riso"] .tune-in { animation-name: print; }
+@keyframes print {
+  from { translate: -7px -5px; box-shadow: 9px 7px 0 var(--second-ink); opacity: 0.4; }
+  to { translate: 0 0; box-shadow: 0 0 0 var(--second-ink); opacity: 1; }
+}
+[data-look="dusk"] .tune-in { animation-name: rise; animation-duration: 520ms; }
+@keyframes rise {
+  from { translate: 0 22px; opacity: 0; }
+  to { translate: 0 0; opacity: 1; }
+}
 
 .wave-loader path { stroke-dasharray: 24 76; animation: travel 1.1s linear infinite; }
 @keyframes travel { to { stroke-dashoffset: -100; } }
@@ -109,3 +164,25 @@ body {
 .tuner-range::-webkit-slider-thumb { appearance: none; width: 44px; height: 100%; }
 .tuner-range::-webkit-slider-runnable-track { height: 100%; }
 .tuner-range::-moz-range-thumb { width: 44px; height: 100%; border: 0; }
+
+/* Two colours for the canvas: the line (color) and its accent (outline-color). */
+.wave-canvas { color: var(--ink); outline-color: var(--signal); }
+[data-look="phosphor"] .wave-canvas { color: var(--signal); outline-color: var(--ink); }
+[data-look="riso"] .wave-canvas { outline-color: var(--second-ink); }
+[data-look="dusk"] .wave-canvas { outline-color: light-dark(#fff4ec, #ff8c6b); }
+@media (prefers-color-scheme: dark) { [data-look="ultraviolet"]:not([data-theme="light"]) .wave-canvas { color: var(--signal); } }
+[data-look="ultraviolet"][data-theme="dark"] .wave-canvas { color: var(--signal); }
+
+/* The line runs behind the sign-in panel. */
+.auth-line::before {
+  content: "";
+  position: absolute;
+  inset: 50% -400px auto 0;
+  height: 220px;
+  translate: 0 -50%;
+  background: var(--ink);
+  opacity: 0.9;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 220' width='400' height='220'%3E%3Cpath d='M0 110C25 110 25 20 50 20s25 180 50 180 25-150 50-150 25 120 50 120 25-160 50-160 25 190 50 190 25-140 50-140 25 50 50 50' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") 0 50% / 400px 220px repeat-x;
+  animation: along 9s linear infinite;
+}
+@keyframes along { to { transform: translateX(-400px); } }

@@ -2,10 +2,11 @@
 
 import { useId, useState } from "react";
 import Avatar from "../signal/Avatar";
-import { UserMetadata } from "@/types/databases.types";
+import { useT } from "@/i18n/client";
+import type { Person } from "@/types";
 
 interface PersonPickerProps {
-  people: UserMetadata[];
+  people: Person[];
   selected: string[];
   onChange: (ids: string[]) => void;
   /** Several people, or only one. */
@@ -13,6 +14,7 @@ interface PersonPickerProps {
 }
 
 const PersonPicker: React.FC<PersonPickerProps> = ({ people, selected, onChange, multiple }) => {
+  const t = useT();
   const [search, setSearch] = useState('');
   const id = useId();
   const results = people.filter((person) => person.user_pseudo.toLowerCase().includes(search.trim().toLowerCase()));
@@ -24,7 +26,7 @@ const PersonPicker: React.FC<PersonPickerProps> = ({ people, selected, onChange,
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">Search people</label>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{t("Search people")}</label>
       <input
         id={id}
         type="search"
@@ -38,7 +40,7 @@ const PersonPicker: React.FC<PersonPickerProps> = ({ people, selected, onChange,
           <li key={person.id}>
             <label className="flex cursor-pointer items-center gap-3 rounded-control p-2 hover:bg-raised">
               <Avatar user={person} />
-              <span className="min-w-0 flex-1 truncate">{person.user_pseudo}</span>
+              <span className="min-w-0 flex-1 truncate">{person.user_pseudo}{person.is_demo && <span className="ml-2 text-sm text-muted">{t("Demo account")}</span>}</span>
               <input
                 type={multiple ? 'checkbox' : 'radio'}
                 name={`${id}-person`}
@@ -50,7 +52,7 @@ const PersonPicker: React.FC<PersonPickerProps> = ({ people, selected, onChange,
           </li>
         ))}
         {results.length === 0 && (
-          <li className="p-2 text-muted">{search ? `Nobody is called “${search}”.` : 'Nobody else is here yet.'}</li>
+          <li className="p-2 text-muted">{search ? t("Nobody is called “{name}”.", { name: search }) : t("Nobody else is here yet.")}</li>
         )}
       </ul>
     </div>

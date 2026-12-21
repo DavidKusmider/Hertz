@@ -1,14 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
+    // Profile pictures of the sign-in services
     remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'avatars.githubusercontent.com',
-      },
-    ],
+      'avatars.githubusercontent.com',
+      'lh3.googleusercontent.com',
+      'media.licdn.com',
+      'platform-lookaside.fbsbx.com',
+    ].map((hostname) => ({ protocol: 'https', hostname })),
   },
-  reactStrictMode: false,
+  poweredByHeader: false,
 };
 
 export default nextConfig;

@@ -9,13 +9,25 @@ for option in "$@"; do
 done
 
 env_file=$(mktemp)
-{ node tools/generate-secrets.mjs; echo "GITHUB_CLIENT_ID=test"; echo "GITHUB_CLIENT_SECRET=test"; } > "$env_file"
+{ node tools/generate-secrets.mjs; cat <<'ENV'; } > "$env_file"
+SITE_URL=https://localhost:8443
+HTTPS_PORT=8443
+HTTP_PORT=8088
+MAIL_PORT=8026
+GITHUB_CLIENT_ID=test
+GITHUB_CLIENT_SECRET=test
+GOOGLE_CLIENT_ID=test-google
+LINKEDIN_CLIENT_ID=test-linkedin
+FACEBOOK_CLIENT_ID=test-facebook
+ENV
 stack() { docker compose --env-file "$env_file" -f docker-compose.yml -f docker-compose.test.yml "$@"; }
-finish() { [ -n "$keep" ] || stack down -v >/dev/null 2>&1; rm -f "$env_file"; }
+finish() { [ -n "$keep" ] || stack down -v >/dev/null 2>&1; rm -f "$env_file" "$env_file.log"; }
 trap finish EXIT
 
 stack down -v >/dev/null 2>&1
-stack up -d --wait $build >/dev/null 2>&1 || { stack ps -a; stack logs --tail 30; exit 1; }
+stack up -d --wait $build >/dev/null 2>"$env_file.log" || { tail -5 "$env_file.log"; stack ps -a; stack logs --tail 30; exit 1; }
+demo=$(stack run --rm -T demo 2>/dev/null) || { echo "FAIL  the demo accounts"; stack logs --tail 30; exit 1; }
+export HERTZ_DEMO="$demo"
 status=0
 node tests/e2e.mjs || status=$?
 echo "Server log:"

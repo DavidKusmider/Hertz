@@ -1,51 +1,94 @@
-const { createServer: createHttp } = require("node:http");
-const { createServer: createHttps } = require("node:https");
-const fs = require("node:fs");
+const { createServer } = require("node:http");
 const next = require("next");
 const { Server } = require("socket.io");
 
-const dev = process.env.NODE_ENV !== "production";
+// HTTPS is the job of the proxy in front (docker/proxy/Caddyfile).
 const port = Number(process.env.PORT) || 3000;
-const app = next({ dev });
+// After a form, Next.js fetches the next page from itself, not through the proxy.
+process.env.__NEXT_PRIVATE_ORIGIN ??= `http://127.0.0.1:${port}`;
+const app = next({ dev: process.env.NODE_ENV !== "production" });
 const handle = app.getRequestHandler();
 
-// HTTPS is optional: it is used when both files exist, plain HTTP otherwise.
-const keyPath = "./certificates/private-key.pem";
-const certPath = "./certificates/certificate.pem";
-const useHttps = fs.existsSync(keyPath) && fs.existsSync(certPath);
+// Same name as in src/utils/supabase/cookie.ts
+const COOKIE = "hertz-session";
 
-const isRoomId = (value) => typeof value === "string" && /^[0-9a-f-]{36}$/i.test(value);
+/** The access token kept in the session cookie, which can be cut in parts. */
+function readToken(header = "") {
+  const jar = {};
+  for (const pair of header.split("; ")) {
+    const at = pair.indexOf("=");
+    if (pair.startsWith(COOKIE)) jar[pair.slice(0, at)] = decodeURIComponent(pair.slice(at + 1));
+  }
+  let value = jar[COOKIE] ?? "";
+  for (let i = 0; !jar[COOKIE] && jar[`${COOKIE}.${i}`]; i++) value += jar[`${COOKIE}.${i}`];
+  const json = value.startsWith("base64-") ? Buffer.from(value.slice(7), "base64url").toString() : value;
+  return JSON.parse(json).access_token;
+}
+
+async function supabase(path, token, method = "GET") {
+  const env = process.env;
+  const answer = await fetch(`${env.SUPABASE_URL || env.NEXT_PUBLIC_SUPABASE_URL}${path}`, {
+    method,
+    headers: { apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY, authorization: `Bearer ${token}`, "content-type": "application/json" },
+    ...(method === "POST" && { body: "{}" }),
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!answer.ok) throw new Error(`${path}: ${answer.status}`);
+  return answer.json();
+}
 
 app.prepare().then(() => {
-  const listener = (req, res) => handle(req, res);
-  const server = useHttps
-    ? createHttps({ key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) }, listener)
-    : createHttp(listener);
+  const server = createServer((req, res) => handle(req, res));
+  const site = process.env.SITE_URL || `http://localhost:${port}`;
+  const io = new Server(server, {
+    maxHttpBufferSize: 1000, // browsers only send "typing"
+    allowRequest: (req, done) => done(null, req.headers.origin === undefined || req.headers.origin === new URL(site).origin),
+  });
+  const online = new Map(); // person -> number of open tabs
+  // src/server/live.ts sends the updates: a browser cannot send one itself.
+  globalThis.hertzIo = io;
+  globalThis.hertzOnline = online;
 
-  const io = new Server(server);
+  // Only signed-in people, and only in the rooms of their own conversations.
+  io.use(async (socket, done) => {
+    try {
+      const token = readToken(socket.handshake.headers.cookie);
+      const [user, groups, relations] = await Promise.all([
+        supabase("/auth/v1/user", token),
+        supabase("/rest/v1/rpc/my_conversations", token, "POST"),
+        supabase("/rest/v1/user_relation?state_relation=eq.1&select=id_user,id_other_user", token),
+      ]);
+      const session = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).session_id;
+      socket.data = {
+        id: user.id,
+        rooms: [`u:${user.id}`, `s:${session}`, ...groups.map((group) => `g:${group.id}`)],
+        friends: relations.flatMap((r) => [r.id_user, r.id_other_user]).filter((id) => id !== user.id).map((id) => `u:${id}`),
+      };
+      done();
+    } catch {
+      done(new Error("session"));
+    }
+  });
 
   io.on("connection", (socket) => {
-    // A browser tab shows one conversation at a time.
-    socket.on("joinRoom", (room) => {
-      if (!isRoomId(room)) return;
-      for (const current of socket.rooms) {
-        if (current !== socket.id && current !== room) socket.leave(current);
-      }
-      socket.join(room);
+    const { id, rooms, friends } = socket.data;
+    socket.join(rooms);
+    const groupRooms = () => [...socket.rooms].filter((room) => room.startsWith("g:"));
+    const tell = (isOnline, groups) => socket.to([...groups, ...friends]).emit("presence", id, isOnline);
+
+    online.set(id, (online.get(id) ?? 0) + 1);
+    if (online.get(id) === 1) tell(true, groupRooms());
+    socket.on("disconnecting", () => {
+      const left = online.get(id) - 1;
+      if (left) return online.set(id, left);
+      online.delete(id);
+      tell(false, groupRooms());
     });
 
-    // The message is already encrypted and saved: only pass it on.
-    socket.on("send_message", (room, message) => {
-      if (isRoomId(room) && message && typeof message === "object") {
-        socket.to(room).emit("receive_message", message);
-      }
+    socket.on("typing", (groupId) => {
+      if (socket.rooms.has(`g:${groupId}`)) socket.to(`g:${groupId}`).volatile.emit("typing", groupId, id);
     });
-
-    // No data here: every client reloads what it is allowed to see.
-    socket.on("groups_changed", () => socket.broadcast.emit("groups_changed"));
   });
 
-  server.listen(port, () => {
-    console.log(`Hertz is running on ${useHttps ? "https" : "http"}://localhost:${port}`);
-  });
+  server.listen(port, () => console.log(`Hertz is running on port ${port}. Address of the site: ${site}`));
 });
