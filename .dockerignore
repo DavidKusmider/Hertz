@@ -1,0 +1,9 @@
+.git
+.next
+.env*
+node_modules
+certificates
+tests
+docker*
+Dockerfile
+README.md
