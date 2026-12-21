@@ -1,12 +1,13 @@
-import EmptyState from "./components/EmptyState";
+import type { Metadata } from "next";
+import EmptyState from "@/app/components/ui/EmptyState";
 
+export const metadata: Metadata = { title: "Notifications" };
 
-const Notifications = () => {
+export default function NotificationsPage() {
   return (
-      <div className="hidden lg:block lg:pl-80 h-full">
-        <EmptyState />
-      </div>
-   );
+    <main className="flex flex-1 flex-col px-5 py-6 md:px-10">
+      <h1 className="display text-3xl">Notifications</h1>
+      <EmptyState title="All quiet">You have no notifications.</EmptyState>
+    </main>
+  );
 }
- 
-export default Notifications;

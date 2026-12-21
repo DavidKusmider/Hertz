@@ -1,9 +1,1 @@
-import LoadingModal from "../components/modals/LoadingModal";
-
-const Loading = () => {
-  return ( 
-    <LoadingModal />
-  );
-}
- 
-export default Loading;
+export { default } from "@/app/components/ui/WaveLoader";

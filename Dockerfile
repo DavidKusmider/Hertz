@@ -13,7 +13,6 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
-COPY --chown=node:node public ./public
 COPY --chown=node:node package.json next.config.mjs socket.js ./
 USER node
 EXPOSE 3000

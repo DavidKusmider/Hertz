@@ -1,93 +1,65 @@
 'use client';
 
-import { useState } from "react";
-import { MdOutlineGroupAdd } from 'react-icons/md';
 import clsx from "clsx";
-
+import Link from "next/link";
+import { useState } from "react";
+import { HiPlus } from 'react-icons/hi2';
+import NewGroupModal from "./NewGroupModal";
+import AvatarStack from "@/app/components/signal/AvatarStack";
 import useConversation from "@/app/hooks/useConversation";
-import GroupChatModal from "@/app/components/modals/GroupChatModal";
-import ConversationBox from "./ConversationBox";
-import { User } from "@supabase/supabase-js";
-import { Group, User_Group, UserMetadata } from "@/types/databases.types";
-
+import { Group, UserMetadata } from "@/types/databases.types";
 
 interface ConversationListProps {
-  items: Group[];
-  currentUser: User;
-  usersMetadata: UserMetadata[],
-  userGroupsData: User_Group[],
+  conversations: { group: Group, others: UserMetadata[] }[];
+  people: UserMetadata[];
 }
 
-const ConversationList: React.FC<ConversationListProps> = ({ items, currentUser, usersMetadata, userGroupsData }) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
+const ConversationList: React.FC<ConversationListProps> = ({ conversations, people }) => {
+  const [isCreating, setIsCreating] = useState(false);
   const { conversationId, isOpen } = useConversation();
 
-  const closeModal = () => {
-    setIsModalOpen(false)
-  }
   return (
-    <>
-      <GroupChatModal
-        isOpen={isModalOpen}
-        onClose={closeModal}
-        people={usersMetadata.filter((person) => person.id !== currentUser.id)}
-      />
-      <aside className={clsx(`
-        fixed 
-        top-20
-        bottom-20
-        lg:left-0
-                lg:w-[25rem] 
-        lg:block
-        border-r 
-        border-gray-200 
-      `, isOpen ? 'hidden' : 'block w-full left-0')}>
-        <div className="px-5 h-full flex flex-col">
-          <div className="flex justify-between mb-4 pt-4">
-            <div className="text-2xl font-bold text-neutral-800">
-              Groups
-            </div>
-            <button
-              type="button"
-              aria-label="New group"
-              onClick={() => setIsModalOpen(true)}
-              className="
-                rounded-full 
-                p-2 
-                bg-gray-100 
-                text-gray-600 
-                cursor-pointer 
-                hover:opacity-75 
-                transition
-              "
+    <aside
+      aria-label="Conversations"
+      className={clsx('w-full flex-col border-line bg-surface md:flex md:w-72 md:border-r lg:w-80', isOpen ? 'hidden' : 'flex')}
+    >
+      <NewGroupModal isOpen={isCreating} onClose={() => setIsCreating(false)} people={people} />
+      <div className="flex items-center justify-between py-3 pl-5 pr-3">
+        <h1 className="display text-2xl">Chat</h1>
+        <button type="button" aria-label="New group" title="New group" onClick={() => setIsCreating(true)} className="icon-btn !bg-signal !text-on-signal">
+          <HiPlus size={24} aria-hidden="true" />
+        </button>
+      </div>
+
+      <ul className="flex-1 overflow-y-auto px-2 pb-4">
+        {conversations.map(({ group, others }) => (
+          <li key={group.id}>
+            <Link
+              href={`/conversations/${group.id}`}
+              aria-current={conversationId === group.id ? 'page' : undefined}
+              className={clsx(
+                'flex items-center gap-3 rounded-control p-3 transition-colors',
+                conversationId === group.id ? 'bg-raised' : 'hover:bg-page'
+              )}
             >
-              <MdOutlineGroupAdd size={20} />
-            </button>
-          </div>
-          <div className="overflow-y-auto flex-1">
-            {items.map((item) => {
-              const groupUsers = userGroupsData
-                .filter((userGroup) => userGroup.id_group === item.id)
-                .map((userGroup) => userGroup.id_user);
-
-              const groupUsersMetadata: UserMetadata[] = usersMetadata.filter((userMetadata) =>
-                groupUsers.includes(userMetadata.id)
-              );
-
-              return (
-                <ConversationBox
-                  key={item.id}
-                  group={item}
-                  members={groupUsersMetadata}
-                  selected={conversationId === item.id}
-                />
-              );
-            })}
-          </div>
-        </div>
-      </aside>
-    </>
+              <AvatarStack users={others} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{group.group_name}</span>
+                <span className="block truncate text-sm text-muted">
+                  {others.length ? others.map((person) => person.user_pseudo).join(', ') : 'Only you'}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+        {conversations.length === 0 && (
+          <li className="px-3 py-6 text-muted">
+            <p className="mb-3">You have no conversations yet.</p>
+            <button type="button" className="btn btn-main" onClick={() => setIsCreating(true)}>Start one</button>
+          </li>
+        )}
+      </ul>
+    </aside>
   );
 }
 

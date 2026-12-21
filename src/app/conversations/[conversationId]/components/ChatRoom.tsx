@@ -48,7 +48,7 @@ const ChatRoom: React.FC<ChatRoomProps> = ({
       } catch {
         // Shown as unreadable.
       }
-      add({ id, id_user, created_at, text });
+      add({ id, id_user, created_at, text, live: true });
     };
 
     if (socket.connected) join();
@@ -75,7 +75,7 @@ const ChatRoom: React.FC<ChatRoomProps> = ({
       return true;
     } catch (error) {
       console.error("Sending failed:", error);
-      toast.error("Your message could not be sent. Please try again.");
+      toast.error("Your message was not sent. Try again.");
       return false;
     }
   };

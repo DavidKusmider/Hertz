@@ -23,18 +23,20 @@ export default async function ChatId({ params }: { params: { conversationId: str
   const memberIds = links.map((link) => link.id_user);
 
   return (
-    <div className="lg:pl-80 h-full">
-      <div className="h-full flex flex-col">
-        <Header group={group} memberCount={memberIds.length} isCreator={group.id_user_creator === user.id} />
-        <ChatRoom
-          groupId={group.id}
-          userId={user.id}
-          memberIds={memberIds}
-          usersMetadata={usersMetadata}
-          initialMessages={messages}
-          privateKey={privateKey}
-        />
-      </div>
-    </div>
+    <main className="flex min-w-0 flex-1 flex-col">
+      <Header
+        group={group}
+        members={usersMetadata.filter((person) => memberIds.includes(person.id))}
+        isCreator={group.id_user_creator === user.id}
+      />
+      <ChatRoom
+        groupId={group.id}
+        userId={user.id}
+        memberIds={memberIds}
+        usersMetadata={usersMetadata}
+        initialMessages={messages}
+        privateKey={privateKey}
+      />
+    </main>
   );
 }

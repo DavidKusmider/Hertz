@@ -1,1 +1,1 @@
-export { default } from "@/app/components/sidebar/AppLayout";
+export { default } from "@/app/components/shell/AppFrame";

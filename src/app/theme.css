@@ -1,0 +1,50 @@
+/* The whole look of Hertz is decided here.
+   light-dark(day, night) follows the system, or the choice saved by the theme button. */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --page: light-dark(#edf3f8, #081a2b);
+  --surface: light-dark(#ffffff, #0f273c);
+  --raised: light-dark(#e0eaf2, #1a3953);
+  --line: light-dark(#c9d7e2, #28465f);
+
+  /* Text */
+  --ink: light-dark(#0b2239, #e8f3fb);
+  --muted: light-dark(#4c6176, #a0b6c8);
+
+  /* Sky: the medium the waves travel in. Home page and your own messages. */
+  --sky: light-dark(#7ccbf5, #0c3552);
+  --sky-bubble: light-dark(#b3e0fa, #1a5a86);
+
+  /* Signal: everything you can press */
+  --signal: light-dark(#0064ab, #7ccbf5);
+  --signal-strong: light-dark(#004c84, #a5dcfa);
+  --on-signal: light-dark(#ffffff, #082036);
+
+  /* Needle: the tuner needle and dangerous actions, nothing else */
+  --needle: light-dark(#c8201d, #ff7466);
+  --on-needle: light-dark(#ffffff, #2b0805);
+
+  /* One tint per key, always under --ink */
+  --key-0: light-dark(#b3e0fa, #14517c);
+  --key-1: light-dark(#ffd2c2, #7a3524);
+  --key-2: light-dark(#cdebc4, #2b5a36);
+  --key-3: light-dark(#fbe3a0, #66500f);
+  --key-4: light-dark(#dcd5fb, #4a3f86);
+  --key-5: light-dark(#f8cfe2, #73304f);
+
+  --veil: light-dark(rgb(11 34 57 / 0.45), rgb(2 9 16 / 0.7));
+  --shadow-float: 0 12px 32px light-dark(rgb(11 34 57 / 0.18), rgb(0 0 0 / 0.45));
+
+  /* Shape: small for controls, large for speech */
+  --radius-control: 10px;
+  --radius-panel: 16px;
+  --radius-bubble: 20px;
+
+  --quick: 160ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

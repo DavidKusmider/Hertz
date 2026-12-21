@@ -288,8 +288,8 @@ export type Enums<
 
 export type Message = { id: number, content: string, id_user: string, id_group: string, send_at: string, created_at: string };
 /** A decrypted message. The text is null when this device cannot read it. */
-export type ChatMessage = { id: number, id_user: string, created_at: string, text: string | null };
-export type UserMetadata = { id: string, user_pseudo: string, user_profile_picture: string, user_state: number, user_created_at: string, public_key: string | null };
+export type ChatMessage = { id: number, id_user: string, created_at: string, text: string | null, /** Received while the page was open. */ live?: boolean };
+export type UserMetadata = { id: string, user_pseudo: string, user_profile_picture: string, user_state: number, user_created_at: string, public_key: string | null, /** Fingerprint of the public key. */ signal: string | null };
 export type Group = { id: string, created_at: string, group_name: string, id_user_creator: string }
 export type User_Group = { id: number, id_user: string, id_group: string, last_check: string, state_invitation: number, created_at: string }
 export type User_Relation = { id_user: string, id_other_user: string, state_relation: number, created_at: string }

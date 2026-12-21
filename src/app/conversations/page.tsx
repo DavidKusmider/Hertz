@@ -1,12 +1,12 @@
-import EmptyState from '../components/EmptyState';
+import type { Metadata } from "next";
+import EmptyState from '../components/ui/EmptyState';
 
-const People = () => {
+export const metadata: Metadata = { title: "Chat" };
 
+export default function ConversationsPage() {
   return (
-    <div className="hidden lg:block lg:pl-80 h-full">
-      <EmptyState />
-    </div>
+    <main className="hidden flex-1 md:flex">
+      <EmptyState title="Pick a frequency">Open a conversation from the list, or start a new one.</EmptyState>
+    </main>
   );
 }
-
-export default People;

@@ -10,7 +10,7 @@ const KEY_LIFETIME = 365 * 24 * 60 * 60; // seconds
 const localTarget = (next: string | null) => {
   const home = new URL("/", siteUrl());
   try {
-    const target = new URL(next ?? "/", home);
+    const target = new URL(next ?? "/conversations", home);
     return target.origin === home.origin ? target : home;
   } catch {
     return home;

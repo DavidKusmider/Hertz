@@ -1,84 +1,37 @@
 'use client';
 
-import { HiChevronLeft } from 'react-icons/hi'
-import { HiEllipsisHorizontal } from 'react-icons/hi2';
-import React, { useState } from "react";
 import Link from "next/link";
-
-import ProfileDrawer from "./ProfileDrawer";
-import { Group } from "@/types/databases.types";
+import { useState } from "react";
+import { HiChevronLeft, HiEllipsisHorizontal } from 'react-icons/hi2';
+import GroupPanel from "./GroupPanel";
+import AvatarStack from "@/app/components/signal/AvatarStack";
+import { Group, UserMetadata } from "@/types/databases.types";
 
 interface HeaderProps {
   group: Group,
-  memberCount: number,
+  members: UserMetadata[],
   isCreator: boolean,
 }
 
-const Header: React.FC<HeaderProps> = ({ group, memberCount, isCreator }) => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const statusText = `${memberCount} ${memberCount === 1 ? 'member' : 'members'}`;
+const Header: React.FC<HeaderProps> = ({ group, members, isCreator }) => {
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
 
   return (
-  <>
-    <ProfileDrawer
-      groupId={group.id}
-      isCreator={isCreator}
-      isOpen={drawerOpen}
-      onClose={() => setDrawerOpen(false)}
-    />
-    <div 
-      className="
-        bg-white 
-        w-full 
-        flex 
-        border-b-[1px] 
-        sm:px-4 
-        py-3 
-        px-4 
-        lg:px-6 
-        justify-between 
-        items-center 
-        shadow-sm
-      "
-    >
-      <div className="flex gap-3 items-center">
-        <Link
-          href="/conversations"
-          aria-label="Back to the conversations"
-          className="
-            lg:hidden 
-            block 
-            text-sky-500 
-            hover:text-sky-600 
-            transition 
-            cursor-pointer
-          "
-        >
-          <HiChevronLeft size={32} />
-        </Link>
-        <div className="flex flex-col">
-          <div>{group.group_name}</div>
-          <div className="text-sm font-light text-neutral-500">
-            {statusText}
-          </div>
-        </div>
+    <header className="flex items-center gap-2 border-b border-line bg-surface py-2 pl-2 pr-2 md:pl-5">
+      <GroupPanel group={group} members={members} isCreator={isCreator} isOpen={isPanelOpen} onClose={() => setIsPanelOpen(false)} />
+      <Link href="/conversations" aria-label="Back to the conversations" className="icon-btn md:hidden">
+        <HiChevronLeft size={26} aria-hidden="true" />
+      </Link>
+      <AvatarStack users={members} />
+      <div className="ml-1 min-w-0 flex-1">
+        <h2 className="truncate font-semibold">{group.group_name}</h2>
+        <p className="text-sm text-muted">{members.length} {members.length === 1 ? 'member' : 'members'}</p>
       </div>
-      <button
-        type="button"
-        aria-label="Conversation options"
-        onClick={() => setDrawerOpen(true)}
-        className="
-          text-sky-500
-          cursor-pointer
-          hover:text-sky-600
-          transition
-        "
-      >
-        <HiEllipsisHorizontal size={32} />
+      <button type="button" aria-label="Conversation options" className="icon-btn" onClick={() => setIsPanelOpen(true)}>
+        <HiEllipsisHorizontal size={26} aria-hidden="true" />
       </button>
-    </div>
-    </>
+    </header>
   );
 }
- 
+
 export default Header;

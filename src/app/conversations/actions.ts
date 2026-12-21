@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash, createPublicKey } from "node:crypto";
 import { cookies } from "next/headers";
 import { createClient } from "@/utils/supabase/server";
 import { ActionResult, Group, Message, User_Group, User_Relation, UserMetadata } from "@/types/databases.types";
@@ -15,6 +16,16 @@ function rows<T>(label: string, { data, error }: { data: any; error: { message: 
   return data ?? [];
 }
 
+/** SHA-256 of the public key. It is drawn as a wave, and can be compared. */
+function fingerprint(publicKey: string | null) {
+  if (!publicKey) return null;
+  try {
+    return createHash("sha256").update(createPublicKey(publicKey).export({ type: "spki", format: "der" })).digest("hex");
+  } catch {
+    return null;
+  }
+}
+
 export async function getAuthUser() {
   const { data } = await db().auth.getUser();
   return data;
@@ -23,7 +34,8 @@ export async function getAuthUser() {
 // The row level security rules of the database limit what each query returns.
 
 export async function getUsersMetadata() {
-  return rows<UserMetadata>("getUsersMetadata", await db().from("users").select().order("user_pseudo"));
+  const people = rows<Omit<UserMetadata, "signal">>("getUsersMetadata", await db().from("users").select().order("user_pseudo"));
+  return people.map((person): UserMetadata => ({ ...person, signal: fingerprint(person.public_key) }));
 }
 
 export async function getAllGroups() {
