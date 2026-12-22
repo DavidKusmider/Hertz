@@ -99,14 +99,11 @@ const sound = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes.sl
 
 ### The waves
 
-`src/app/components/home/useWave.ts` draws on a `canvas` in `requestAnimationFrame`. It serves the tuner of the home page, the sign-in page, and the edges between the sections (`Edge.tsx`). Each edge is a function of the position and of the time:
+`src/app/components/home/useWave.ts` draws on a `canvas` in `requestAnimationFrame`. It serves the tuner of the home page and the sign-in page. Each character of the text is one swing, and its code gives the height:
 
 ```ts
-/** Clear above "it knows", noise above "it never knows". */
-halves: {
-  height: (at, time, swings) => Math.sin(at * swings * TURN - time * 3) * 0.55,
-  noise: (at) => step(at, 0.46, 0.54),
-},
+const loudness = 0.25 + ((message.charCodeAt(index) * 37) % 64) / 85;
+const clean = Math.sin(swing * Math.PI * 2) * loudness;
 ```
 
 An `IntersectionObserver` stops the drawing outside of the screen, and `prefers-reduced-motion` leaves one still image. The canvas is `aria-hidden`: it carries no information that the text does not give.
