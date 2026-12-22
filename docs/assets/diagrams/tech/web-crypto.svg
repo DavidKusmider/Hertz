@@ -18,7 +18,7 @@
 <path d="M348 184H480" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M348 184H480'); animation: go 1.8s linear 0.0s infinite backwards"/>
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M348 184H480'); animation: back 1.8s linear 0.9s infinite backwards"/>
-<rect x="394" y="155" width="41" height="22" rx="11" fill="#140922"/><text x="414" y="171" text-anchor="middle" class="small" fill="#cdf24e">yes</text>
+<rect x="380" y="155" width="69" height="22" rx="11" fill="#140922"/><text x="414" y="171" text-anchor="middle" class="small" fill="#cdf24e">allowed</text>
 <path d="M760 184H892" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M760 184H892'); animation: go 1.8s linear 0.5s infinite backwards"/>
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M760 184H892'); animation: back 1.8s linear 1.4s infinite backwards"/>
@@ -29,7 +29,7 @@
 <text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">extractable: false</text>
 <g><rect x="28" y="130" width="320" height="210" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="162" class="title" fill="#f3ebfc">The script of the page</text><text x="46" y="187" class="code" fill="#b8a5cf">crypto.subtle.decrypt(…)</text><text x="46" y="207" class="code" fill="#b8a5cf"></text><text x="46" y="227" class="code" fill="#b8a5cf">crypto.subtle</text><text x="46" y="247" class="code" fill="#b8a5cf">  .exportKey(…)</text></g>
 <g><rect x="480" y="130" width="280" height="210" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="498" y="162" class="title" fill="#f3ebfc">CryptoKey</text><text x="498" y="187" class="code" fill="#b8a5cf">type: private</text><text x="498" y="207" class="code" fill="#b8a5cf">extractable: false</text><text x="498" y="227" class="code" fill="#b8a5cf">usages: decrypt</text></g>
-<g><rect x="892" y="130" width="300" height="210" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="910" y="162" class="title" fill="#f3ebfc">Inside the browser</text><text x="910" y="187" class="text" fill="#b8a5cf">the bytes of the key,</text><text x="910" y="207" class="text" fill="#b8a5cf">and the native code</text><text x="910" y="227" class="text" fill="#b8a5cf">that uses them</text></g>
+<g><rect x="892" y="130" width="300" height="210" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="910" y="162" class="title" fill="#f3ebfc">Native code</text><text x="910" y="187" class="text" fill="#b8a5cf">the key material,</text><text x="910" y="207" class="text" fill="#b8a5cf">outside of the</text><text x="910" y="227" class="text" fill="#b8a5cf">JavaScript heap</text></g>
 <g transform="translate(1130 296)"><g class="key" fill="none" stroke="#ff7dab" stroke-width="4" stroke-linecap="round"><circle cx="8" cy="8" r="7"/><path d="M15 8H36M29 8V16M36 8V14"/></g></g>
-<text x="28" y="392" class="text" fill="#b8a5cf" text-anchor="start">A malicious script could use the key while the page is open. It could not take it away.</text>
+<text x="28" y="392" class="text" fill="#b8a5cf" text-anchor="start">An injected script can use the key as an oracle, not copy it. The disk is another matter: see IndexedDB.</text>
 </svg>

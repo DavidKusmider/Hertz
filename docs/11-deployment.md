@@ -12,7 +12,8 @@ Everything runs with one command. Docker builds the site, prepares the database 
 
 ![Three build stages, then the containers one after the other](assets/deploy-pipeline.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -26,6 +27,8 @@ flowchart LR
     C --> E
     P --> R(["https://localhost"])
 ```
+
+</details>
 
 ## Quick start
 

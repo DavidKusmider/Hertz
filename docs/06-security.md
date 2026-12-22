@@ -26,7 +26,8 @@ flowchart LR
 
 ![The password is checked with Argon2id, then the browser gets a random token and the database its SHA-256](assets/diagrams/sign-in-sequence.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -45,6 +46,8 @@ sequenceDiagram
         S->>D: second_step = true
     end
 ```
+
+</details>
 
 ### Passwords
 
@@ -82,7 +85,8 @@ An unknown address gets the same message as a wrong password, "The email address
 
 ![Hertz sends the browser away with a state and a PKCE challenge, and exchanges the code that comes back](assets/diagrams/oauth-sequence.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -99,6 +103,8 @@ sequenceDiagram
     G-->>H: name, picture, checked email
     H-->>B: session cookie
 ```
+
+</details>
 
 | Point | Google | GitHub | LinkedIn | Facebook |
 |---|---|---|---|---|
@@ -143,7 +149,8 @@ The token of the service is used once and is not kept.
 
 ![The site signs in as hertz_app, and becomes hertz_user for one person and one transaction](assets/diagrams/row-level-security.svg)
 
-The same idea in Mermaid:
+<details>
+<summary>The same idea in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -154,6 +161,8 @@ flowchart LR
     R -->|"your rows"| P[("schema public")]
     R -.->|"other rows"| X["do not exist"]
 ```
+
+</details>
 
 - `hertz_app` is the role of the connection. Alone, it cannot read one message.
 - `asPerson()` in `src/server/core/db.ts` opens a transaction and takes the role `hertz_user` for one person.

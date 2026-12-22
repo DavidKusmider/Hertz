@@ -321,7 +321,7 @@ The folder [docs/](docs/README.md) explains everything in depth, with animated d
 
 | To know | Read |
 | --- | --- |
-| How each tool works, from socket.io to Docker | [Tech stack, tool by tool](docs/tech/README.md): 19 pages with charts, the real code and examples |
+| How each tool works, from Docker to Playwright | [Tech stack, tool by tool](docs/tech/README.md): 19 pages for security engineers, with protocols, the real code, attacks and commands to verify |
 | What it does and how it is built | [Overview](docs/01-overview.md), [Features](docs/02-features.md), [Architecture](docs/03-architecture.md), [Tech stack](docs/04-tech-stack.md), [Data model](docs/05-data-model.md) |
 | How it protects | [Security](docs/06-security.md), [Encryption](docs/07-encryption.md) |
 | How to look after it | [Administration](docs/08-administration.md), [Languages](docs/09-languages.md), [Emails](docs/10-emails.md) |

@@ -24,8 +24,8 @@
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M578 155H642'); animation: go 1.6s linear 0.7s infinite backwards"/>
 <path d="M885 155H949" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M885 155H949'); animation: go 1.6s linear 1.0s infinite backwards"/>
-<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">How 12 words hold a key</text>
-<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">BIP-39, with @scure/bip39</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">128 bits of entropy as 12 words</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The encoding of BIP-39. The key then comes from HKDF, not from PBKDF2</text>
 <g class="part" style="animation: turn0 6.4s linear infinite backwards"><rect x="28" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">128 random bits</text><text x="46" y="161" class="text" fill="#b8a5cf">16 bytes from</text><text x="46" y="181" class="text" fill="#b8a5cf">crypto.getRandomValues</text></g>
 <g class="part" style="animation: turn1 6.4s linear infinite backwards"><rect x="335" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="353" y="136" class="title" fill="#f3ebfc">+ 4 bits</text><text x="353" y="161" class="text" fill="#b8a5cf">the start of their</text><text x="353" y="181" class="text" fill="#b8a5cf">SHA-256: a checksum</text></g>
 <g class="part" style="animation: turn2 6.4s linear infinite backwards"><rect x="642" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="660" y="136" class="title" fill="#f3ebfc">12 parts of 11 bits</text><text x="660" y="161" class="text" fill="#b8a5cf">each one is a number</text><text x="660" y="181" class="text" fill="#b8a5cf">from 0 to 2047</text></g>

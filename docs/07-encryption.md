@@ -23,7 +23,8 @@ Hertz invents no algorithm. It uses Web Crypto, the native code of the browser, 
 
 ![Two key pairs: the public keys go to the server, the private keys stay in the browser, and a copy closed with the 12 words is stored](assets/diagrams/identity.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -33,6 +34,8 @@ flowchart LR
     W["12 words<br/>128 random bits"] -->|HKDF| H
     H -->|"closed box"| B[("Server<br/>user_backup")]
 ```
+
+</details>
 
 1. The browser makes two key pairs: **RSA-OAEP 3072** to receive messages, **ECDSA P-256** to sign.
 2. It draws 128 random bits, and writes them as 12 words (BIP-39).
@@ -46,7 +49,8 @@ flowchart LR
 
 ![The text is closed with a new AES key, the key is closed once for each member with RSA, and the author signs](assets/diagrams/envelope.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -58,6 +62,8 @@ flowchart LR
     R --> E
     G --> E
 ```
+
+</details>
 
 `seal()` returns JSON. The sizes are before base64, which adds one third.
 
@@ -77,7 +83,8 @@ A reaction uses the same format, with `reaction:<message>:<author>`.
 
 ![Ada closes the message, the server stores it, socket.io passes it on, and Bob opens it](assets/diagrams/message-sequence.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -95,6 +102,8 @@ sequenceDiagram
     B->>B: check the signature, open the key, open the text
     B->>S: markRead()
 ```
+
+</details>
 
 What can go wrong when a message is opened:
 

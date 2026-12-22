@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 430" width="1220" height="430" role="img" aria-label="One thread runs the JavaScript. Slow work is given away to the system. When it is done, a callback waits in a queue until the thread is free.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 430" width="1220" height="430" role="img" aria-label="One thread runs the JavaScript, phase after phase. Sockets are watched by epoll, files and Argon2id use the pool of four threads. A finished operation puts its callback in the queue of a phase.">
 <style>
 .head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 .title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -19,13 +19,13 @@
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M278 200H440'); animation: go 1.4s linear 0.0s infinite backwards"/>
 <path d="M740 200H902" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M740 200H902'); animation: go 1.8s linear 0.4s infinite backwards"/>
-<rect x="780" y="171" width="83" height="22" rx="11" fill="#140922"/><text x="821" y="187" text-anchor="middle" class="small" fill="#ff7dab">slow work</text>
+<rect x="794" y="171" width="55" height="22" rx="11" fill="#140922"/><text x="821" y="187" text-anchor="middle" class="small" fill="#ff7dab">start</text>
 <path d="M1040 350V394H150V350" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M1040 350V394H150V350'); animation: go 4s linear 0.8s infinite backwards"/>
-<rect x="478" y="377" width="244" height="22" rx="11" fill="#140922"/><text x="600" y="393" text-anchor="middle" class="small" fill="#cbb0f7">done: a callback joins the queue</text>
-<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">One thread that never waits</text>
-<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">A slow database does not stop the other people</text>
-<g><rect x="28" y="130" width="250" height="220" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="162" class="title" fill="#f3ebfc">Queue</text><text x="46" y="187" class="text" fill="#b8a5cf">Ada: send a message</text><text x="46" y="207" class="text" fill="#b8a5cf">Bob: open a page</text><text x="46" y="227" class="text" fill="#b8a5cf">Carol: “typing”</text><text x="46" y="247" class="text" fill="#b8a5cf">database answered Ada</text></g>
-<g><rect x="440" y="130" width="300" height="220" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="458" y="162" class="title" fill="#f3ebfc">The event loop</text><text x="458" y="187" class="text" fill="#b8a5cf">takes one task,</text><text x="458" y="207" class="text" fill="#b8a5cf">runs its JavaScript,</text><text x="458" y="227" class="text" fill="#b8a5cf">starts the slow part,</text><text x="458" y="247" class="text" fill="#b8a5cf">takes the next one</text></g>
-<g><rect x="902" y="130" width="290" height="220" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="920" y="162" class="title" fill="#f3ebfc">The system</text><text x="920" y="187" class="text" fill="#b8a5cf">PostgreSQL answers</text><text x="920" y="207" class="text" fill="#b8a5cf">a file is read</text><text x="920" y="227" class="text" fill="#b8a5cf">a socket receives data</text><text x="920" y="247" class="text" fill="#b8a5cf">Argon2id, on a thread</text></g>
+<rect x="324" y="377" width="552" height="22" rx="11" fill="#140922"/><text x="600" y="393" text-anchor="middle" class="small" fill="#cbb0f7">done: the callback is queued. Between two callbacks: nextTick, then promises</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">The event loop of libuv</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Nothing else runs while a callback runs: a slow one blocks everybody</text>
+<g><rect x="28" y="130" width="250" height="220" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="162" class="title" fill="#f3ebfc">Ready callbacks</text><text x="46" y="187" class="text" fill="#b8a5cf">request of Ada</text><text x="46" y="207" class="text" fill="#b8a5cf">packet “typing”</text><text x="46" y="227" class="text" fill="#b8a5cf">rows from PostgreSQL</text><text x="46" y="247" class="text" fill="#b8a5cf">hash is finished</text></g>
+<g><rect x="440" y="130" width="300" height="220" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="458" y="162" class="title" fill="#f3ebfc">One turn, one thread</text><text x="458" y="187" class="text" fill="#b8a5cf">timers</text><text x="458" y="207" class="text" fill="#b8a5cf">poll: sockets, files</text><text x="458" y="227" class="text" fill="#b8a5cf">check: setImmediate</text><text x="458" y="247" class="text" fill="#b8a5cf">close</text></g>
+<g><rect x="902" y="130" width="290" height="220" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="920" y="162" class="title" fill="#f3ebfc">Outside</text><text x="920" y="187" class="text" fill="#b8a5cf">epoll: every socket</text><text x="920" y="207" class="text" fill="#b8a5cf">pool of 4 threads:</text><text x="920" y="227" class="text" fill="#b8a5cf">  files, DNS lookup,</text><text x="920" y="247" class="text" fill="#b8a5cf">  Argon2id</text></g>
 </svg>

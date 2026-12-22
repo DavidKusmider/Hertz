@@ -22,7 +22,8 @@ It started as a school project at CY Tech, and was then modernised.
 
 ![Two browsers hold the private keys. Between them, the proxy, the application, the database, the files and the mail server only carry encrypted messages](assets/architecture.svg)
 
-The same idea in Mermaid:
+<details>
+<summary>The same idea in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -32,6 +33,8 @@ flowchart LR
     style A fill:#cdf24e,color:#2b1450,stroke:#cdf24e
     style B fill:#cdf24e,color:#2b1450,stroke:#cdf24e
 ```
+
+</details>
 
 ## In numbers
 

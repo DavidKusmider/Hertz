@@ -10,7 +10,8 @@ tags: [hertz, architecture, docker]
 
 ![Two browsers, the Caddy proxy, the Next.js application, PostgreSQL, the files and the mail server](assets/architecture.svg)
 
-The same architecture in Mermaid:
+<details>
+<summary>The same architecture in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -26,6 +27,8 @@ flowchart LR
     N -.->|optional| O["Google, GitHub,<br/>LinkedIn, Facebook"]
     N -.->|"or your own"| T["SMTP server"]
 ```
+
+</details>
 
 ## The containers
 
@@ -44,13 +47,16 @@ Next.js and socket.io run in **one process**, started by `socket.js`. So an acti
 
 ![One click passes Caddy, src/proxy.ts, the action and PostgreSQL, then socket.io tells the other browsers](assets/request-flow.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 flowchart LR
     B["① Browser<br/>encrypts"] --> C["② Caddy<br/>HTTPS"] --> P["③ src/proxy.ts<br/>origin, headers"] --> A["④ Action<br/>session, limits, format"] --> D["⑤ PostgreSQL<br/>row level security"]
     A -->|"after the commit"| S["⑥ socket.io"] --> R["Room of the conversation"] --> O["The other browsers<br/>decrypt"]
 ```
+
+</details>
 
 1. The browser encrypts, then calls a server action.
 2. **Caddy** ends HTTPS. It answers 404 for files that belong to the project, such as `/.env` or `/docker/…`.

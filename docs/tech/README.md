@@ -9,68 +9,79 @@ aliases: [Tools, Technologies]
 
 # Tech stack, tool by tool
 
-One page for each tool. Each has the same parts: **the idea**, how it works with a chart, **how Hertz uses it** with the real code, something to **try yourself**, and the **traps**.
+19 pages, written for somebody who has to **review, attack or defend** this application. The order is the one of a request that enters the system: the host, the proxy, the process, the database, then the cryptography and the interface.
+
+Each page has the same parts: the mechanism and its protocol, the real code of Hertz, **what an attacker looks for** and the state here, commands to **verify** the claims, and the details that matter. What is not covered is written too.
 
 For the short list with every version, see [Tech stack](../04-tech-stack.md).
 
 ```mermaid
 flowchart TB
-    subgraph browser["In the browser"]
-        R["React"] --- T["Tailwind CSS"] --- H["Headless UI"]
-        W["Web Crypto"] --- I["IndexedDB"] --- A["Audio and canvas"]
+    subgraph host["01 Docker: the host"]
+        C["02 Caddy<br/>TLS"] --> N["03 Node.js<br/>04 TypeScript"]
+        subgraph app["one process"]
+            N --> X["05 Next.js"]
+            N --> S["06 socket.io"]
+        end
+        X --> G["08 pg"] --> P[("07 PostgreSQL<br/>row level security")]
+        X --> M["09 Nodemailer"]
     end
-    subgraph server["On the server"]
-        C["Caddy"] --> N["Node.js"]
-        N --- X["Next.js"]
-        N --- S["socket.io"]
-        N --> G["pg"] --> P[("PostgreSQL")]
-        N --> M["Nodemailer"]
+    subgraph browser["The browser"]
+        W["10 Web Crypto<br/>11 Crypto libraries"] --- I["12 IndexedDB"]
+        R["13 React"] --- T["14 Tailwind CSS<br/>15 Headless UI<br/>16 Small libraries"]
+        A["17 Audio and canvas"]
     end
     browser <-->|"HTTPS and WebSocket"| C
 ```
 
-## Where to start
+## Deployment
 
-| You want to understand… | Read, in this order |
+1. [Docker](01-docker.md): OCI images, namespaces, capabilities, seccomp, and a hardened override.
+2. [Caddy](02-caddy.md): ACME, the TLS versions and suites that are really negotiated, trusted proxies.
+
+## Server
+
+3. [Node.js](03-nodejs.md): the event loop, the thread pool, and one trust domain.
+4. [TypeScript](04-typescript.md): what the types prove, and where the checks at run time start.
+5. [Next.js](05-nextjs.md): the RSC payload, server actions as endpoints, CSP with a nonce.
+6. [socket.io](06-socket-io.md): the packets of the three layers, hijacking between sites, rooms.
+
+## Data and email
+
+7. [PostgreSQL](07-postgresql.md): roles, policies, `security definer`, and what stays on the disk.
+8. [pg](08-pg.md): the wire protocol, bound parameters, and the identity in a pool.
+9. [Nodemailer and Mailpit](09-nodemailer.md): STARTTLS, secret links, SPF, DKIM and DMARC.
+
+## Cryptography
+
+10. [Web Crypto](10-web-crypto.md): the parameters, the construction, and what it does not give.
+11. [Crypto libraries](11-crypto-libraries.md): BIP-39, Argon2id, HMAC, TOTP.
+12. [IndexedDB](12-indexeddb.md): the private keys in the browser, and at rest.
+
+## Interface
+
+13. [React](13-react.md): reconciliation, output encoding, races.
+14. [Tailwind CSS](14-tailwind-css.md): a compiler, custom properties, and CSS as an attack surface.
+15. [Headless UI](15-headless-ui.md): the contract of a modal dialog.
+16. [Small libraries](16-small-libraries.md): clsx, react-icons, react-hot-toast, uqr, and how to review a dependency.
+17. [Audio and canvas](17-web-audio.md): recording, hostile media, and what the size reveals.
+
+## Quality
+
+18. [ESLint](18-eslint.md): what static analysis finds, and what it cannot.
+19. [Playwright](19-playwright.md): the security properties that are tested.
+
+## By question
+
+| Question | Pages |
 |---|---|
-| How a message arrives at once | [socket.io](socket-io.md), then [Node.js](nodejs.md) |
-| How a message stays secret | [Web Crypto](web-crypto.md), [Crypto libraries](crypto-libraries.md), [IndexedDB](indexeddb.md) |
-| How a page is made | [React](react.md), then [Next.js](nextjs.md) |
-| Why nobody reads the data of somebody else | [PostgreSQL](postgresql.md), then [pg](pg.md) |
-| How to put it on a server | [Docker](docker.md), then [Caddy](caddy.md) |
-
-## The site
-
-- [Node.js](nodejs.md): one process that never waits.
-- [Next.js](nextjs.md): pages made on the server, and actions for every change.
-- [React](react.md): the screen is a function of the state.
-- [TypeScript](typescript.md): mistakes found before anybody clicks.
-- [Tailwind CSS](tailwind-css.md): small classes, and colours that are variables.
-- [Headless UI](headless-ui.md): dialogs that keep the keyboard inside.
-- [Small libraries](small-libraries.md): clsx, react-icons, react-hot-toast and uqr.
-- [socket.io](socket-io.md): one open line, and rooms on it.
-
-## The browser and its secrets
-
-- [Web Crypto](web-crypto.md): AES, RSA and signatures, already in the browser.
-- [Crypto libraries](crypto-libraries.md): the 12 words, fingerprints, and Argon2id.
-- [IndexedDB](indexeddb.md): where the private keys sleep.
-- [Audio and canvas](web-audio.md): voice messages, and the drawn wave.
-
-## Data and services
-
-- [PostgreSQL](postgresql.md): the database that also checks who asks.
-- [pg](pg.md): twenty connections, shared by everybody.
-- [Docker](docker.md): the same machine everywhere.
-- [Caddy](caddy.md): HTTPS that renews itself.
-- [Nodemailer and Mailpit](nodemailer.md): an email, and a place to read it.
-
-## For the developer
-
-- [ESLint](eslint.md): rules that read the code.
-- [Playwright](playwright.md): a robot with a real browser.
+| What does a compromise of the server give? | [Node.js](03-nodejs.md#one-process-one-trust-domain), [PostgreSQL](07-postgresql.md#what-rls-does-not-cover), [Web Crypto](10-web-crypto.md#what-the-construction-does-not-give) |
+| What does an XSS give? | [React](13-react.md#xss-what-react-covers), [Next.js](05-nextjs.md#before-every-page), [IndexedDB](12-indexeddb.md#at-rest) |
+| What does a stolen database give? | [Crypto libraries](11-crypto-libraries.md#argon2id), [PostgreSQL](07-postgresql.md#what-stays-on-the-disk) |
+| What does an observer of the network see? | [Caddy](02-caddy.md#what-is-negotiated), [socket.io](06-socket-io.md#what-an-attacker-looks-for), [Audio and canvas](17-web-audio.md#what-the-server-learns) |
+| How do I harden a server? | [Docker](01-docker.md#hardening), [Caddy](02-caddy.md#details-that-matter) |
 
 > [!TIP]
-> The examples named `try-….mjs` run with `node`, in the folder of the project, after `npm install`. Delete them afterwards.
+> The examples named `try-….mjs` run with `node`, in the folder of the project, after `npm install`. Git ignores them. Delete them afterwards.
 
-Related: [Documentation](../README.md) · [Tech stack](../04-tech-stack.md) · [Architecture](../03-architecture.md)
+Related: [Documentation](../README.md) · [Tech stack](../04-tech-stack.md) · [Architecture](../03-architecture.md) · [Security](../06-security.md)

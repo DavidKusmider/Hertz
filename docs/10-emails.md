@@ -19,7 +19,8 @@ Hertz sends two emails, in the language of the person:
 
 ![The page answers at once, and the email leaves in the background with three more attempts](assets/diagrams/email-sequence.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -37,6 +38,8 @@ sequenceDiagram
     S->>D: delete the token: one use
     S-->>B: choose a new password
 ```
+
+</details>
 
 - **The page never waits** for the mail server.
 - **The answer is the same for every address**: "Check your inbox. If this address can be used, a link is on its way." Nobody can find out who has an account.

@@ -15,7 +15,8 @@ Hertz speaks English and French.
 
 ![The button first, then the browser, then English](assets/diagrams/language.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -25,6 +26,8 @@ flowchart LR
     H -->|yes| F["French"]
     H -->|no| E["English"]
 ```
+
+</details>
 
 `getLang()` in `src/i18n/server.ts` decides on the server. The button writes the cookie `lang`, for one year. The emails use the same choice.
 
