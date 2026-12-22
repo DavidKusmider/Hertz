@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { fill } from "../content";
-import type { Details } from "./content";
+import type { Encryption } from "./content";
 
 const P = 97;
 const G = 5;
@@ -13,7 +13,7 @@ const power = (base: number, exponent: number) => {
 };
 
 /** Diffie-Hellman with numbers that fit in the head. */
-const Exchange: React.FC<{ c: Details["exchange"] }> = ({ c }) => {
+const Exchange: React.FC<{ c: Encryption["exchange"] }> = ({ c }) => {
   const id = useId();
   const [a, setA] = useState(13);
   const [b, setB] = useState(42);

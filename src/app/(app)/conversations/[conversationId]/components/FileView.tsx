@@ -12,16 +12,18 @@ const IMAGES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 export const sizeOf = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
-const FileView: React.FC<{ file: SharedFile }> = ({ file }) => {
-  const t = useT();
+export const isImage = (file: SharedFile) => IMAGES.includes(file.type) && !file.voice;
+
+/** The address of a decrypted file, in the memory of this page. isWanted: now, or only when load() is called. */
+export function useDecrypted(file: SharedFile, isWanted: boolean) {
   const [url, setUrl] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
-  const isImage = IMAGES.includes(file.type);
+  const canShow = isImage(file);
 
   const load = useCallback(async () => {
     setState("loading");
     try {
-      const address = URL.createObjectURL(new Blob([await decrypt(file)], { type: isImage ? file.type : "application/octet-stream" }));
+      const address = URL.createObjectURL(new Blob([await decrypt(file)], { type: canShow ? file.type : "application/octet-stream" }));
       setState("idle");
       return address;
     } catch {
@@ -30,10 +32,10 @@ const FileView: React.FC<{ file: SharedFile }> = ({ file }) => {
     }
     // The same file keeps the same identifier: a new object is not a new file.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file.id, isImage]);
+  }, [file.id, canShow]);
 
   useEffect(() => {
-    if (!isImage) return;
+    if (!isWanted) return;
     let address: string | null = null;
     let stale = false;
     load().then((result) => {
@@ -45,7 +47,13 @@ const FileView: React.FC<{ file: SharedFile }> = ({ file }) => {
       stale = true;
       if (address) URL.revokeObjectURL(address);
     };
-  }, [isImage, load]);
+  }, [isWanted, load]);
+  return { url, state, load };
+}
+
+const FileView: React.FC<{ file: SharedFile }> = ({ file }) => {
+  const t = useT();
+  const { url, state, load } = useDecrypted(file, isImage(file));
 
   const download = async () => {
     const address = url ?? (await load());

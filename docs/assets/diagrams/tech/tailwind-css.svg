@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 258" width="1220" height="258" role="img" aria-label="Tailwind reads the code, writes one rule for each class it finds, and the rule points to a variable. The theme changes the variable.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.6; } 0.1%, 25.0% { opacity: 1; } 26.5%, 100% { opacity: 0.6; } }
+@keyframes turn1 { 0%, 23.5% { opacity: 0.6; } 25.0%, 50.0% { opacity: 1; } 51.5%, 100% { opacity: 0.6; } }
+@keyframes turn2 { 0%, 48.5% { opacity: 0.6; } 50.0%, 75.0% { opacity: 1; } 76.5%, 100% { opacity: 0.6; } }
+@keyframes turn3 { 0%, 73.5% { opacity: 0.6; } 75.0%, 98.0% { opacity: 1; } 99.9%, 100% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="258" rx="24" fill="#140922"/>
+<path d="M271 155H335" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M271 155H335'); animation: go 1.6s linear 0.3s infinite backwards"/>
+<path d="M578 155H642" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M578 155H642'); animation: go 1.6s linear 0.7s infinite backwards"/>
+<path d="M885 155H949" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M885 155H949'); animation: go 1.6s linear 1.0s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">From a class to a colour</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The build knows the classes. The page knows the colours</text>
+<g class="part" style="animation: turn0 6.4s linear infinite backwards"><rect x="28" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">className</text><text x="46" y="161" class="text" fill="#b8a5cf">&quot;bg-surface p-5&quot;</text><text x="46" y="181" class="text" fill="#b8a5cf">in a .tsx file</text></g>
+<g class="part" style="animation: turn1 6.4s linear infinite backwards"><rect x="335" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="353" y="136" class="title" fill="#f3ebfc">Tailwind</text><text x="353" y="161" class="text" fill="#b8a5cf">reads src/app, and keeps</text><text x="353" y="181" class="text" fill="#b8a5cf">only the classes in use</text></g>
+<g class="part" style="animation: turn2 6.4s linear infinite backwards"><rect x="642" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="660" y="136" class="title" fill="#f3ebfc">CSS</text><text x="660" y="161" class="text" fill="#b8a5cf">.bg-surface { background-</text><text x="660" y="181" class="text" fill="#b8a5cf">color: var(--surface) }</text></g>
+<g class="part" style="animation: turn3 6.4s linear infinite backwards"><rect x="949" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="967" y="136" class="title" fill="#f3ebfc">theme.css</text><text x="967" y="161" class="text" fill="#b8a5cf">day: #ffffff</text><text x="967" y="181" class="text" fill="#b8a5cf">night: #211235</text></g>
+</svg>

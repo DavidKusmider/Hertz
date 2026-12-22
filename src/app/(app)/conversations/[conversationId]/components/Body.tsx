@@ -28,12 +28,27 @@ const Body: React.FC<BodyProps> = ({ messages, live, focusId, writers, onEarlier
   const wasAtBottom = useRef(true);
   const heightBefore = useRef<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [openId, setOpenId] = useState<number | null>(null);
   const lastId = messages.at(-1)?.id;
   const firstId = messages[0]?.id;
 
   useEffect(() => {
     if (focusId) document.getElementById(`m${focusId}`)?.scrollIntoView({ block: "center" });
   }, [focusId]);
+  // The options of a message close with Escape, or with a click anywhere else.
+  useEffect(() => {
+    if (openId === null) return;
+    const onClick = ({ target }: MouseEvent) => {
+      if (!(target as Element).closest("[data-open]")) setOpenId((current) => (current === openId ? null : current));
+    };
+    const onKey = ({ key }: KeyboardEvent) => key === "Escape" && setOpenId(null);
+    document.addEventListener("click", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [openId]);
   // Follow the conversation, unless the person is reading older messages.
   useLayoutEffect(() => {
     const element = log.current;
@@ -90,6 +105,8 @@ const Body: React.FC<BodyProps> = ({ messages, live, focusId, writers, onEarlier
               isFollowUp={isFollowUp}
               isLive={live.has(message.id)}
               isFocused={message.id === focusId}
+              isOpen={message.id === openId}
+              onToggle={(isOpen) => setOpenId(isOpen ? message.id : null)}
               time={time.format(date)}
             />
           </div>

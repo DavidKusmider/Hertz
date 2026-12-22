@@ -25,7 +25,7 @@ const DangerZone = () => {
         <button type="submit" className="btn btn-main">{t("Logout")}</button>
         <button type="button" className="btn border border-muted" onClick={async () => {
           await forgetIdentity(me.id);
-          logout.current?.submit();
+          logout.current?.requestSubmit();
         }}>{t("Log out and remove the key")}</button>
       </form>
       <button type="button" className="btn btn-quiet !text-needle" onClick={() => setIsDeleting(true)}>{t("Delete my account")}</button>

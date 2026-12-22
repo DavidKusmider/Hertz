@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 546" width="1100" height="546" role="img" aria-label="The site opens a transaction, takes the role hertz_user and says who asks. Every rule then applies. The commit saves everything at once.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.55; } 0.1%, 11.7% { opacity: 1; } 13.2%, 100% { opacity: 0.55; } }
+@keyframes turn1 { 0%, 10.2% { opacity: 0.55; } 11.7%, 23.4% { opacity: 1; } 24.9%, 100% { opacity: 0.55; } }
+@keyframes turn2 { 0%, 21.9% { opacity: 0.55; } 23.4%, 35.1% { opacity: 1; } 36.6%, 100% { opacity: 0.55; } }
+@keyframes turn3 { 0%, 33.6% { opacity: 0.55; } 35.1%, 46.8% { opacity: 1; } 48.3%, 100% { opacity: 0.55; } }
+@keyframes turn4 { 0%, 45.3% { opacity: 0.55; } 46.8%, 58.6% { opacity: 1; } 60.1%, 100% { opacity: 0.55; } }
+@keyframes turn5 { 0%, 57.1% { opacity: 0.55; } 58.6%, 70.3% { opacity: 1; } 71.8%, 100% { opacity: 0.55; } }
+@keyframes turn6 { 0%, 68.8% { opacity: 0.55; } 70.3%, 82.0% { opacity: 1; } 83.5%, 100% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1100" height="546" rx="24" fill="#140922"/>
+<path d="M110 130V526" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M550 130V526" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M990 130V526" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">One transaction, in the name of Ada</text>
+<rect x="14" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="110" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Hertz</text>
+<text x="110" y="115" class="small" fill="#b8a5cf" text-anchor="middle">asPerson()</text>
+<rect x="454" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/>
+<text x="550" y="93" class="title" fill="#f3ebfc" text-anchor="middle">PostgreSQL</text>
+<text x="550" y="115" class="small" fill="#b8a5cf" text-anchor="middle">roles and rules</text>
+<rect x="894" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/>
+<text x="990" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Table message</text>
+<text x="990" y="115" class="small" fill="#b8a5cf" text-anchor="middle">one rule per action</text>
+<rect x="305" y="143" width="50" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn0 11.1s linear infinite backwards"><path d="M110 168H542" stroke="#cdf24e" stroke-width="2.5"/><path d="M539 162L548 168L539 174" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="157" text-anchor="middle" class="small" fill="#f3ebfc">begin</text></g>
+<rect x="212" y="193" width="237" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn1 11.1s linear infinite backwards"><path d="M110 218H542" stroke="#cdf24e" stroke-width="2.5"/><path d="M539 212L548 218L539 224" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="207" text-anchor="middle" class="small" fill="#f3ebfc">role = hertz_user, account = Ada</text></g>
+<rect x="250" y="243" width="161" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn2 11.1s linear infinite backwards"><path d="M110 268H542" stroke="#cdf24e" stroke-width="2.5"/><path d="M539 262L548 268L539 274" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="257" text-anchor="middle" class="small" fill="#f3ebfc">select … from message</text></g>
+<rect x="432" y="297" width="235" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn3 11.1s linear infinite backwards"><rect x="432" y="297" width="235" height="30" rx="8" fill="#35204f"/><text x="550" y="317" text-anchor="middle" class="small" fill="#f3ebfc">for each row: is Ada a member?</text></g>
+<rect x="683" y="343" width="175" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn4 11.1s linear infinite backwards"><path d="M550 368H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 362L988 368L979 374" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="770" y="357" text-anchor="middle" class="small" fill="#f3ebfc">read the rows that pass</text></g>
+<rect x="232" y="393" width="195" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn5 11.1s linear infinite backwards"><path d="M550 418H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 412L112 418L121 424" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="407" text-anchor="middle" class="small" fill="#f3ebfc">her messages, nothing else</text></g>
+<rect x="222" y="443" width="216" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn6 11.1s linear infinite backwards"><path d="M110 468H542" stroke="#cdf24e" stroke-width="2.5"/><path d="M539 462L548 468L539 474" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="457" text-anchor="middle" class="small" fill="#f3ebfc">commit: the role is forgotten</text></g>
+</svg>

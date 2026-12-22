@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 500" width="1220" height="500" role="img" aria-label="The browser makes two key pairs. The public keys go to the server. The private keys stay in IndexedDB, and an encrypted backup that only the 12 words can open is stored.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="500" rx="24" fill="#140922"/>
+<path d="M328 145H930" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M328 145H930'); animation: go 3s linear 0.0s infinite backwards"/>
+<rect x="572" y="130" width="97" height="22" rx="11" fill="#140922"/><text x="620" y="146" text-anchor="middle" class="small" fill="#cbb0f7">public keys</text>
+<path d="M328 190C420 190 420 250 470 250" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M328 190C420 190 420 250 470 250'); animation: go 2.4s linear 0.4s infinite backwards"/>
+<path d="M328 385H470" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M328 385H470'); animation: go 2s linear 0.8s infinite backwards"/>
+<path d="M770 385H930" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M770 385H930'); animation: go 2.2s linear 1.2s infinite backwards"/>
+<rect x="805" y="370" width="90" height="22" rx="11" fill="#140922"/><text x="850" y="386" text-anchor="middle" class="small" fill="#cbb0f7">closed box</text>
+<path d="M328 215C400 215 400 355 470 355" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M328 215C400 215 400 355 470 355'); animation: go 2.4s linear 0.8s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Two key pairs and twelve words</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Made once, in the browser, at the end of the sign-up</text>
+<g><rect x="28" y="120" width="300" height="110" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="152" class="title" fill="#f3ebfc">Two key pairs</text><text x="46" y="177" class="text" fill="#b8a5cf">RSA-OAEP 3072: to encrypt</text><text x="46" y="197" class="text" fill="#b8a5cf">ECDSA P-256: to sign</text></g>
+<g><rect x="28" y="330" width="300" height="110" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="362" class="title" fill="#f3ebfc">12 words</text><text x="46" y="387" class="text" fill="#b8a5cf">128 random bits, BIP-39</text><text x="46" y="407" class="text" fill="#b8a5cf">shown to the person only</text></g>
+<g transform="translate(272 138)"><g class="key" fill="none" stroke="#cdf24e" stroke-width="4" stroke-linecap="round"><circle cx="8" cy="8" r="7"/><path d="M15 8H36M29 8V16M36 8V14"/></g></g>
+<g><rect x="470" y="200" width="300" height="96" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="488" y="232" class="title" fill="#f3ebfc">IndexedDB of the browser</text><text x="488" y="257" class="text" fill="#b8a5cf">private keys, not extractable</text></g>
+<g><rect x="470" y="330" width="300" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="488" y="362" class="title" fill="#f3ebfc">HKDF, then AES-256-GCM</text><text x="488" y="387" class="text" fill="#b8a5cf">the words become a key that</text><text x="488" y="407" class="text" fill="#b8a5cf">closes a copy of the private keys</text></g>
+<g><rect x="930" y="120" width="262" height="320" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="948" y="152" class="title" fill="#f3ebfc">The server keeps</text><text x="948" y="177" class="text" fill="#b8a5cf">users.public_key</text><text x="948" y="197" class="text" fill="#b8a5cf">both, for everybody</text><text x="948" y="217" class="text" fill="#b8a5cf"></text><text x="948" y="237" class="text" fill="#b8a5cf">user_backup.backup</text><text x="948" y="257" class="text" fill="#b8a5cf">the closed box, given back</text><text x="948" y="277" class="text" fill="#b8a5cf">only to its owner</text><text x="948" y="297" class="text" fill="#b8a5cf"></text><text x="948" y="317" class="text" fill="#b8a5cf">It never sees the words,</text><text x="948" y="337" class="text" fill="#b8a5cf">so it cannot open the box.</text></g>
+</svg>

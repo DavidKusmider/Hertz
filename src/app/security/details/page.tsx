@@ -4,8 +4,7 @@ import { getLang } from "@/i18n/server";
 import DocPage, { CODE } from "../DocPage";
 import Table from "../Table";
 import { details } from "./content";
-import Exchange from "./Exchange";
-import Flows from "./Flows";
+import Flows from "../Flows";
 import Gates from "./Gates";
 import Throttle from "./Throttle";
 import Totp from "./Totp";
@@ -19,19 +18,9 @@ const icons = { clear: HiEye, locked: HiLockClosed, none: HiMinus };
 export default async function SecurityDetailsPage() {
   const c = details[await getLang()];
   const sections = [
-    { id: "exchanges", title: c.flows.title, body: <><p className="lead">{c.flows.intro}</p><Flows c={c.flows} /></> },
+    { id: "exchanges", title: c.flows.title, body: <><p className="lead">{c.flows.intro}</p><Flows c={c.flows} first={1} /></> },
     { id: "algorithms", title: c.algorithms.title, body: <Table title={c.algorithms.title} head={c.algorithms.head} rows={c.algorithms.rows} /> },
     { id: "words", title: c.words.title, body: <><p className="lead">{c.words.intro}</p><WordsToKey c={c.words} /></> },
-    {
-      id: "diffie-hellman", title: c.exchange.title, body: (
-        <>
-          <p className="lead">{c.exchange.intro}</p>
-          <Exchange c={c.exchange} />
-          <Table title={c.exchange.title} head={c.exchange.table.head} rows={c.exchange.table.rows} />
-          <p className="lead mt-5">{c.exchange.choice}</p>
-        </>
-      ),
-    },
     {
       id: "who-sees", title: c.sight.title, body: (
         <Table title={c.sight.title} head={c.sight.head} rows={c.sight.rows.map(([name, ...cells]) => [name, ...cells.map((cell) => {

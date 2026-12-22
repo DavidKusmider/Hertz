@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 646" width="1100" height="646" role="img" aria-label="Ada encrypts and sends. The server checks and stores the envelope, then socket.io passes it to Bob, who opens it.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.55; } 0.1%, 9.5% { opacity: 1; } 11.0%, 100% { opacity: 0.55; } }
+@keyframes turn1 { 0%, 8.0% { opacity: 0.55; } 9.5%, 19.0% { opacity: 1; } 20.5%, 100% { opacity: 0.55; } }
+@keyframes turn2 { 0%, 17.5% { opacity: 0.55; } 19.0%, 28.5% { opacity: 1; } 30.0%, 100% { opacity: 0.55; } }
+@keyframes turn3 { 0%, 27.0% { opacity: 0.55; } 28.5%, 38.0% { opacity: 1; } 39.5%, 100% { opacity: 0.55; } }
+@keyframes turn4 { 0%, 36.5% { opacity: 0.55; } 38.0%, 47.4% { opacity: 1; } 48.9%, 100% { opacity: 0.55; } }
+@keyframes turn5 { 0%, 45.9% { opacity: 0.55; } 47.4%, 56.9% { opacity: 1; } 58.4%, 100% { opacity: 0.55; } }
+@keyframes turn6 { 0%, 55.4% { opacity: 0.55; } 56.9%, 66.4% { opacity: 1; } 67.9%, 100% { opacity: 0.55; } }
+@keyframes turn7 { 0%, 64.9% { opacity: 0.55; } 66.4%, 75.9% { opacity: 1; } 77.4%, 100% { opacity: 0.55; } }
+@keyframes turn8 { 0%, 74.4% { opacity: 0.55; } 75.9%, 85.4% { opacity: 1; } 86.9%, 100% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1100" height="646" rx="24" fill="#140922"/>
+<path d="M110 130V626" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M403 130V626" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M697 130V626" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M990 130V626" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">One message, from Ada to Bob</text>
+<rect x="14" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="110" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Ada’s browser</text>
+<text x="110" y="115" class="small" fill="#b8a5cf" text-anchor="middle">private key</text>
+<rect x="307" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/>
+<text x="403" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Server</text>
+<text x="403" y="115" class="small" fill="#b8a5cf" text-anchor="middle">Next.js, socket.io</text>
+<rect x="601" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/>
+<text x="697" y="93" class="title" fill="#f3ebfc" text-anchor="middle">PostgreSQL</text>
+<text x="697" y="115" class="small" fill="#b8a5cf" text-anchor="middle">rules on each row</text>
+<rect x="894" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="990" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Bob’s browser</text>
+<text x="990" y="115" class="small" fill="#b8a5cf" text-anchor="middle">private key</text>
+<rect x="14" y="147" width="256" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn0 13.700000000000001s linear infinite backwards"><rect x="14" y="147" width="256" height="30" rx="8" fill="#35204f"/><text x="142" y="167" text-anchor="middle" class="small" fill="#f3ebfc">new AES key, close the text, sign</text></g>
+<rect x="176" y="193" width="161" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn1 13.700000000000001s linear infinite backwards"><path d="M110 218H395" stroke="#cdf24e" stroke-width="2.5"/><path d="M392 212L401 218L392 224" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="257" y="207" text-anchor="middle" class="small" fill="#f3ebfc">sendMessage(envelope)</text></g>
+<rect x="286" y="247" width="235" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn2 13.700000000000001s linear infinite backwards"><rect x="286" y="247" width="235" height="30" rx="8" fill="#35204f"/><text x="403" y="267" text-anchor="middle" class="small" fill="#f3ebfc">session, format, 90 per minute</text></g>
+<rect x="470" y="293" width="161" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn3 13.700000000000001s linear infinite backwards"><path d="M403 318H689" stroke="#cdf24e" stroke-width="2.5"/><path d="M686 312L695 318L686 324" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="307" text-anchor="middle" class="small" fill="#f3ebfc">send_message() as Ada</text></g>
+<rect x="627" y="347" width="138" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn4 13.700000000000001s linear infinite backwards"><rect x="627" y="347" width="138" height="30" rx="8" fill="#35204f"/><text x="697" y="367" text-anchor="middle" class="small" fill="#f3ebfc">is Ada a member?</text></g>
+<rect x="473" y="393" width="154" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn5 13.700000000000001s linear infinite backwards"><path d="M697 418H411" stroke="#cdf24e" stroke-width="2.5"/><path d="M414 412L405 418L414 424" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="407" text-anchor="middle" class="small" fill="#f3ebfc">saved, with a number</text></g>
+<rect x="589" y="443" width="216" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn6 13.700000000000001s linear infinite backwards"><path d="M403 468H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 462L988 468L979 474" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="697" y="457" text-anchor="middle" class="small" fill="#f3ebfc">event “message”: the envelope</text></g>
+<rect x="727" y="497" width="359" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn7 13.700000000000001s linear infinite backwards"><rect x="727" y="497" width="359" height="30" rx="8" fill="#35204f"/><text x="906" y="517" text-anchor="middle" class="small" fill="#f3ebfc">check the signature, open the key, open the text</text></g>
+<rect x="654" y="543" width="85" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn8 13.700000000000001s linear infinite backwards"><path d="M990 568H411" stroke="#cdf24e" stroke-width="2.5"/><path d="M414 562L405 568L414 574" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="697" y="557" text-anchor="middle" class="small" fill="#f3ebfc">markRead()</text></g>
+</svg>

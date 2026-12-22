@@ -1,0 +1,12 @@
+// Photos for the demo, drawn here: no real place and no real person.
+const hills = (colour, y, seed) => `<path fill="${colour}" d="M0 ${y}${Array.from({ length: 13 }, (_, i) => `L${i * 100} ${y - 40 - 70 * Math.abs(Math.sin(i * seed + seed))}`).join("")}V800H0z"/>`;
+const mast = (x, y, size) => `<g transform="translate(${x} ${y}) scale(${size})" stroke="#1b0d2c" stroke-width="7" fill="none" stroke-linecap="round"><path d="M0 0V-300M-34 0L0-300L34 0M-26-70H26M-19-130H19M-13-190H13M-90-300H90M-70-330V-270M-35-345V-255M35-345V-255M70-330V-270"/></g>`;
+const waves = (x, y, colour) => [60, 110, 160].map((r, i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${colour}" stroke-width="5" opacity="${0.8 - i * 0.24}"/>`).join("");
+const scene = (top, bottom, rest) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient></defs><rect width="1200" height="800" fill="url(#s)"/>${rest}</svg>`;
+const stars = Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 397) % 1200}" cy="${(i * 211) % 430}" r="${1 + (i % 3)}" fill="#fff" opacity="${0.35 + (i % 5) / 8}"/>`).join("");
+
+export const PICTURES = {
+  "antenna.png": scene("#3b1d6e", "#ff9e7a", `<circle cx="820" cy="420" r="90" fill="#ffd9a0"/>${hills("#6b2f74", 620, 0.9)}${waves(420, 262, "#cdf24e")}${mast(420, 610, 1.15)}<path fill="#1b0d2c" d="M140 800V640L420 560L700 640V800z"/><path fill="#ffd27a" d="M300 680h70v60h-70zM470 680h70v60h-70z"/>`),
+  "night-sky.png": scene("#07041a", "#4a2a86", `${stars}<circle cx="930" cy="170" r="60" fill="#f3ebfc"/><circle cx="905" cy="155" r="58" fill="#120a30"/>${hills("#1a0f36", 700, 1.4)}${mast(260, 640, 0.8)}${waves(260, 398, "#cbb0f7")}`),
+  "workbench.png": scene("#ffcadb", "#ffdba8", `<rect y="560" width="1200" height="240" fill="#7d4a2a"/><rect x="250" y="250" width="620" height="330" rx="28" fill="#24103a"/><rect x="290" y="290" width="350" height="200" rx="14" fill="#102a1c"/><path d="M300 390q22-95 44 0t44 0 44 0 44 0 44 0 44 0 44 0 24 0" fill="none" stroke="#7dff9b" stroke-width="7"/><g fill="#cbb0f7"><circle cx="720" cy="340" r="34"/><circle cx="810" cy="340" r="34"/><circle cx="720" cy="440" r="34"/><circle cx="810" cy="440" r="34"/></g><path d="M640 540C900 640 960 520 1130 700" fill="none" stroke="#bb0f55" stroke-width="12"/>`),
+};

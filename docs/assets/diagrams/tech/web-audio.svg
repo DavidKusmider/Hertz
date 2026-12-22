@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 440" width="1220" height="440" role="img" aria-label="The sound of the microphone goes two ways: a recorder makes the file, an analyser gives the height of the wave. The file is encrypted before it leaves.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="440" rx="24" fill="#140922"/>
+<path d="M248 235C305 235 305 159 360 159" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M248 235C305 235 305 159 360 159'); animation: go 2s linear 0.0s infinite backwards"/>
+<path d="M248 235C305 235 305 317 360 317" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M248 235C305 235 305 317 360 317'); animation: go 2s linear 0.5s infinite backwards"/>
+<path d="M620 159H732" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M620 159H732'); animation: go 1.6s linear 0.6s infinite backwards"/>
+<path d="M620 317H732" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M620 317H732'); animation: go 1.6s linear 0.9s infinite backwards"/>
+<path d="M932 159H1012" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M932 159H1012'); animation: go 1.6s linear 1.2s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">One microphone, two uses</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Nothing leaves the browser before Send, and then only encrypted</text>
+<g><rect x="28" y="180" width="220" height="110" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="212" class="title" fill="#f3ebfc">getUserMedia</text><text x="46" y="237" class="text" fill="#b8a5cf">asks for permission,</text><text x="46" y="257" class="text" fill="#b8a5cf">gives a stream</text></g>
+<g><rect x="360" y="104" width="260" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="378" y="136" class="title" fill="#f3ebfc">MediaRecorder</text><text x="378" y="161" class="text" fill="#b8a5cf">compresses the voice</text><text x="378" y="181" class="text" fill="#b8a5cf">AAC or Opus, 32 kbit/s</text></g>
+<g><rect x="360" y="262" width="260" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="378" y="294" class="title" fill="#f3ebfc">AnalyserNode</text><text x="378" y="319" class="text" fill="#b8a5cf">loudness, every</text><text x="378" y="339" class="text" fill="#b8a5cf">80 milliseconds</text></g>
+<g><rect x="732" y="104" width="200" height="110" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="750" y="136" class="title" fill="#f3ebfc">AES-256-GCM</text><text x="750" y="161" class="text" fill="#b8a5cf">encrypts the file</text></g>
+<g><rect x="732" y="262" width="200" height="110" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="750" y="294" class="title" fill="#f3ebfc">48 bars</text><text x="750" y="319" class="text" fill="#b8a5cf">the wave you see</text></g>
+<g><rect x="1012" y="104" width="180" height="110" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="1030" y="136" class="title" fill="#f3ebfc">Server</text><text x="1030" y="161" class="text" fill="#b8a5cf">stores noise</text></g>
+</svg>

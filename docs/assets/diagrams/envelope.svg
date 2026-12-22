@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 560" width="1220" height="560" role="img" aria-label="The text is closed with a new AES key. That key is closed once for each member with RSA. The author signs the result. The server only receives the envelope.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="560" rx="24" fill="#140922"/>
+<path d="M328 158H470" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M328 158H470'); animation: go 2.2s linear 0.0s infinite backwards"/>
+<path d="M328 300C400 300 400 176 470 176" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M328 300C400 300 400 176 470 176'); animation: go 2.6s linear 0.4s infinite backwards"/>
+<path d="M328 316H470" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M328 316H470'); animation: go 2.2s linear 0.9s infinite backwards"/>
+<path d="M328 462H470" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M328 462H470'); animation: go 2.2s linear 1.4s infinite backwards"/>
+<path d="M600 206V248" fill="none" stroke="#5b3f80" stroke-width="3" stroke-dasharray="5 6"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M600 206V248'); animation: go 2s linear 0.6s infinite backwards"/>
+<path d="M770 158C830 158 830 230 890 230" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M770 158C830 158 830 230 890 230'); animation: go 2.2s linear 0.8s infinite backwards"/>
+<path d="M770 310H890" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M770 310H890'); animation: go 2.2s linear 1.2s infinite backwards"/>
+<path d="M770 462C830 462 830 382 890 382" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M770 462C830 462 830 382 890 382'); animation: go 2.2s linear 1.7s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">How one message is closed</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Everything here happens in the browser of the author</text>
+<g><rect x="28" y="110" width="300" height="96" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="142" class="title" fill="#f3ebfc">“See you at eight”</text><text x="46" y="167" class="text" fill="#b8a5cf">the text, answered message, file</text></g>
+<g><rect x="28" y="262" width="300" height="96" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="294" class="title" fill="#f3ebfc">A new AES-256 key</text><text x="46" y="319" class="text" fill="#b8a5cf">random, for this message only</text></g>
+<g><rect x="28" y="414" width="300" height="96" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="446" class="title" fill="#f3ebfc">Her signing key</text><text x="46" y="471" class="text" fill="#b8a5cf">ECDSA P-256, cannot be exported</text></g>
+<g transform="translate(272 280)"><g class="key" fill="none" stroke="#cdf24e" stroke-width="4" stroke-linecap="round"><circle cx="8" cy="8" r="7"/><path d="M15 8H36M29 8V16M36 8V14"/></g></g>
+<g><rect x="470" y="110" width="300" height="96" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="488" y="142" class="title" fill="#f3ebfc">AES-256-GCM</text><text x="488" y="167" class="text" fill="#b8a5cf">closes the text, and its place:</text><text x="488" y="187" class="text" fill="#b8a5cf">message:&lt;group&gt;:&lt;author&gt;</text></g>
+<g><rect x="470" y="248" width="300" height="124" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="488" y="280" class="title" fill="#f3ebfc">RSA-OAEP 3072</text><text x="488" y="305" class="text" fill="#b8a5cf">closes the key, once per member:</text><text x="488" y="325" class="text" fill="#b8a5cf">with the public key of Ada</text><text x="488" y="345" class="text" fill="#b8a5cf">with the public key of Bob</text></g>
+<g><rect x="470" y="414" width="300" height="96" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="488" y="446" class="title" fill="#f3ebfc">ECDSA</text><text x="488" y="471" class="text" fill="#b8a5cf">signs the place, iv and data</text></g>
+<rect x="890" y="110" width="302" height="400" rx="18" fill="#211235" stroke="#ff7dab" stroke-width="2.5"/><path d="M892 126L1041 208L1190 126" fill="none" stroke="#ff7dab" stroke-width="2.5"/>
+<text x="912" y="246" class="title" fill="#f3ebfc" text-anchor="start">What the server gets</text>
+<text x="912" y="284" class="code" fill="#cbb0f7" text-anchor="start" xml:space="preserve">v     3</text>
+<text x="912" y="316" class="code" fill="#cbb0f7" text-anchor="start" xml:space="preserve">iv    12 bytes</text>
+<text x="912" y="348" class="code" fill="#cbb0f7" text-anchor="start" xml:space="preserve">data  7f 1c e9 04 …</text>
+<text x="912" y="380" class="code" fill="#cbb0f7" text-anchor="start" xml:space="preserve">keys  { ada: …, bob: … }</text>
+<text x="912" y="412" class="code" fill="#cbb0f7" text-anchor="start" xml:space="preserve">sig   64 bytes</text>
+<text x="912" y="464" class="text" fill="#b8a5cf" text-anchor="start">It cannot open any of it.</text>
+</svg>

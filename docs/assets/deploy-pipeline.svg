@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 520" width="1220" height="520" role="img" aria-label="Docker builds the image in three stages, then Compose starts the database, updates the tables, starts the application, and opens the proxy last.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.3; } 0.1%, 98.0% { opacity: 1; } 99.9%, 100% { opacity: 0.3; } }
+@keyframes turn1 { 0%, 15.2% { opacity: 0.3; } 16.7%, 98.0% { opacity: 1; } 99.9%, 100% { opacity: 0.3; } }
+@keyframes turn2 { 0%, 31.8% { opacity: 0.3; } 33.3%, 98.0% { opacity: 1; } 99.9%, 100% { opacity: 0.3; } }
+@keyframes turn3 { 0%, 48.5% { opacity: 0.3; } 50.0%, 98.0% { opacity: 1; } 99.9%, 100% { opacity: 0.3; } }
+@keyframes turn4 { 0%, 65.2% { opacity: 0.3; } 66.7%, 98.0% { opacity: 1; } 99.9%, 100% { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="520" rx="24" fill="#140922"/>
+<rect x="28" y="104" width="1164" height="136" rx="20" fill="none" stroke="#5b3f80" stroke-width="2" stroke-dasharray="8 8"/><rect x="50" y="92" width="228" height="24" rx="12" fill="#140922"/><text x="60" y="109" class="code" fill="#b8a5cf">docker build: three stages</text>
+<path d="M376 172H450" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M376 172H450'); animation: go 1.8s linear 0.5s infinite backwards"/>
+<path d="M770 172H844" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M770 172H844'); animation: go 1.8s linear 1.0s infinite backwards"/>
+<path d="M1004 222 V276 H138 V310" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M1004 222 V276 H138 V310'); animation: go 4.2s linear 0.0s infinite backwards"/>
+<rect x="28" y="300" width="1164" height="192" rx="20" fill="none" stroke="#cdf24e" stroke-width="2" stroke-dasharray="8 8"/><rect x="50" y="288" width="252" height="24" rx="12" fill="#140922"/><text x="60" y="305" class="code" fill="#b8a5cf">docker compose: in this order</text>
+<path d="M246 400H286" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M246 400H286'); animation: go 1.6s linear 0.4s infinite backwards"/>
+<path d="M476 400H516" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M476 400H516'); animation: go 1.6s linear 0.8s infinite backwards"/>
+<path d="M706 400H746" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M706 400H746'); animation: go 1.6s linear 1.2s infinite backwards"/>
+<path d="M936 400H976" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M936 400H976'); animation: go 1.6s linear 1.6s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">docker compose up -d --build --wait</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">First the image, then the containers, one after the other</text>
+<g><rect x="56" y="126" width="320" height="96" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="74" y="158" class="title" fill="#f3ebfc">deps</text><text x="358" y="157" text-anchor="end" class="code" fill="#cbb0f7">1</text><text x="74" y="183" class="text" fill="#b8a5cf">npm ci, from the lock file</text><text x="74" y="203" class="text" fill="#b8a5cf">cached until it changes</text></g>
+<g><rect x="450" y="126" width="320" height="96" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="468" y="158" class="title" fill="#f3ebfc">build</text><text x="752" y="157" text-anchor="end" class="code" fill="#cbb0f7">2</text><text x="468" y="183" class="text" fill="#b8a5cf">next build, then pack.mjs</text><text x="468" y="203" class="text" fill="#b8a5cf">keeps only what runs</text></g>
+<g><rect x="844" y="126" width="320" height="96" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="862" y="158" class="title" fill="#f3ebfc">final</text><text x="1146" y="157" text-anchor="end" class="code" fill="#cbb0f7">3</text><text x="862" y="183" class="text" fill="#b8a5cf">Node.js on Alpine, no npm</text><text x="862" y="203" class="text" fill="#b8a5cf">a user without rights</text></g>
+<g class="part" style="animation: turn0 9s linear infinite backwards"><rect x="56" y="330" width="190" height="136" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="74" y="362" class="title" fill="#f3ebfc">db</text><text x="228" y="361" text-anchor="end" class="code" fill="#cbb0f7">1</text><text x="74" y="387" class="text" fill="#b8a5cf">PostgreSQL 17</text><text x="74" y="407" class="text" fill="#b8a5cf">waits until it</text><text x="74" y="427" class="text" fill="#b8a5cf">answers</text></g>
+<g class="part" style="animation: turn1 9s linear infinite backwards"><rect x="286" y="330" width="190" height="136" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="304" y="362" class="title" fill="#f3ebfc">migrate</text><text x="458" y="361" text-anchor="end" class="code" fill="#cbb0f7">2</text><text x="304" y="387" class="text" fill="#b8a5cf">runs the missing</text><text x="304" y="407" class="text" fill="#b8a5cf">SQL files, then</text><text x="304" y="427" class="text" fill="#b8a5cf">stops</text></g>
+<g class="part" style="animation: turn2 9s linear infinite backwards"><rect x="516" y="330" width="190" height="136" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="534" y="362" class="title" fill="#f3ebfc">app</text><text x="688" y="361" text-anchor="end" class="code" fill="#cbb0f7">3</text><text x="534" y="387" class="text" fill="#b8a5cf">Next.js and</text><text x="534" y="407" class="text" fill="#b8a5cf">socket.io, checked</text><text x="534" y="427" class="text" fill="#b8a5cf">at /api/health</text></g>
+<g class="part" style="animation: turn3 9s linear infinite backwards"><rect x="746" y="330" width="190" height="136" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="764" y="362" class="title" fill="#f3ebfc">proxy</text><text x="918" y="361" text-anchor="end" class="code" fill="#cbb0f7">4</text><text x="764" y="387" class="text" fill="#b8a5cf">Caddy opens the</text><text x="764" y="407" class="text" fill="#b8a5cf">ports 80 and 443</text><text x="764" y="427" class="text" fill="#b8a5cf"></text></g>
+<g class="part" style="animation: turn4 9s linear infinite backwards"><rect x="976" y="330" width="190" height="136" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="994" y="362" class="title" fill="#f3ebfc">Ready</text><text x="994" y="387" class="text" fill="#b8a5cf">https://localhost</text><text x="994" y="407" class="text" fill="#b8a5cf">emails on port</text><text x="994" y="427" class="text" fill="#b8a5cf">8025 (mail)</text></g>
+</svg>

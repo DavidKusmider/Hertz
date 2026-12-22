@@ -60,9 +60,12 @@ const Form: React.FC<FormProps> = ({ draft, onCancelDraft, onSend, onTyping, typ
   const send = async () => {
     if (!canSend || isSending) return;
     setIsSending(true);
-    if (await onSend(text.trim(), file && { name: file.name, type: file.type, bytes: await file.arrayBuffer() })) {
-      setText('');
-      setFile(null);
+    // Empty at once: what is written or attached while this one leaves belongs to the next message.
+    setText('');
+    setFile(null);
+    if (!await onSend(text.trim(), file && { name: file.name, type: file.type, bytes: await file.arrayBuffer() })) {
+      setText((current) => current || text);
+      setFile((current) => current ?? file);
     }
     setIsSending(false);
     inputRef.current?.focus();
@@ -114,7 +117,6 @@ const Form: React.FC<FormProps> = ({ draft, onCancelDraft, onSend, onTyping, typ
             rows={1}
             value={text}
             maxLength={4000}
-            readOnly={isSending}
             aria-label={t("Write a message")}
             placeholder={t("Write a message")}
             onPaste={(event) => {

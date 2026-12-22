@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 440" width="1220" height="440" role="img" aria-label="The test starts its own stack on other ports. A real Chromium opens windows for several people. A stand-in replaces GitHub and the list of leaked passwords.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="440" rx="24" fill="#140922"/>
+<rect x="400" y="112" width="792" height="250" rx="20" fill="none" stroke="#cbb0f7" stroke-width="2" stroke-dasharray="8 8"/><rect x="422" y="100" width="100" height="24" rx="12" fill="#140922"/><text x="432" y="117" class="code" fill="#b8a5cf">hertz-test</text>
+<path d="M308 200H450" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M308 200H450'); animation: go 2s linear 0.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M308 200H450'); animation: back 2s linear 1.0s infinite backwards"/>
+<path d="M308 300H450" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M308 300H450'); animation: go 2.4s linear 0.5s infinite backwards"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M308 300H450'); animation: back 2.4s linear 1.7s infinite backwards"/>
+<path d="M650 185H740" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M650 185H740'); animation: go 1.8s linear 0.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M650 185H740'); animation: back 1.8s linear 0.9s infinite backwards"/>
+<path d="M600 230V254" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M600 230V254'); animation: go 1.6s linear 0.0s infinite backwards"/>
+<path d="M650 215C700 215 700 300 740 300" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M650 215C700 215 700 300 740 300'); animation: go 2.4s linear 0.8s infinite backwards"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M650 215C700 215 700 300 740 300'); animation: back 2.4s linear 2.0s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">The test plays several people at once</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Its own containers, its own ports, an empty database each time</text>
+<g><rect x="28" y="130" width="280" height="210" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="162" class="title" fill="#f3ebfc">Chromium</text><text x="290" y="161" text-anchor="end" class="code" fill="#cdf24e">e2e.mjs</text><text x="46" y="187" class="text" fill="#b8a5cf">Alice, Bob, Carol and others,</text><text x="46" y="207" class="text" fill="#b8a5cf">each in a window of their own,</text><text x="46" y="227" class="text" fill="#b8a5cf">on a computer or a phone.</text><text x="46" y="247" class="text" fill="#b8a5cf"></text><text x="46" y="267" class="text" fill="#b8a5cf">A fake microphone records</text><text x="46" y="287" class="text" fill="#b8a5cf">the voice messages.</text></g>
+<g><rect x="450" y="140" width="200" height="90" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="468" y="172" class="title" fill="#f3ebfc">Hertz</text><text x="468" y="197" class="text" fill="#b8a5cf">https://localhost:8443</text></g>
+<g><rect x="450" y="254" width="200" height="90" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="468" y="286" class="title" fill="#f3ebfc">Mailpit</text><text x="468" y="311" class="text" fill="#b8a5cf">reads the links, 8026</text></g>
+<g><rect x="740" y="140" width="200" height="90" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="758" y="172" class="title" fill="#f3ebfc">PostgreSQL</text><text x="758" y="197" class="text" fill="#b8a5cf">checked: no clear text</text></g>
+<g><rect x="740" y="254" width="420" height="90" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="758" y="286" class="title" fill="#f3ebfc">Stand-in</text><text x="758" y="311" class="text" fill="#b8a5cf">plays GitHub and haveibeenpwned.com, 4000</text></g>
+<text x="28" y="405" class="text" fill="#b8a5cf" text-anchor="start">At the end, the console of the browser and the log of the server must be clean.</text>
+</svg>

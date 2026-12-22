@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 286" width="1220" height="286" role="img" aria-label="A click changes the state. React calls the component again, compares the result with the last one, and touches only what is different.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.6; } 0.1%, 20.0% { opacity: 1; } 21.5%, 100% { opacity: 0.6; } }
+@keyframes turn1 { 0%, 18.5% { opacity: 0.6; } 20.0%, 40.0% { opacity: 1; } 41.5%, 100% { opacity: 0.6; } }
+@keyframes turn2 { 0%, 38.5% { opacity: 0.6; } 40.0%, 60.0% { opacity: 1; } 61.5%, 100% { opacity: 0.6; } }
+@keyframes turn3 { 0%, 58.5% { opacity: 0.6; } 60.0%, 80.0% { opacity: 1; } 81.5%, 100% { opacity: 0.6; } }
+@keyframes turn4 { 0%, 78.5% { opacity: 0.6; } 80.0%, 98.0% { opacity: 1; } 99.9%, 100% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="286" rx="24" fill="#140922"/>
+<path d="M210 155H274" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M210 155H274'); animation: go 1.6s linear 0.3s infinite backwards"/>
+<path d="M455 155H519" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M455 155H519'); animation: go 1.6s linear 0.7s infinite backwards"/>
+<path d="M701 155H765" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M701 155H765'); animation: go 1.6s linear 1.0s infinite backwards"/>
+<path d="M946 155H1010" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M946 155H1010'); animation: go 1.6s linear 1.4s infinite backwards"/>
+<path d="M1100 206V240H120V206" fill="none" stroke="#5b3f80" stroke-width="3" stroke-dasharray="5 6"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M1100 206V240H120V206'); animation: go 3.4s linear 0.0s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">The circle of React</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">You describe the screen. React finds what to change</text>
+<g class="part" style="animation: turn0 8.0s linear infinite backwards"><rect x="28" y="104" width="182" height="102" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">An event</text><text x="46" y="161" class="text" fill="#b8a5cf">a click, or a message</text><text x="46" y="181" class="text" fill="#b8a5cf">from socket.io</text></g>
+<g class="part" style="animation: turn1 8.0s linear infinite backwards"><rect x="274" y="104" width="182" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="292" y="136" class="title" fill="#f3ebfc">State</text><text x="292" y="161" class="text" fill="#b8a5cf">setSnapshot(…)</text><text x="292" y="181" class="text" fill="#b8a5cf">always a new value</text></g>
+<g class="part" style="animation: turn2 8.0s linear infinite backwards"><rect x="519" y="104" width="182" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="537" y="136" class="title" fill="#f3ebfc">Render</text><text x="537" y="161" class="text" fill="#b8a5cf">runs the component</text><text x="537" y="181" class="text" fill="#b8a5cf">again: a new tree</text></g>
+<g class="part" style="animation: turn3 8.0s linear infinite backwards"><rect x="765" y="104" width="182" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="783" y="136" class="title" fill="#f3ebfc">Compare</text><text x="783" y="161" class="text" fill="#b8a5cf">old and new tree:</text><text x="783" y="181" class="text" fill="#b8a5cf">one line is different</text></g>
+<g class="part" style="animation: turn4 8.0s linear infinite backwards"><rect x="1010" y="104" width="182" height="102" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="1028" y="136" class="title" fill="#f3ebfc">Page</text><text x="1028" y="161" class="text" fill="#b8a5cf">only that line</text><text x="1028" y="181" class="text" fill="#b8a5cf">is touched</text></g>
+</svg>

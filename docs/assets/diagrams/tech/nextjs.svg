@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" width="1100" height="660" role="img" aria-label="The server renders the page with its data and sends HTML. The browser then loads the client components. A click calls a server action, which is an ordinary function on the server.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.55; } 0.1%, 10.5% { opacity: 1; } 12.0%, 100% { opacity: 0.55; } }
+@keyframes turn1 { 0%, 9.0% { opacity: 0.55; } 10.5%, 21.0% { opacity: 1; } 22.5%, 100% { opacity: 0.55; } }
+@keyframes turn2 { 0%, 19.5% { opacity: 0.55; } 21.0%, 31.5% { opacity: 1; } 33.0%, 100% { opacity: 0.55; } }
+@keyframes turn3 { 0%, 30.0% { opacity: 0.55; } 31.5%, 41.9% { opacity: 1; } 43.4%, 100% { opacity: 0.55; } }
+@keyframes turn4 { 0%, 40.4% { opacity: 0.55; } 41.9%, 52.4% { opacity: 1; } 53.9%, 100% { opacity: 0.55; } }
+@keyframes turn5 { 0%, 50.9% { opacity: 0.55; } 52.4%, 62.9% { opacity: 1; } 64.4%, 100% { opacity: 0.55; } }
+@keyframes turn6 { 0%, 61.4% { opacity: 0.55; } 62.9%, 73.4% { opacity: 1; } 74.9%, 100% { opacity: 0.55; } }
+@keyframes turn7 { 0%, 71.9% { opacity: 0.55; } 73.4%, 83.9% { opacity: 1; } 85.4%, 100% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1100" height="660" rx="24" fill="#140922"/>
+<path d="M110 130V640" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M550 130V640" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M990 130V640" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">One page, then one click</text>
+<rect x="14" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="110" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Browser</text>
+<text x="110" y="115" class="small" fill="#b8a5cf" text-anchor="middle">client components</text>
+<rect x="454" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/>
+<text x="550" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Next.js</text>
+<text x="550" y="115" class="small" fill="#b8a5cf" text-anchor="middle">server components</text>
+<rect x="894" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/>
+<text x="990" y="93" class="title" fill="#f3ebfc" text-anchor="middle">PostgreSQL</text>
+<text x="990" y="115" class="small" fill="#b8a5cf" text-anchor="middle">through pg</text>
+<rect x="260" y="143" width="140" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn0 12.4s linear infinite backwards"><path d="M110 168H542" stroke="#cdf24e" stroke-width="2.5"/><path d="M539 162L548 168L539 174" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="157" text-anchor="middle" class="small" fill="#f3ebfc">GET /conversations</text></g>
+<rect x="436" y="197" width="228" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn1 12.4s linear infinite backwards"><rect x="436" y="197" width="228" height="30" rx="8" fill="#35204f"/><text x="550" y="217" text-anchor="middle" class="small" fill="#f3ebfc">layout.tsx runs on the server</text></g>
+<rect x="717" y="243" width="106" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn2 12.4s linear infinite backwards"><path d="M550 268H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 262L988 268L979 274" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="770" y="257" text-anchor="middle" class="small" fill="#f3ebfc">getSnapshot()</text></g>
+<rect x="256" y="293" width="147" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn3 12.4s linear infinite backwards"><path d="M550 318H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 312L112 318L121 324" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="307" text-anchor="middle" class="small" fill="#f3ebfc">HTML, ready to read</text></g>
+<rect x="14" y="347" width="242" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn4 12.4s linear infinite backwards"><rect x="14" y="347" width="242" height="30" rx="8" fill="#35204f"/><text x="135" y="367" text-anchor="middle" class="small" fill="#f3ebfc">hydration: the buttons now work</text></g>
+<path d="M20 430H1080" stroke="#35204f" stroke-width="2"/>
+<rect x="28" y="418" width="144" height="24" rx="12" fill="#35204f"/>
+<text x="40" y="435" class="code" fill="#f3ebfc" text-anchor="start">a click on Send</text>
+<rect x="215" y="457" width="230" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn5 12.4s linear infinite backwards"><path d="M110 482H542" stroke="#cdf24e" stroke-width="2.5"/><path d="M539 476L548 482L539 488" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="471" text-anchor="middle" class="small" fill="#f3ebfc">sendMessage(…): a server action</text></g>
+<rect x="710" y="507" width="120" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn6 12.4s linear infinite backwards"><path d="M550 532H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 526L988 532L979 538" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="770" y="521" text-anchor="middle" class="small" fill="#f3ebfc">one transaction</text></g>
+<rect x="253" y="557" width="154" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn7 12.4s linear infinite backwards"><path d="M550 582H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 576L112 582L121 588" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="571" text-anchor="middle" class="small" fill="#f3ebfc">{ error: null, row }</text></g>
+</svg>

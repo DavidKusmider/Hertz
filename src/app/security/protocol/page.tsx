@@ -2,16 +2,12 @@ import type { Metadata } from "next";
 import { getLang } from "@/i18n/server";
 import { dependencies } from "../../../../package.json";
 import DocPage, { CODE } from "../DocPage";
+import Facts from "../Facts";
 import Table from "../Table";
 import { protocol } from "./content";
 
 export const generateMetadata = async (): Promise<Metadata> => ({ title: protocol[await getLang()].title });
 
-const Facts: React.FC<{ items: [string, string][] }> = ({ items }) => (
-  <dl className="mt-6 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-    {items.map(([name, text]) => <div key={name}><dt className="mb-1 font-semibold">{name}</dt><dd className="break-words">{text}</dd></div>)}
-  </dl>
-);
 const Code: React.FC<{ name: string, children: string }> = ({ name, children }) => <pre className="code" tabIndex={0} role="group" aria-label={name}>{children}</pre>;
 
 export default async function ProtocolPage() {

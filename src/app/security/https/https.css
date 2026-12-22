@@ -1,0 +1,20 @@
+/* The same message at five places. The tube is what TLS adds. */
+.tunnel { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.5rem; padding: 1.75rem 0.75rem 1.25rem; }
+.tunnel::before { content: ""; position: absolute; top: calc(1.75rem + 28px); left: 10%; right: 10%; height: 4px; background: repeating-linear-gradient(90deg, var(--signal) 0 8px, transparent 8px 16px); background-size: 16px 100%; animation: tunnel-flow 600ms linear infinite; }
+@keyframes tunnel-flow { to { background-position-x: 16px; } }
+.tunnel-place { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; text-align: center; }
+.tunnel-icon { position: relative; z-index: 1; display: grid; place-items: center; width: 60px; height: 60px; border: 3px solid var(--line); border-radius: var(--radius-avatar); background: var(--surface); transition: background 300ms, border-color 300ms; }
+.can-read .tunnel-icon { border-color: var(--signal); background: var(--sky-bubble); }
+.is-tube .tunnel-icon::before { content: ""; position: absolute; inset: 9px -46px; z-index: -1; border: 3px solid var(--signal); border-radius: 22px; background: color-mix(in srgb, var(--signal) 14%, var(--surface)); animation: tube 420ms var(--ease) both; }
+@keyframes tube { from { transform: scaleX(0.1); opacity: 0; } }
+.tunnel-text { display: flex; align-items: center; justify-content: center; gap: 0.35rem; width: 100%; min-height: 3.4rem; padding: 0.5rem; border: 1px dashed var(--muted); border-radius: var(--radius-control); font-size: 0.8125rem; animation: pop 420ms calc(var(--i) * 110ms) var(--ease) both; }
+.can-read .tunnel-text { border: 1px solid transparent; background: var(--sky-bubble); font-weight: 600; }
+[data-mode="http"] [style*="--i: 1"] .tunnel-text, [data-mode="http"] [style*="--i:1"] .tunnel-text { background: var(--needle); color: var(--on-needle); }
+@media (max-width: 767px) {
+  .tunnel { grid-template-columns: 1fr; gap: 1rem; padding: 1.25rem 1rem; }
+  .tunnel::before { top: 3rem; bottom: 3rem; left: calc(1rem + 28px); right: auto; width: 4px; height: auto; background: repeating-linear-gradient(var(--signal) 0 8px, transparent 8px 16px); background-size: 100% 16px; animation-name: tunnel-down; }
+  .tunnel-place { display: grid; grid-template-columns: 60px 1fr 1.3fr; text-align: left; }
+  .is-tube .tunnel-icon::before { inset: -18px 9px; animation-name: tube-down; }
+}
+@keyframes tunnel-down { to { background-position-y: 16px; } }
+@keyframes tube-down { from { transform: scaleY(0.1); opacity: 0; } }
