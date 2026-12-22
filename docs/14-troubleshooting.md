@@ -95,6 +95,6 @@ docker compose logs --tail 50 migrate app
 
 ## Something else
 
-Open an issue on [GitHub](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/issues), with the end of the log. Remove the names and addresses first.
+Open an issue on [GitHub](https://github.com/DavidKusmider/Hertz/issues), with the end of the log. Remove the names and addresses first.
 
 Related: [Deployment](11-deployment.md) · [Configuration](12-configuration.md) · [Administration](08-administration.md)

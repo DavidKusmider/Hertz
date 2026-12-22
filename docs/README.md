@@ -17,7 +17,7 @@ It explains what the application does, how it is built, and how to run it.
 > Every link is a normal relative Markdown link, so the graph view, the backlinks and GitHub all work.
 > Mermaid charts and callouts are drawn by both.
 
-![Demo: home page, sign-up, 12 words, group, live messages, voice message, shared photos, dark theme and security docs](media/demo.gif)
+![Demo: home page, sign-up, 12 words, group, live messages, voice message, shared photos, themes and security docs](media/demo.gif)
 
 *2× speed · [full-speed MP4](media/demo.mp4)*
 
@@ -49,7 +49,7 @@ flowchart LR
 **How it is built**
 - [Architecture](03-architecture.md): the containers, the path of one request, and the live updates.
 - [Tech stack](04-tech-stack.md): each tool, its version, why it is there, and what you need to provide.
-- [Tech stack, tool by tool](tech/README.md): 19 pages, from Docker to Playwright, with protocols, the real code, attacks and commands to verify.
+- [Tech stack, tool by tool](tech/README.md): 19 pages, from Docker to Playwright, each with a readable part, then a more technical one for a security review.
 - [Data model](05-data-model.md): the tables, the rules, and what the server can read.
 - [Security](06-security.md): passwords, sessions, limits, sign-in services, database roles and HTTP headers.
 - [Encryption](07-encryption.md): the keys, the 12 words, and the life of a message.
@@ -95,4 +95,4 @@ flowchart LR
 | `media/` | The demo video (`demo.mp4`) and GIF (`demo.gif`) |
 | `screenshots/` | Screenshots of the main README and of [Features](02-features.md) |
 
-Related: [main README on GitHub](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e#readme)
+Related: [main README on GitHub](https://github.com/DavidKusmider/Hertz#readme)

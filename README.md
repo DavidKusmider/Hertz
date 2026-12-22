@@ -8,7 +8,7 @@
 
 A chat application where the server carries everything and can read nothing: messages, photos, files and voice.
 
-This version needs no outside service. Another one keeps the accounts, the tables and the files in **Supabase**: see the branch [`supabase`](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/tree/supabase), and [its guide](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/blob/supabase/docs/supabase/README.md).
+This version needs no outside service. Another one keeps the accounts, the tables and the files in **Supabase**: see the branch [`supabase`](https://github.com/DavidKusmider/Hertz/tree/supabase), and [its guide](https://github.com/DavidKusmider/Hertz/blob/supabase/docs/supabase/README.md).
 
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
@@ -33,7 +33,7 @@ This version needs no outside service. Another one keeps the accounts, the table
 
 <div align="center">
 
-<img src="docs/media/demo.gif" alt="Demo: home page, sign-up, 12 words, group, live messages, voice message, shared photos, dark theme and security docs" width="820">
+<img src="docs/media/demo.gif" alt="Demo: home page, sign-up, 12 words, group, live messages, voice message, shared photos, themes and security docs" width="820">
 
 <sub>Shown at 2× speed · <a href="docs/media/demo.mp4"><b>watch the full-speed video (MP4)</b></a></sub>
 
@@ -49,7 +49,7 @@ The demo follows a new person, Ada. Marco and Inès answer from their own browse
 6. A voice message.
 7. Everything shared in the group, sorted by kind.
 8. The emoji, colour and description of the group.
-9. The dark theme.
+9. The light theme, and back to the dark one.
 10. The security docs, where you can steal a key and see how little it opens.
 
 ## ✨ Features
@@ -144,7 +144,7 @@ The demo follows a new person, Ada. Marco and Inès answer from their own browse
 You need **[Docker](https://www.docker.com/)** with Docker Compose, and [Node.js](https://nodejs.org/) to make the secrets.
 
 ```bash
-git clone https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e.git hertz
+git clone https://github.com/DavidKusmider/Hertz.git hertz
 ```
 
 ```bash
@@ -321,7 +321,7 @@ The folder [docs/](docs/README.md) explains everything in depth, with animated d
 
 | To know | Read |
 | --- | --- |
-| How each tool works, from Docker to Playwright | [Tech stack, tool by tool](docs/tech/README.md): 19 pages for security engineers, with protocols, the real code, attacks and commands to verify |
+| How each tool works, from Docker to Playwright | [Tech stack, tool by tool](docs/tech/README.md): 19 pages, each with a readable part, then a more technical one for a security review |
 | What it does and how it is built | [Overview](docs/01-overview.md), [Features](docs/02-features.md), [Architecture](docs/03-architecture.md), [Tech stack](docs/04-tech-stack.md), [Data model](docs/05-data-model.md) |
 | How it protects | [Security](docs/06-security.md), [Encryption](docs/07-encryption.md) |
 | How to look after it | [Administration](docs/08-administration.md), [Languages](docs/09-languages.md), [Emails](docs/10-emails.md) |
@@ -352,6 +352,6 @@ hertz/
 
 <div align="center">
 
-Made by Romain Barré, Lucas Guillot, David Kusmider, Nicolas Mendy ([LinkedIn](https://www.linkedin.com/in/nicolas--dubois/), [email](mailto:mendynicol@cy-tech.fr)) and Ethan Orsolle
+Started in 2024 as a [school project](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e) by Romain Barré, Lucas Guillot, David Kusmider, Nicolas Mendy ([LinkedIn](https://www.linkedin.com/in/nicolas--dubois/), [email](mailto:mendynicol@cy-tech.fr)) and Ethan Orsolle.<br>Rebuilt in 2026 by David Kusmider.
 
 </div>

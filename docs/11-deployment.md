@@ -35,7 +35,7 @@ flowchart LR
 You need [Docker](https://www.docker.com/) with Docker Compose, and [Node.js](https://nodejs.org/) for the secrets.
 
 ```bash
-git clone https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e.git hertz
+git clone https://github.com/DavidKusmider/Hertz.git hertz
 ```
 
 ```bash
