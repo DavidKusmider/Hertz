@@ -8,7 +8,7 @@ tags: [hertz, configuration, environment]
 
 # Configuration
 
-Every setting is in the file `.env`, next to `docker-compose.yml`. Git ignores it. [`.env.example`](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/blob/main/.env.example) lists them all.
+Every setting is in the file `.env`, next to `docker-compose.yml`. Git ignores it. [`.env.example`](https://github.com/DavidKusmider/Hertz/blob/supabase/.env.example) lists them all.
 
 After a change:
 
@@ -19,42 +19,50 @@ docker compose up -d
 ```mermaid
 flowchart LR
     E[".env"] --> C["docker-compose.yml"]
-    C -->|"SITE_URL, SMTP_*, *_CLIENT_*, APP_SECRET"| A["app"]
+    C -->|"SITE_URL, APP_SECRET, SUPABASE_URL,<br/>SUPABASE_SECRET_KEY, SUPABASE_DB_HOST"| A["app"]
     C -->|"SITE_ADDRESS, ACME_EMAIL, TLS_DIRECTIVE"| P["proxy"]
-    C -->|"POSTGRES_PASSWORD"| D["db"]
-    C -->|"POSTGRES_PASSWORD, APP_SECRET"| M["migrate"]
+    C -->|"SUPABASE_DB_PASSWORD, APP_SECRET"| M["migrate"]
+    E -->|"SITE_URL, SMTP_*"| S["supabase config push"]
 ```
 
 ## Secrets
 
-Only these two are required. One command makes both:
+With [Supabase on your computer](supabase/04-local-supabase.md), one command makes them all:
 
 ```bash
-node tools/generate-secrets.mjs >> .env
+node tools/generate-secrets.mjs --local >> .env
 ```
+
+With supabase.com, the same command without `--local` makes `APP_SECRET`. The others come from [your project](supabase/02-supabase-side.md#2-copy-the-values-for-env).
 
 | Variable | What it does |
 |---|---|
-| `POSTGRES_PASSWORD` | Password of the administrator of the database. Only `migrate` uses it |
-| `APP_SECRET` | At least 32 characters. The site makes its other keys from it |
+| `APP_SECRET` | At least 32 characters. Gives its password to the role of the site in the database |
+| `SUPABASE_URL` | Address of the project |
+| `SUPABASE_SECRET_KEY` | Opens Auth and Storage, with every right |
+| `SUPABASE_DB_HOST` | Address of the database: the session pooler |
+| `SUPABASE_DB_PASSWORD` | Password of the administrator of the database. Only `migrate` uses it |
+
+One file goes with them: `certificates/supabase.crt`, the certificate of the database.
 
 > [!CAUTION]
 > - Never commit `.env`.
-> - Do not change `APP_SECRET` later: the two-factor sign-ins that exist would stop working.
-> - `POSTGRES_PASSWORD` is only read when the database is created. To change it later, change it in PostgreSQL too.
+> - After a change of `APP_SECRET`, start again with `docker compose up -d`: `migrate` gives the new password to the role. The passwords of the demo accounts change too.
 
 ### One secret, several keys
 
 ![APP_SECRET becomes one key for each use](assets/diagrams/one-secret.svg)
 
-The same idea in Mermaid:
+<details>
+<summary>The same idea in Mermaid</summary>
 
 ```mermaid
 flowchart LR
-    S["APP_SECRET"] -->|"HMAC-SHA-256, seal"| T["Seals the two-factor secrets<br/>AES-256-GCM"]
-    S -->|"SHA-256, database:"| D["Password of the role hertz_app"]
+    S["APP_SECRET"] -->|"SHA-256, database:"| D["Password of the role hertz_app"]
     S -->|"HMAC-SHA-256, demo:…"| X["Passwords and words<br/>of the demo accounts"]
 ```
+
+</details>
 
 The code is `derive()` in `src/server/core/secrets.ts`. The password of the database role is made in the same way by `database/migrate.sh` and `src/server/core/db.ts`, so it is written nowhere.
 
@@ -82,40 +90,36 @@ SITE_URL=https://localhost:8443
 
 | Variable | Default | What it does |
 |---|---|---|
-| `SMTP_HOST` | `mail` (Mailpit) | Your mail server |
-| `SMTP_PORT` | `1025` | 587, or 465 |
+| `SMTP_HOST` | Empty | Your mail server |
 | `SMTP_USER`, `SMTP_PASSWORD` | Empty | Login |
-| `SMTP_FROM` | `hertz@example.com` | Address of the sender |
-| `MAIL_PORT` | `8025` | Port of Mailpit on your computer |
+| `SMTP_FROM` | Empty | Address of the sender |
+| `MAIL_PORT` | `8025` | Port of Mailpit, with Supabase on your computer |
+
+The site does not read the first three lines: `supabase config push` sends them to Supabase, which writes the emails.
 
 See [Emails](10-emails.md).
 
 ## Sign-in with other services
 
-A button appears when the client ID of the service is set. The callback address is the same for all:
+The clients belong to Supabase. A button appears in Hertz when the service is turned on there.
 
-```text
-https://localhost/auth/v1/callback
-```
-
-On a server, replace `https://localhost` with your address.
-
-| Service | Variables | Where to create the client |
+| | On supabase.com | On your computer |
 |---|---|---|
-| GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | <https://github.com/settings/developers> › OAuth Apps |
-| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | <https://console.cloud.google.com/apis/credentials> › OAuth client ID › Web application |
-| LinkedIn | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` | <https://www.linkedin.com/developers/apps> › Sign In with LinkedIn using OpenID Connect |
-| Facebook | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | <https://developers.facebook.com/apps> › Facebook Login |
+| Where | *Authentication › Sign In / Providers*, or `supabase/config.toml` | `.env`, for example `GITHUB_ENABLED=true`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
+| Callback address | `https://<reference>.supabase.co/auth/v1/callback` | `http://localhost:54321/auth/v1/callback` |
+
+The names are `GITHUB_*`, `GOOGLE_*`, `LINKEDIN_*` and `FACEBOOK_*`. Where to create each client: [the Supabase side](supabase/02-supabase-side.md#6-google-github-linkedin-and-facebook-optional).
 
 > [!NOTE]
-> Only GitHub has been tested, with a local stand-in. The addresses of the other services follow their documentation.
+> Only GitHub has been tested, with a local stand-in.
 
-## Passwords found in leaks
+## Only with Supabase on your computer
 
-`CHECK_LEAKED_PASSWORDS=true` refuses passwords that are known from leaks (haveibeenpwned.com). Only the first 5 characters of a hash leave the server. If the service does not answer in 3 seconds, the password is accepted.
-
-## Older names
-
-`JWT_SECRET` is used when `APP_SECRET` is not set. `ANON_KEY` is not used any more.
+| Variable | Default | What it does |
+|---|---|---|
+| `SUPABASE_PORT` | `54321` | Port of the address that plays supabase.com |
+| `CHECK_LEAKED_PASSWORDS` | `false` | Refuses passwords that are known from leaks (haveibeenpwned.com). On supabase.com, this is a setting of the dashboard |
+| `LOCAL_JWT_SECRET`, `LOCAL_JWT_KEYS`, `LOCAL_JWKS`, `LOCAL_SERVICE_TOKEN` | Made by `--local` | The keys that supabase.com would keep for you |
+| `COMPOSE_FILE` | Made by `--local` | Tells Docker to start Supabase too |
 
 Related: [Deployment](11-deployment.md) · [Emails](10-emails.md) · [Security](06-security.md) · [Troubleshooting](14-troubleshooting.md)

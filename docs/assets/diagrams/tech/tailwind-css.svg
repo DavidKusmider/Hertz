@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 258" width="1220" height="258" role="img" aria-label="Tailwind reads the code, writes one rule for each class it finds, and the rule points to a variable. The theme changes the variable.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 258" width="1220" height="258" role="img" aria-label="At build time, Tailwind scans the source as text and writes one rule for each class. The rule reads a custom property, which the browser resolves from the look and the theme.">
 <style>
 .head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 .title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -24,10 +24,10 @@
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M578 155H642'); animation: go 1.6s linear 0.7s infinite backwards"/>
 <path d="M885 155H949" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M885 155H949'); animation: go 1.6s linear 1.0s infinite backwards"/>
-<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">From a class to a colour</text>
-<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The build knows the classes. The page knows the colours</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">From a class to a pixel</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The build knows the names. The browser resolves the values</text>
 <g class="part" style="animation: turn0 6.4s linear infinite backwards"><rect x="28" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">className</text><text x="46" y="161" class="text" fill="#b8a5cf">&quot;bg-surface p-5&quot;</text><text x="46" y="181" class="text" fill="#b8a5cf">in a .tsx file</text></g>
-<g class="part" style="animation: turn1 6.4s linear infinite backwards"><rect x="335" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="353" y="136" class="title" fill="#f3ebfc">Tailwind</text><text x="353" y="161" class="text" fill="#b8a5cf">reads src/app, and keeps</text><text x="353" y="181" class="text" fill="#b8a5cf">only the classes in use</text></g>
+<g class="part" style="animation: turn1 6.4s linear infinite backwards"><rect x="335" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="353" y="136" class="title" fill="#f3ebfc">Tailwind</text><text x="353" y="161" class="text" fill="#b8a5cf">scans src/app as text,</text><text x="353" y="181" class="text" fill="#b8a5cf">at build time</text></g>
 <g class="part" style="animation: turn2 6.4s linear infinite backwards"><rect x="642" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="660" y="136" class="title" fill="#f3ebfc">CSS</text><text x="660" y="161" class="text" fill="#b8a5cf">.bg-surface { background-</text><text x="660" y="181" class="text" fill="#b8a5cf">color: var(--surface) }</text></g>
 <g class="part" style="animation: turn3 6.4s linear infinite backwards"><rect x="949" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="967" y="136" class="title" fill="#f3ebfc">theme.css</text><text x="967" y="161" class="text" fill="#b8a5cf">day: #ffffff</text><text x="967" y="181" class="text" fill="#b8a5cf">night: #211235</text></g>
 </svg>

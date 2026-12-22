@@ -32,5 +32,5 @@
 <g><rect x="360" y="262" width="260" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="378" y="294" class="title" fill="#f3ebfc">AnalyserNode</text><text x="378" y="319" class="text" fill="#b8a5cf">loudness, every</text><text x="378" y="339" class="text" fill="#b8a5cf">80 milliseconds</text></g>
 <g><rect x="732" y="104" width="200" height="110" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="750" y="136" class="title" fill="#f3ebfc">AES-256-GCM</text><text x="750" y="161" class="text" fill="#b8a5cf">encrypts the file</text></g>
 <g><rect x="732" y="262" width="200" height="110" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="750" y="294" class="title" fill="#f3ebfc">48 bars</text><text x="750" y="319" class="text" fill="#b8a5cf">the wave you see</text></g>
-<g><rect x="1012" y="104" width="180" height="110" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="1030" y="136" class="title" fill="#f3ebfc">Server</text><text x="1030" y="161" class="text" fill="#b8a5cf">stores noise</text></g>
+<g><rect x="1012" y="104" width="180" height="110" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="1030" y="136" class="title" fill="#f3ebfc">Server</text><text x="1030" y="161" class="text" fill="#b8a5cf">opaque bytes</text></g>
 </svg>

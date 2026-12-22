@@ -31,17 +31,20 @@ docker compose ps -a
 docker compose logs --tail 50 migrate app
 ```
 
+The messages of the first installation with supabase.com are on [the project side](supabase/03-project-side.md#when-it-does-not-work).
+
 ## It does not start
 
 | Message | Cause | What to do |
 |---|---|---|
-| `set it in .env`, `set APP_SECRET in .env` | `.env` is missing or empty | `node tools/generate-secrets.mjs >> .env` |
+| `set it in .env` | A value is missing in `.env` | `node tools/generate-secrets.mjs --local >> .env`, or the values of [your project](supabase/02-supabase-side.md#2-copy-the-values-for-env) |
 | The same, although `.env` is there (Windows) | PowerShell wrote the file in UTF-16 | Delete the file, and run the command in Git Bash or `cmd` |
 | `port is already allocated`, `address already in use` | Another program uses 80, 443 or 8025 | Set `HTTP_PORT`, `HTTPS_PORT` and `SITE_URL`, or `MAIL_PORT`. See [Configuration](12-configuration.md#address-and-https) |
 | `service "migrate" didn't complete successfully: exit 2` (Windows) | Git changed the line endings of the scripts | `git pull`, then `git rm --cached -r -q .` and `git reset --hard`. The second one throws away your changes that are not committed |
-| `password authentication failed for user "postgres"` | `POSTGRES_PASSWORD` changed after the first start | Put the old value back, or start from zero with `docker compose down -v` |
+| `password authentication failed for user "postgres"` | `SUPABASE_DB_PASSWORD` is not the one of the database | On supabase.com, set a new one in *Database › Settings*. On your computer, put the old value back, or start from zero with `docker compose down -v` |
+| `Failed to type check`, and the path starts with another folder, `hertz/src/…` | A second copy of the project is inside this one. Versions before 22 December 2026 compiled it too | Move the copy out: `mv hertz ..`, then `git pull` |
 | `APP_SECRET is missing or too short` | Fewer than 32 characters | Make a new one with `tools/generate-secrets.mjs` |
-| `Found orphan containers` | Containers of the version with Supabase | Add `--remove-orphans` to the start command |
+| `run node tools/generate-secrets.mjs --local` | `.env` starts Supabase on your computer, without its keys | Run this command, with `>> .env` at the end |
 | `Cannot connect to the Docker daemon` | Docker is not running | Start Docker Desktop, or `sudo systemctl start docker` |
 
 > [!WARNING]
@@ -61,14 +64,15 @@ docker compose logs --tail 50 migrate app
 | What you see | Cause | What to do |
 |---|---|---|
 | No email arrives | On your computer, no email leaves it | Read it on <http://localhost:8025> |
-| No email on a server | The mail server refuses | `docker compose logs app`, and look for "An email could not be sent" |
+| No email on a server | Supabase has no SMTP server, or it refuses | *Authentication › Logs* in Supabase, and [the emails](supabase/02-supabase-side.md#5-emails) |
 | "Confirm your email address first." | The link was not opened | "Send the email again" |
 | "The link may have expired or been used already. Sign in again." | A link works once, for one hour | Ask for a new one |
 | "Too many attempts. Wait a few minutes and try again." | A [limit](06-security.md#limits) | Wait 15 minutes. On your own computer: `docker compose restart app` |
+| The same for everybody at once | Supabase thinks that everybody is one visitor | Turn on [IP address forwarding](supabase/02-supabase-side.md#4-settings-of-the-sign-in) |
 | "This code is not correct. Wait for the next one and try again." | The clock of the phone is off, or the code was used before | Set the clock to automatic, wait for the next code |
 | The phone with the codes is lost | There are no recovery codes | [The person who runs the server can help](08-administration.md#remove-the-two-factor-sign-in-of-somebody) |
-| No button for Google or GitHub | The client ID is not set | See [Configuration](12-configuration.md#sign-in-with-other-services) |
-| "The sign-in did not work" after Google or GitHub | Wrong secret or callback address | The callback is `SITE_URL` + `/auth/v1/callback` |
+| No button for Google or GitHub | The service is not turned on in Supabase | See [Configuration](12-configuration.md#sign-in-with-other-services) |
+| "The sign-in did not work" after Google or GitHub | Wrong secret, callback address or *Site URL* | The callback at the service is the address of Supabase + `/auth/v1/callback` |
 
 ## I cannot read my messages
 
@@ -94,6 +98,6 @@ docker compose logs --tail 50 migrate app
 
 ## Something else
 
-Open an issue on [GitHub](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/issues), with the end of the log. Remove the names and addresses first.
+Open an issue on [GitHub](https://github.com/DavidKusmider/Hertz/issues), with the end of the log. Remove the names and addresses first.
 
 Related: [Deployment](11-deployment.md) · [Configuration](12-configuration.md) · [Administration](08-administration.md)

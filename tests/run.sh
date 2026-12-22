@@ -9,18 +9,26 @@ for option in "$@"; do
 done
 
 env_file=$(mktemp)
-{ node tools/generate-secrets.mjs; cat <<'ENV'; } > "$env_file"
+{ node tools/generate-secrets.mjs --local; cat <<'ENV'; } > "$env_file"
 SITE_URL=https://localhost:8443
 HTTPS_PORT=8443
 HTTP_PORT=8088
 MAIL_PORT=8026
+SUPABASE_PORT=54322
+GITHUB_ENABLED=true
+GOOGLE_ENABLED=true
+LINKEDIN_ENABLED=true
+FACEBOOK_ENABLED=true
 GITHUB_CLIENT_ID=test
 GITHUB_CLIENT_SECRET=test
 GOOGLE_CLIENT_ID=test-google
+GOOGLE_CLIENT_SECRET=test
 LINKEDIN_CLIENT_ID=test-linkedin
+LINKEDIN_CLIENT_SECRET=test
 FACEBOOK_CLIENT_ID=test-facebook
+FACEBOOK_CLIENT_SECRET=test
 ENV
-stack() { docker compose --env-file "$env_file" -f docker-compose.yml -f docker-compose.test.yml "$@"; }
+stack() { docker compose --env-file "$env_file" -f docker-compose.yml -f docker-compose.local.yml -f docker-compose.test.yml "$@"; }
 finish() { [ -n "$keep" ] || stack down -v >/dev/null 2>&1; rm -f "$env_file" "$env_file.log"; }
 trap finish EXIT
 

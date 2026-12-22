@@ -24,94 +24,99 @@ flowchart LR
 
 ## Signing in
 
-![The password is checked with Argon2id, then the browser gets a random token and the database its SHA-256](assets/diagrams/sign-in-sequence.svg)
+![Supabase checks the password, then the server gives the browser a cookie that scripts cannot read](assets/diagrams/sign-in-sequence.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
     participant B as Browser
     participant S as Server
-    participant D as PostgreSQL (auth)
+    participant A as Supabase Auth
     B->>S: email, password, form token
     S->>S: check the form token, count the attempt
-    S->>D: read the hash
-    S->>S: Argon2id (the same time without an account)
-    S->>D: SHA-256 of a new token
+    S->>A: password, address of the visitor
+    A->>A: count again, bcrypt
+    A-->>S: access token, refresh token
     S-->>B: cookie __Host-hertz-session
     opt two-factor sign-in is on
         B->>S: 6 digits
-        S->>S: right, and never used before
-        S->>D: second_step = true
+        S->>S: never used before?
+        S->>A: is the code right?
+        A-->>S: new tokens, level aal2
     end
 ```
+
+</details>
 
 ### Passwords
 
 | Rule | Value |
 |---|---|
-| Algorithm | **Argon2id**, 64 MB of memory, 3 passes, 4 lanes, 16 bytes of salt, 32 bytes of hash |
-| Length | 10 to 200 characters |
+| Algorithm | **bcrypt**, by Supabase Auth, cost 10 |
+| Length | 10 characters to 72 bytes: bcrypt ignores what comes after |
 | Refused at the sign-up | Fewer than 5 different characters, or your name or the start of your address inside |
-| Known leaks | Optional, with `CHECK_LEAKED_PASSWORDS=true`. Only the first 5 characters of a SHA-1 hash leave the server |
-| Old hashes | bcrypt hashes of the first versions still work, and become Argon2id at the next sign-in |
-| Comparison | In constant time |
+| Known leaks | An option of Supabase, on a paid plan |
 
-An unknown address gets the same message as a wrong password, "The email address or the password is not correct.", after the same work.
+An unknown address gets the same message as a wrong password: "The email address or the password is not correct."
 
 ### Sessions
 
-- The cookie holds 256 random bits. The database keeps only their SHA-256, so a copy of the database opens no session.
-- The cookie is `HttpOnly`, `Secure` and `SameSite=Lax`. The prefix `__Host-` stops another subdomain from setting it.
+- Supabase gives two tokens: an **access token** (JWT, signed, one hour) and a **refresh token**, which works once.
+- Both are in a cookie that is `HttpOnly`, `Secure` and `SameSite=Lax`. The prefix `__Host-` stops another subdomain from setting it. A long cookie is cut into parts, `.0`, `.1`…
+- The server checks the signature, then asks the database whether the session still exists. A sign-out works at once, also from another device. See [How Hertz uses Supabase](supabase/01-how-it-works.md#a-sign-in-and-the-sessions).
 - A device that has not been used for **30 days** has to sign in again.
-- There is no JWT. A sign-out works at once, also from another device.
 - A new password signs out every other device.
 
 ### Two-factor sign-in
 
 - Optional, in the profile. It follows TOTP (RFC 6238): 6 digits, a new code every 30 seconds.
-- The server accepts the code before and the code after, for a clock that is a little off.
-- A code works **once**.
-- The secret is sealed with AES-256-GCM before it goes into the database. See [One secret, several keys](12-configuration.md#one-secret-several-keys).
-- The second step is checked by the database too, by `session_ok()`.
+- Supabase checks the code. Hertz makes sure that it works **once**.
+- The second step is checked by the database too, by `session_ok()`: the session needs the level `aal2`.
 
 > [!WARNING]
 > There are no recovery codes. Somebody who loses the phone cannot sign in. See [Administration](08-administration.md#remove-the-two-factor-sign-in-of-somebody).
 
 ## Google, GitHub, LinkedIn and Facebook
 
-![Hertz sends the browser away with a state and a PKCE challenge, and exchanges the code that comes back](assets/diagrams/oauth-sequence.svg)
+![Hertz sends the browser to Supabase, which speaks to the service, and sends the browser back with a code](assets/diagrams/oauth-sequence.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
     participant B as Browser
     participant H as Hertz
+    participant A as Supabase Auth
     participant G as The service
     B->>H: click on the button
-    H-->>B: redirect with state and PKCE challenge
+    H-->>B: redirect, PKCE verifier in a cookie
+    B->>A: /auth/v1/authorize, with the PKCE challenge
+    A-->>B: redirect with a state
     B->>G: sign in there, and accept
     G-->>B: back with a code and the state
-    B->>H: /auth/v1/callback
-    H->>H: same state as in the cookie?
-    H->>G: code, client secret, PKCE verifier
-    G-->>H: name, picture, checked email
+    B->>A: /auth/v1/callback
+    A->>G: code and client secret
+    G-->>A: name, picture, email
+    A-->>B: back with another code
+    B->>H: /auth/callback
+    H->>A: code and PKCE verifier
+    A-->>H: tokens
     H-->>B: session cookie
 ```
 
-| Point | Google | GitHub | LinkedIn | Facebook |
-|---|---|---|---|---|
-| `state` | Yes | Yes | Yes | Yes |
-| PKCE | Yes | Yes | No | No |
-| Email used | Only when checked | Only when checked | Only when checked | Never |
+</details>
 
-A checked address opens the account that already has this address. Facebook does not say whether it has checked it, so the address of Facebook is ignored.
-The token of the service is used once and is not kept.
+- The secrets of the services are in Supabase, and not in Hertz.
+- The code that comes back to Hertz only works with the verifier in the cookie of the **same** browser. A code that somebody else sends you opens nothing.
+- Supabase opens the existing account when the address of the service has been checked.
+- The button of a service shows when it is turned on in Supabase.
 
 ## Limits
 
-`src/server/limits.ts` counts the attempts, in memory.
+`src/server/limits.ts` counts the attempts, in memory. Supabase counts a second time, with [limits of its own](supabase/02-supabase-side.md#4-settings-of-the-sign-in).
 
 ![Eight wrong passwords are allowed in fifteen minutes, the ninth is refused](assets/diagrams/attempts.svg)
 
@@ -141,22 +146,25 @@ The token of the service is used once and is not kept.
 
 ## Row level security
 
-![The site signs in as hertz_app, and becomes hertz_user for one person and one transaction](assets/diagrams/row-level-security.svg)
+![The site signs in as hertz_app, and becomes authenticated for one person and one transaction](assets/diagrams/row-level-security.svg)
 
-The same idea in Mermaid:
+<details>
+<summary>The same idea in Mermaid</summary>
 
 ```mermaid
 flowchart LR
-    S["The site"] -->|"signs in"| A["hertz_app<br/>only the accounts"]
-    A -->|"set role, for one transaction"| U["hertz_user<br/>hertz.account, hertz.session"]
-    A --> T[("schema auth")]
+    S["The site"] -->|"signs in"| A["hertz_app<br/>a few functions"]
+    A -->|"set role, for one transaction"| U["authenticated<br/>request.jwt.claims"]
+    A --> T["hertz_internal.read_session()"]
     U --> R{"policies<br/>of each table"}
     R -->|"your rows"| P[("schema public")]
     R -.->|"other rows"| X["do not exist"]
 ```
 
-- `hertz_app` is the role of the connection. Alone, it cannot read one message.
-- `asPerson()` in `src/server/core/db.ts` opens a transaction and takes the role `hertz_user` for one person.
+</details>
+
+- `hertz_app` is the role of the connection. Alone, it can call a few functions, and cannot read one table.
+- `asPerson()` in `src/server/core/db.ts` opens a transaction and takes the role `authenticated` for one person. It is the role of Supabase, so `auth.uid()` works in the rules.
 - Every table then has its own rules, and one more for all of them: `second_step`, which asks for a session that is complete.
 - What needs several steps, such as sending a message, goes through a function of the database that checks the rights first.
 
@@ -181,6 +189,8 @@ On `localhost` the certificate comes from a local authority, on a domain from Le
 
 > [!CAUTION]
 > - **The page comes from the server.** Whoever controls the server can change the code of the page and steal the texts. Every web application has this limit.
+> - **Supabase holds the accounts.** Its secret key and its administrators pass every rule. They still cannot read a message.
+> - **The refresh tokens and the secrets of the authenticator apps are not encrypted** in the tables of Supabase. A copy of the database is enough to sign in as somebody. Without the 12 words or the device, the messages stay closed.
 > - **The limits are in memory.** They start again from zero after a restart, and two servers would not share them.
 > - **There are no recovery codes** for the two-factor sign-in.
 > - **The emails are links that open with one click.** A program that visits every link of an email can use them up.
@@ -188,4 +198,4 @@ On `localhost` the certificate comes from a local authority, on a domain from Le
 
 The limits of the encryption itself are in [Encryption](07-encryption.md#known-limits).
 
-Related: [Encryption](07-encryption.md) · [Data model](05-data-model.md) · [Configuration](12-configuration.md) · [Emails](10-emails.md)
+Related: [Encryption](07-encryption.md) · [Data model](05-data-model.md) · [Configuration](12-configuration.md) · [Emails](10-emails.md) · [Hertz with Supabase](supabase/README.md)

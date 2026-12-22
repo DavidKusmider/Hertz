@@ -17,7 +17,7 @@ const en = {
     steps: [
       { name: "Your browser encrypts", text: "It makes a new random key for this message only, and encrypts the text with AES-256-GCM. Then it encrypts that key once for each member, and signs the result." },
       { name: "HTTPS carries it", text: "The encrypted envelope travels in a second layer: the HTTPS connection. The proxy (Caddy) opens this layer, and finds only the envelope." },
-      { name: "The server checks who you are", text: "Your browser shows a random number that it got at the sign-in. The database knows its SHA-256, and says who you are. It cannot check what you wrote, because it cannot read it." },
+      { name: "The server checks who you are", text: "Your browser shows the pass that Supabase signed at the sign-in. The server checks the signature, and the database says whether this session is still open. It cannot check what you wrote, because it cannot read it." },
       { name: "The database stores the envelope", text: "Its own rules decide if you may write in this conversation. Even a mistake in the site’s code cannot get around them." },
       { name: "Your friend is told at once", text: "The server sends the same envelope over an open connection (a WebSocket), only to the members of the conversation." },
       { name: "Your friend’s browser decrypts", text: "Their private key opens the message key, and the message key opens the text. The signature proves that you wrote it." },
@@ -83,7 +83,7 @@ const en = {
     gets: "What they get", not: "What they do not get", act: "What you can do",
     cases: [
       { name: "Somebody listens to your Wi-Fi", gets: "That you use this site, when, and roughly how much data goes through.", not: "Your messages, your password, or who you write to.", act: "Nothing. HTTPS is always on." },
-      { name: "The database is stolen", gets: "Names, email addresses, who talks to whom and when, and the names of groups. Also password hashes (Argon2id) and encrypted key backups.", not: "Any message, file or private key.", act: "Change your password. Your 12 words stay safe." },
+      { name: "The database is stolen", gets: "Names, email addresses, who talks to whom and when, and the names of groups. Also password hashes (bcrypt), the renewal tokens of the open sessions, and encrypted key backups.", not: "Any message, file or private key.", act: "Change your password, which signs your other devices out. Your 12 words stay safe." },
       { name: "Somebody has your password", gets: "Your account: your friends, your groups and your profile. They can also start again with a new key.", not: "Your earlier messages: they need your 12 words. And a new key warns all your friends.", act: "Turn on two-factor sign-in in your profile: the password alone is then not enough." },
       { name: "Your unlocked computer is taken", gets: "Everything that you can read in that browser.", not: "Your 12 words, if you did not keep them on it.", act: "From another device, open your profile and sign the computer out." },
       { name: "The server is taken over", gets: "What the database holds, and from then on they could send you a changed page that reads what you type.", not: "The messages already stored, as long as you do not open the changed page.", act: "This is the limit of every encrypted site that runs in a browser. An app that you install is harder to change without being noticed." },
@@ -94,7 +94,7 @@ const en = {
     items: [
       { name: "Sessions", text: "The sign-in cookie cannot be read by scripts, is not sent when another site posts a form to Hertz, and only travels over HTTPS. You see your devices in your profile and can sign each one out." },
       { name: "Two-factor sign-in", text: "Optional. Once it is on, the database itself refuses every session that has not passed the second step." },
-      { name: "Passwords", text: "At least 10 characters, stored as Argon2id hashes. Nobody can read them, including us." },
+      { name: "Passwords", text: "At least 10 characters, stored by Supabase as bcrypt hashes. Nobody can read them, including us." },
       { name: "Access rules", text: "They live in the database (row level security): each person only gets the rows of their own conversations." },
       { name: "Files and voice messages", text: "Each one has its own AES-256 key, which travels inside the encrypted message. The server stores the file without its name or type." },
       { name: "Search", text: "Your browser decrypts your latest messages and searches in them. The server never knows what you look for." },
@@ -132,7 +132,7 @@ const fr: Content = {
     steps: [
       { name: "Votre navigateur chiffre", text: "Il crée une clé aléatoire pour ce seul message et chiffre le texte avec AES-256-GCM. Puis il chiffre cette clé une fois pour chaque membre, et signe le résultat." },
       { name: "HTTPS le transporte", text: "L’enveloppe chiffrée voyage dans une deuxième couche : la connexion HTTPS. Le proxy (Caddy) ouvre cette couche et n’y trouve que l’enveloppe." },
-      { name: "Le serveur vérifie qui vous êtes", text: "Votre navigateur montre un nombre aléatoire reçu à la connexion. La base de données connaît son SHA-256, et dit qui vous êtes. Il ne peut pas vérifier ce que vous avez écrit, car il ne peut pas le lire." },
+      { name: "Le serveur vérifie qui vous êtes", text: "Votre navigateur montre le laissez-passer que Supabase a signé à la connexion. Le serveur vérifie la signature, et la base de données dit si cette session est encore ouverte. Il ne peut pas vérifier ce que vous avez écrit, car il ne peut pas le lire." },
       { name: "La base de données range l’enveloppe", text: "Ses propres règles décident si vous pouvez écrire dans cette conversation. Même une erreur dans le code du site ne peut pas les contourner." },
       { name: "Votre ami est prévenu aussitôt", text: "Le serveur envoie la même enveloppe par une connexion ouverte (un WebSocket), seulement aux membres de la conversation." },
       { name: "Le navigateur de votre ami déchiffre", text: "Sa clé privée ouvre la clé du message, et la clé du message ouvre le texte. La signature prouve que c’est bien vous." },
@@ -198,7 +198,7 @@ const fr: Content = {
     gets: "Ce qu’on obtient", not: "Ce qu’on n’obtient pas", act: "Ce que vous pouvez faire",
     cases: [
       { name: "Quelqu’un écoute votre Wi-Fi", gets: "Que vous utilisez ce site, quand, et à peu près combien de données passent.", not: "Vos messages, votre mot de passe, ou à qui vous écrivez.", act: "Rien. HTTPS est toujours actif." },
-      { name: "La base de données est volée", gets: "Les noms, les adresses e-mail, qui parle à qui et quand, et les noms des groupes. Aussi les empreintes des mots de passe (Argon2id) et les sauvegardes chiffrées des clés.", not: "Aucun message, fichier ou clé privée.", act: "Changez votre mot de passe. Vos 12 mots restent sûrs." },
+      { name: "La base de données est volée", gets: "Les noms, les adresses e-mail, qui parle à qui et quand, et les noms des groupes. Aussi les empreintes des mots de passe (bcrypt), les jetons de renouvellement des sessions ouvertes, et les sauvegardes chiffrées des clés.", not: "Aucun message, fichier ou clé privée.", act: "Changez votre mot de passe, ce qui déconnecte vos autres appareils. Vos 12 mots restent sûrs." },
       { name: "Quelqu’un a votre mot de passe", gets: "Votre compte : vos amis, vos groupes et votre profil. Cette personne peut aussi repartir avec une nouvelle clé.", not: "Vos anciens messages : il faut vos 12 mots. Et une nouvelle clé alerte tous vos amis.", act: "Activez la connexion en deux étapes dans votre profil : le mot de passe seul ne suffira plus." },
       { name: "On prend votre ordinateur déverrouillé", gets: "Tout ce que vous pouvez lire dans ce navigateur.", not: "Vos 12 mots, si vous ne les gardez pas dessus.", act: "Depuis un autre appareil, ouvrez votre profil et déconnectez l’ordinateur." },
       { name: "Le serveur est piraté", gets: "Ce que contient la base de données. Ensuite, le pirate pourrait vous envoyer une page modifiée qui lit ce que vous tapez.", not: "Les messages déjà rangés, tant que vous n’ouvrez pas la page modifiée.", act: "C’est la limite de tout site chiffré qui tourne dans un navigateur. Une application installée est plus difficile à modifier sans que cela se voie." },
@@ -209,7 +209,7 @@ const fr: Content = {
     items: [
       { name: "Sessions", text: "Le cookie de connexion ne peut pas être lu par des scripts, n’est pas envoyé quand un autre site poste un formulaire vers Hertz, et ne voyage qu’en HTTPS. Votre profil montre vos appareils et permet de les déconnecter un par un." },
       { name: "Connexion en deux étapes", text: "Facultative. Une fois activée, la base de données elle-même refuse toute session qui n’a pas passé la deuxième étape." },
-      { name: "Mots de passe", text: "10 caractères au moins, gardés sous forme d’empreintes Argon2id. Personne ne peut les lire, nous non plus." },
+      { name: "Mots de passe", text: "10 caractères au moins, gardés par Supabase sous forme d’empreintes bcrypt. Personne ne peut les lire, nous non plus." },
       { name: "Règles d’accès", text: "Elles sont dans la base de données (row level security) : chaque personne n’obtient que les lignes de ses propres conversations." },
       { name: "Fichiers et messages vocaux", text: "Chacun a sa propre clé AES-256, qui voyage dans le message chiffré. Le serveur garde le fichier sans son nom ni son type." },
       { name: "Recherche", text: "Votre navigateur déchiffre vos derniers messages et cherche dedans. Le serveur ne sait jamais ce que vous cherchez." },

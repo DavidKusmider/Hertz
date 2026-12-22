@@ -39,7 +39,7 @@ p.box(28, 320, 430, 96, "The other browsers", ["check the signature, open the en
 p.save("request-flow.svg")
 
 # ---------------------------------------------------------------- deployment
-p = Picture(1220, 520, "Docker builds the image in three stages, then Compose starts the database, updates the tables, starts the application, and opens the proxy last.",
+p = Picture(1220, 520, "Docker builds the image in three stages, then Compose updates the tables in Supabase, starts the application, and opens the proxy last.",
             "docker compose up -d --build --wait", "First the image, then the containers, one after the other")
 p.frame(28, 104, 1164, 136, "docker build: three stages")
 for i, (x, title, lines, tag) in enumerate([(56, "deps", ["npm ci, from the lock file", "cached until it changes"], "1"), (450, "build", ["next build, then pack.mjs", "keeps only what runs"], "2"), (844, "final", ["Node.js on Alpine, no npm", "a user without rights"], "3")]):
@@ -49,10 +49,10 @@ for i, (x, title, lines, tag) in enumerate([(56, "deps", ["npm ci, from the lock
 p.wire("M1004 222 V276 H138 V310", colour=LIME, seconds=4.2)
 p.frame(28, 300, 1164, 192, "docker compose: in this order", LIME)
 total = 9
-for i, (x, title, lines) in enumerate([(56, "db", ["PostgreSQL 17", "waits until it", "answers"]), (286, "migrate", ["runs the missing", "SQL files, then", "stops"]), (516, "app", ["Next.js and", "socket.io, checked", "at /api/health"]), (746, "proxy", ["Caddy opens the", "ports 80 and 443", ""]), (976, "Ready", ["https://localhost", "emails on port", "8025 (mail)"])]):
+for i, (x, title, lines) in enumerate([(56, "migrate", ["runs the missing SQL", "files at Supabase,", "then stops"]), (342, "app", ["Next.js and socket.io,", "checked at", "/api/health"]), (628, "proxy", ["Caddy opens the ports", "80 and 443", ""]), (914, "Ready", ["https://localhost,", "or your own address"])]):
     if i:
-        p.wire(f"M{x - 40} 400H{x}", colour=LIME, seconds=1.6, delay=i * 0.4)
-    p.box(x, 330, 190, 136, title, lines, LIME if title == "Ready" else LILAC, "" if title == "Ready" else str(i + 1), p.turn(i * 1.5, total, total, 0.3))
+        p.wire(f"M{x - 36} 400H{x}", colour=LIME, seconds=1.6, delay=i * 0.4)
+    p.box(x, 330, 250, 136, title, lines, LIME if title == "Ready" else LILAC, "" if title == "Ready" else str(i + 1), p.turn(i * 1.5, total, total, 0.3))
 p.save("deploy-pipeline.svg")
 
 # ---------------------------------------------------------------- the envelope
@@ -98,16 +98,16 @@ p.box(930, 120, 262, 320, "The server keeps", ["users.public_key", "both, for ev
 p.save("diagrams/identity.svg")
 
 # ---------------------------------------------------------------- two roles
-p = Picture(1220, 470, "The site signs in to PostgreSQL as hertz_app, which can only read the accounts. For each request it becomes hertz_user, for one person, and the rules filter every row.",
+p = Picture(1220, 470, "The site signs in to PostgreSQL as hertz_app, which can only call a few functions. For each request it becomes authenticated, for one person, and the rules filter every row.",
             "Two roles, so that a mistake shows nothing", "Even a query that forgets its “where” only returns the rows of the person who asks")
 p.box(28, 180, 230, 130, "The site", ["one transaction for", "each request, in the", "name of one person"], LILAC, "app")
 p.wire("M258 215C310 215 310 160 360 160", colour=LILAC, seconds=2.2)
 p.wire("M258 275C310 275 310 350 360 350", colour=LIME, seconds=2.2, delay=0.6)
-p.box(360, 105, 330, 110, "hertz_app", ["signs in, checks sessions", "no message, no profile"], LILAC)
-p.box(360, 295, 330, 110, "hertz_user", ["hertz.account = Bob", "hertz.session = his device"], LIME, code=True)
+p.box(360, 105, 330, 110, "hertz_app", ["signs in, checks sessions", "no table at all"], LILAC)
+p.box(360, 295, 330, 110, "authenticated", ["sub = Bob", "session_id = his device"], LIME, code=True)
 p.wire("M690 160H820", colour=LILAC, seconds=2, delay=0.4)
 p.wire("M690 350H740", colour=LIME, seconds=1.4, delay=1)
-p.box(820, 105, 372, 110, "schema auth", ["account, identity, session,", "mail_link"], LILAC, code=True)
+p.box(820, 105, 372, 110, "hertz_internal", ["read_session(), lost_files()", "and two others"], LILAC, code=True)
 p.wire("M780 350H870", colour=LIME, seconds=1.6, delay=1.4)
 p.boxes.append(f'<rect x="740" y="262" width="22" height="180" rx="11" fill="{LIME}"/><rect x="768" y="262" width="12" height="180" rx="6" fill="{LIME}" opacity="0.4"/>')
 p.text(792, 292, "rules", "small", LIME)
@@ -136,11 +136,11 @@ p.text(60, 328, "“Too many attempts. Wait a few minutes and try again.” The 
 p.save("diagrams/attempts.svg")
 
 # ---------------------------------------------------------------- one secret
-p = Picture(1220, 420, "APP_SECRET becomes separate keys with HMAC-SHA-256: one seals the secrets of authenticator apps, others make the passwords of the demo accounts. SHA-256 makes the password of the database role.",
+p = Picture(1220, 420, "APP_SECRET becomes separate keys with HMAC-SHA-256: they make the passwords and the words of the demo accounts. SHA-256 makes the password of the database role.",
             "One secret, several keys", "Each use has its own key, so that one of them tells nothing about the others")
 p.box(28, 170, 250, 110, "APP_SECRET", ["32 characters or more,", "in .env, never in Git"], LIME, ".env")
 p.key(222, 236)
-for i, (y, use, title, line, how) in enumerate([(110, "seal", "Two-factor secrets", "AES-256-GCM, in auth.account", "HMAC-SHA-256"), (205, "database:", "Password of hertz_app", "same sum in migrate.sh and db.ts", "SHA-256"), (300, "demo:…", "Demo accounts", "passwords and 12 words", "HMAC-SHA-256")]):
+for i, (y, use, title, line, how) in enumerate([(130, "database:", "Password of hertz_app", "same sum in migrate.sh and db.ts", "SHA-256"), (270, "demo:…", "Demo accounts", "passwords and 12 words", "HMAC-SHA-256")]):
     p.wire(f"M278 225C360 225 360 {y + 40} 440 {y + 40}", colour=LIME, seconds=2.4, delay=i * 0.5)
     p.wire(f"M690 {y + 40}H820", colour=LILAC, seconds=2, delay=0.6 + i * 0.5)
     p.box(440, y, 250, 80, how, [use], LILAC, code=True)
@@ -174,7 +174,7 @@ p.box(770, 250, 302, 100, "Amis", ["from src/i18n/fr.ts"], LIME, "fr", p.turn(3.
 p.save("diagrams/language.svg")
 
 # ---------------------------------------------------------------- tests
-p = Picture(1220, 440, "The test starts its own stack on other ports. A real Chromium opens windows for several people. A stand-in replaces GitHub and the list of leaked passwords.",
+p = Picture(1220, 440, "The test starts its own stack on other ports. A real Chromium opens windows for several people. The programs of Supabase run next to Hertz. A stand-in replaces GitHub.",
             "The test plays several people at once", "Its own containers, its own ports, an empty database each time")
 p.box(28, 130, 280, 210, "Chromium", ["Alice, Bob, Carol and others,", "each in a window of their own,", "on a computer or a phone.", "", "A fake microphone records", "the voice messages."], LIME, "e2e.mjs")
 p.frame(400, 112, 792, 250, "hertz-test", LILAC)
@@ -183,10 +183,10 @@ p.wire("M308 300H450", colour=PINK, seconds=2.4, delay=0.5, both=True)
 p.box(450, 140, 200, 90, "Hertz", ["https://localhost:8443"], LILAC)
 p.box(450, 254, 200, 90, "Mailpit", ["reads the links, 8026"], PINK)
 p.wire("M650 185H740", colour=LILAC, seconds=1.8, both=True)
-p.wire("M600 230V254", colour=PINK, seconds=1.6)
-p.box(740, 140, 200, 90, "PostgreSQL", ["checked: no clear text"], LILAC)
-p.wire("M650 215C700 215 700 300 740 300", colour=PINK, seconds=2.4, delay=0.8, both=True)
-p.box(740, 254, 420, 90, "Stand-in", ["plays GitHub and haveibeenpwned.com, 4000"], PINK)
+p.wire("M780 230C780 246 700 246 700 275L650 275", colour=PINK, seconds=2)
+p.box(740, 140, 420, 90, "Supabase: Auth, PostgreSQL, Storage", ["the published programs; checked: no clear text"], LILAC)
+p.wire("M950 230V254", colour=PINK, seconds=1.6, both=True)
+p.box(740, 254, 420, 90, "Stand-in", ["plays GitHub, 4000"], PINK)
 p.text(28, 405, "At the end, the console of the browser and the log of the server must be clean.", "text", MUTED)
 p.save("diagrams/test-stack.svg")
 
@@ -197,20 +197,53 @@ sequence("diagrams/message-sequence.svg", "Ada encrypts and sends. The server ch
          [("n", 0, "new AES key, close the text, sign"), ("a", 0, 1, "sendMessage(envelope)"), ("n", 1, "session, format, 90 per minute"),
           ("a", 1, 2, "send_message() as Ada"), ("n", 2, "is Ada a member?"), ("a", 2, 1, "saved, with a number"),
           ("a", 1, 3, "event “message”: the envelope"), ("n", 3, "check the signature, open the key, open the text"), ("a", 3, 1, "markRead()")])
-sequence("diagrams/sign-in-sequence.svg", "The password is checked with Argon2id, a random session token is made, and the database keeps only its SHA-256. With two-factor sign-in, a code is asked before anything is shown.",
+sequence("diagrams/sign-in-sequence.svg", "The server counts the attempt and asks Supabase, which checks the password with bcrypt and gives two tokens. The browser gets them in a cookie that scripts cannot read. With two-factor sign-in, a code is asked before anything is shown.",
          "Signing in with a password",
-         [("Browser", "login form", LIME), ("Server", "authActions.ts", LILAC), ("PostgreSQL", "schema auth", PINK)],
-         [("a", 0, 1, "email, password, form token"), ("n", 1, "form token, then attempts"), ("a", 1, 2, "read the hash"), ("n", 1, "Argon2id, 64 MB: same time without account"),
-          ("a", 1, 2, "SHA-256 of a new token"), ("a", 1, 0, "cookie __Host-hertz-session"),
-          ("f", "only when two-factor sign-in is on"), ("a", 0, 1, "6 digits"), ("n", 1, "right, and never used before"), ("a", 1, 2, "second_step = true"), ("a", 1, 0, "conversations")])
-sequence("diagrams/oauth-sequence.svg", "Hertz sends the browser to the service with a state and a PKCE challenge. The service sends it back with a code, which the server exchanges for the identity.",
+         [("Browser", "login form", LIME), ("Hertz", "authActions.ts", LILAC), ("Supabase", "Auth", PINK)],
+         [("a", 0, 1, "email, password, form token"), ("n", 1, "form token, then attempts"), ("a", 1, 2, "password, address of the visitor"), ("n", 2, "attempts again, then bcrypt"),
+          ("a", 2, 1, "access token, refresh token"), ("a", 1, 0, "cookie __Host-hertz-session"),
+          ("f", "only when two-factor sign-in is on"), ("a", 0, 1, "6 digits"), ("n", 1, "never used before?"), ("a", 1, 2, "is the code right?"), ("a", 2, 1, "new tokens, level aal2"), ("a", 1, 0, "conversations")])
+sequence("diagrams/oauth-sequence.svg", "Hertz sends the browser to Supabase, which sends it to the service. The service sends it back to Supabase, which reads the identity. The browser returns to Hertz with a code that only works with its own cookie.",
          "Signing in with GitHub, Google, LinkedIn or Facebook",
-         [("Browser", "a cookie for 10 min", LIME), ("Hertz", "src/server/oauth.ts", LILAC), ("The service", "GitHub, for example", PINK)],
-         [("a", 0, 1, "click on the button"), ("a", 1, 0, "redirect, state, PKCE challenge"), ("a", 0, 2, "sign in there, and accept"), ("a", 2, 0, "back, with a code and the state"),
-          ("a", 0, 1, "/auth/v1/callback"), ("n", 1, "same state as in the cookie?"), ("a", 1, 2, "code, secret, PKCE verifier"), ("a", 2, 1, "name, picture, checked email"), ("a", 1, 0, "session cookie")])
-sequence("diagrams/email-sequence.svg", "The page answers at once, the same for every address. The email leaves in the background with three more attempts. The link works once, for one hour.",
-         "A link in an email",
-         [("Browser", "Forgot password", LIME), ("Server", "mail.ts", LILAC), ("PostgreSQL", "auth.mail_link", PINK), ("Mail server", "Mailpit or yours", LILAC)],
-         [("a", 0, 1, "email address"), ("a", 1, 2, "SHA-256 of the token, 1 hour"), ("a", 1, 0, "“Check your inbox…”, always"),
-          ("a", 1, 3, "attempt 1, in the background"), ("a", 3, 1, "no answer", "bad"), ("a", 1, 3, "again after 10 s, 1 min, 5 min"),
-          ("a", 0, 1, "click on the link"), ("a", 1, 2, "delete the token: one use"), ("a", 1, 0, "choose a new password")])
+         [("Browser", "PKCE verifier, cookie", LIME), ("Hertz", "auth/login, callback", LILAC), ("Supabase", "Auth", PINK), ("The service", "GitHub, for example", LILAC)],
+         [("a", 0, 1, "click on the button"), ("a", 1, 0, "redirect, PKCE verifier"), ("a", 0, 2, "/auth/v1/authorize"), ("a", 0, 3, "sign in there, and accept"),
+          ("a", 0, 2, "/auth/v1/callback, with a code"), ("a", 2, 3, "code, secret"), ("a", 3, 2, "name, picture, email"), ("a", 2, 0, "back, with another code"),
+          ("a", 0, 1, "/auth/callback"), ("a", 1, 2, "code, verifier"), ("a", 2, 1, "tokens"), ("a", 1, 0, "session cookie")])
+
+# ---------------------------------------------------------------- the guide of Supabase
+p = Picture(1220, 470, "The browsers only speak to Hertz, on your server. Hertz speaks to Supabase: Auth and Storage with the secret key, PostgreSQL with a role of its own.",
+            "What is yours, and what is at Supabase", "The browsers have no key of Supabase, and never call it")
+p.frame(300, 112, 330, 320, "your server", LILAC)
+p.frame(790, 112, 402, 320, "your project on supabase.com", LIME)
+p.wire("M218 205H340", colour=LIME, seconds=2, both=True)
+p.wire("M218 355C290 355 290 225 340 225", colour=LIME, seconds=2.4, delay=0.6, both=True)
+p.wire("M465 250V300", colour=LILAC, seconds=1.6, both=True)
+p.wire("M590 335C700 335 700 180 820 180", "secret key", (706, 262), PINK, 2.6, both=True)
+p.wire("M590 350C700 350 720 280 820 280", colour=LILAC, seconds=2.4, delay=0.5, both=True)
+p.wire("M590 370C700 370 720 380 820 380", "secret key", (706, 404), PINK, 2.6, 1, True)
+p.box(28, 150, 190, 100, "Ada", ["her browser holds", "her private key"], LIME)
+p.box(28, 305, 190, 100, "Bob", ["his browser holds", "his private key"], LIME)
+p.box(340, 150, 250, 100, "Caddy", ["HTTPS"], LILAC, "proxy")
+p.box(340, 300, 250, 110, "Next.js, socket.io", ["checks who asks,", "tells who is online"], LILAC, "app")
+p.box(820, 140, 342, 80, "Auth", ["accounts, sessions, emails"], PINK)
+p.box(820, 240, 342, 80, "PostgreSQL", ["closed envelopes, a rule on each row"], LILAC)
+p.box(820, 340, 342, 80, "Storage", ["encrypted photos, files and voices"], PINK)
+p.save("diagrams/supabase/architecture.svg")
+
+sequence("diagrams/supabase/session.svg", "Supabase checks the password and gives two tokens, which the browser gets in a cookie. For each page, Hertz checks the signature of the token, then asks the database whether the session still exists.",
+         "A token says who, the database says if it still counts",
+         [("Browser", "a cookie, no script", LIME), ("Hertz", "sessions.ts", LILAC), ("Supabase Auth", "signs the tokens", PINK), ("PostgreSQL", "auth.sessions", LILAC)],
+         [("a", 0, 1, "email, password"), ("a", 1, 2, "signInWithPassword"), ("a", 2, 3, "bcrypt, new session"), ("a", 2, 1, "access, refresh token"), ("a", 1, 0, "cookie"),
+          ("f", "then, for each page"), ("a", 0, 1, "cookie"), ("n", 1, "is the signature right?"), ("a", 1, 3, "read_session(): does it still exist?"), ("a", 3, 1, "the person"),
+          ("f", "after a sign-out from another device"), ("a", 0, 1, "the same cookie"), ("a", 1, 3, "read_session()"), ("a", 3, 1, "nothing", "bad"), ("a", 1, 0, "sign in again", "bad")])
+
+p = Picture(1220, 330, "Six steps on supabase.com: create the project, copy four values, download the certificate, change the settings of the sign-in, add a mail server, and turn on other services if you want.",
+            "Six steps on supabase.com", "The last one is optional")
+steps = [("Project", ["name, region,", "password of", "the database"]), ("Values", ["address, secret", "key, host,", "password"]), ("Certificate", ["one file, into", "certificates/", ""]),
+         ("Sign-in", ["Site URL,", "10 characters,", "IP forwarding"]), ("Emails", ["your SMTP", "server, two", "templates"]), ("Services", ["Google,", "GitHub…", "optional"])]
+for i, (title, lines) in enumerate(steps):
+    x = 28 + 197 * i
+    if i:
+        p.wire(f"M{x - 20} 190H{x}", colour=LIME, seconds=1.4, delay=i * 0.3)
+    p.box(x, 115, 177, 150, title, lines, PINK if i == 5 else LILAC, str(i + 1), p.turn(i * 1.4, 10, 10.5, 0.35))
+p.save("diagrams/supabase/setup.svg")

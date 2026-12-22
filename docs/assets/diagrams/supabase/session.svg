@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 974" width="1100" height="974" role="img" aria-label="Supabase checks the password and gives two tokens, which the browser gets in a cookie. For each page, Hertz checks the signature of the token, then asks the database whether the session still exists.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.55; } 0.1%, 6.9% { opacity: 1; } 8.4%, 100% { opacity: 0.55; } }
+@keyframes turn1 { 0%, 5.4% { opacity: 0.55; } 6.9%, 13.8% { opacity: 1; } 15.3%, 100% { opacity: 0.55; } }
+@keyframes turn2 { 0%, 12.3% { opacity: 0.55; } 13.8%, 20.6% { opacity: 1; } 22.1%, 100% { opacity: 0.55; } }
+@keyframes turn3 { 0%, 19.1% { opacity: 0.55; } 20.6%, 27.5% { opacity: 1; } 29.0%, 100% { opacity: 0.55; } }
+@keyframes turn4 { 0%, 26.0% { opacity: 0.55; } 27.5%, 34.4% { opacity: 1; } 35.9%, 100% { opacity: 0.55; } }
+@keyframes turn5 { 0%, 32.9% { opacity: 0.55; } 34.4%, 41.3% { opacity: 1; } 42.8%, 100% { opacity: 0.55; } }
+@keyframes turn6 { 0%, 39.8% { opacity: 0.55; } 41.3%, 48.1% { opacity: 1; } 49.6%, 100% { opacity: 0.55; } }
+@keyframes turn7 { 0%, 46.6% { opacity: 0.55; } 48.1%, 55.0% { opacity: 1; } 56.5%, 100% { opacity: 0.55; } }
+@keyframes turn8 { 0%, 53.5% { opacity: 0.55; } 55.0%, 61.9% { opacity: 1; } 63.4%, 100% { opacity: 0.55; } }
+@keyframes turn9 { 0%, 60.4% { opacity: 0.55; } 61.9%, 68.8% { opacity: 1; } 70.3%, 100% { opacity: 0.55; } }
+@keyframes turn10 { 0%, 67.3% { opacity: 0.55; } 68.8%, 75.7% { opacity: 1; } 77.2%, 100% { opacity: 0.55; } }
+@keyframes turn11 { 0%, 74.2% { opacity: 0.55; } 75.7%, 82.5% { opacity: 1; } 84.0%, 100% { opacity: 0.55; } }
+@keyframes turn12 { 0%, 81.0% { opacity: 0.55; } 82.5%, 89.4% { opacity: 1; } 90.9%, 100% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1100" height="974" rx="24" fill="#140922"/>
+<path d="M110 130V954" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M403 130V954" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M697 130V954" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M990 130V954" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">A token says who, the database says if it still counts</text>
+<rect x="14" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="110" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Browser</text>
+<text x="110" y="115" class="small" fill="#b8a5cf" text-anchor="middle">a cookie, no script</text>
+<rect x="307" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/>
+<text x="403" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Hertz</text>
+<text x="403" y="115" class="small" fill="#b8a5cf" text-anchor="middle">sessions.ts</text>
+<rect x="601" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/>
+<text x="697" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Supabase Auth</text>
+<text x="697" y="115" class="small" fill="#b8a5cf" text-anchor="middle">signs the tokens</text>
+<rect x="894" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/>
+<text x="990" y="93" class="title" fill="#f3ebfc" text-anchor="middle">PostgreSQL</text>
+<text x="990" y="115" class="small" fill="#b8a5cf" text-anchor="middle">auth.sessions</text>
+<rect x="197" y="143" width="120" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn0 18.900000000000002s linear infinite backwards"><path d="M110 168H395" stroke="#cdf24e" stroke-width="2.5"/><path d="M392 162L401 168L392 174" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="257" y="157" text-anchor="middle" class="small" fill="#f3ebfc">email, password</text></g>
+<rect x="480" y="193" width="140" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn1 18.900000000000002s linear infinite backwards"><path d="M403 218H689" stroke="#cdf24e" stroke-width="2.5"/><path d="M686 212L695 218L686 224" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="207" text-anchor="middle" class="small" fill="#f3ebfc">signInWithPassword</text></g>
+<rect x="770" y="243" width="147" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn2 18.900000000000002s linear infinite backwards"><path d="M697 268H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 262L988 268L979 274" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="843" y="257" text-anchor="middle" class="small" fill="#f3ebfc">bcrypt, new session</text></g>
+<rect x="470" y="293" width="161" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn3 18.900000000000002s linear infinite backwards"><path d="M697 318H411" stroke="#cdf24e" stroke-width="2.5"/><path d="M414 312L405 318L414 324" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="307" text-anchor="middle" class="small" fill="#f3ebfc">access, refresh token</text></g>
+<rect x="228" y="343" width="57" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn4 18.900000000000002s linear infinite backwards"><path d="M403 368H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 362L112 368L121 374" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="257" y="357" text-anchor="middle" class="small" fill="#f3ebfc">cookie</text></g>
+<path d="M20 430H1080" stroke="#35204f" stroke-width="2"/>
+<rect x="28" y="418" width="176" height="24" rx="12" fill="#35204f"/>
+<text x="40" y="435" class="code" fill="#f3ebfc" text-anchor="start">then, for each page</text>
+<rect x="228" y="457" width="57" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn5 18.900000000000002s linear infinite backwards"><path d="M110 482H395" stroke="#cdf24e" stroke-width="2.5"/><path d="M392 476L401 482L392 488" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="257" y="471" text-anchor="middle" class="small" fill="#f3ebfc">cookie</text></g>
+<rect x="310" y="511" width="187" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn6 18.900000000000002s linear infinite backwards"><rect x="310" y="511" width="187" height="30" rx="8" fill="#35204f"/><text x="403" y="531" text-anchor="middle" class="small" fill="#f3ebfc">is the signature right?</text></g>
+<rect x="564" y="557" width="264" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn7 18.900000000000002s linear infinite backwards"><path d="M403 582H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 576L988 582L979 588" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="697" y="571" text-anchor="middle" class="small" fill="#f3ebfc">read_session(): does it still exist?</text></g>
+<rect x="654" y="607" width="85" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn8 18.900000000000002s linear infinite backwards"><path d="M990 632H411" stroke="#cdf24e" stroke-width="2.5"/><path d="M414 626L405 632L414 638" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="697" y="621" text-anchor="middle" class="small" fill="#f3ebfc">the person</text></g>
+<path d="M20 694H1080" stroke="#35204f" stroke-width="2"/>
+<rect x="28" y="682" width="312" height="24" rx="12" fill="#35204f"/>
+<text x="40" y="699" class="code" fill="#f3ebfc" text-anchor="start">after a sign-out from another device</text>
+<rect x="197" y="721" width="120" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn9 18.900000000000002s linear infinite backwards"><path d="M110 746H395" stroke="#cdf24e" stroke-width="2.5"/><path d="M392 740L401 746L392 752" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="257" y="735" text-anchor="middle" class="small" fill="#f3ebfc">the same cookie</text></g>
+<rect x="640" y="771" width="113" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn10 18.900000000000002s linear infinite backwards"><path d="M403 796H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 790L988 796L979 802" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="697" y="785" text-anchor="middle" class="small" fill="#f3ebfc">read_session()</text></g>
+<rect x="665" y="821" width="64" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn11 18.900000000000002s linear infinite backwards"><path d="M990 846H411" stroke="#ff7dab" stroke-width="2.5"/><path d="M414 840L405 846L414 852" fill="none" stroke="#ff7dab" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="697" y="835" text-anchor="middle" class="small" fill="#f3ebfc">nothing</text></g>
+<rect x="204" y="871" width="106" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn12 18.900000000000002s linear infinite backwards"><path d="M403 896H118" stroke="#ff7dab" stroke-width="2.5"/><path d="M121 890L112 896L121 902" fill="none" stroke="#ff7dab" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="257" y="885" text-anchor="middle" class="small" fill="#f3ebfc">sign in again</text></g>
+</svg>

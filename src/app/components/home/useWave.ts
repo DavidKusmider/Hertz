@@ -77,19 +77,36 @@ const styles: Record<string, (scene: Scene) => void> = {
   },
 };
 
-/** Draws the text as a wave, and as noise where the network is. */
-export function useWave(ref: RefObject<HTMLCanvasElement | null>, message: string, noiseAt: (x: number) => number) {
+export interface Signal {
+  /** Height of the line, from -1 to 1. "at" goes from 0 to 1, and "swings" is how many waves fit on the screen. */
+  height: (at: number, time: number, swings: number) => number;
+  /** 0 for a clear signal, 1 for noise. "seen" goes from 0 to 1 while the line climbs into the window. */
+  noise: (at: number, seen: number) => number;
+}
+
+/** Each character of a text is one swing: its code gives the height. */
+export const textSignal = (text: string, noise: Signal["noise"]): Signal => ({
+  height: (at, time, swings) => {
+    const swing = at * swings - time * 0.8;
+    const index = ((Math.floor(swing) % text.length) + text.length) % text.length;
+    return Math.sin(swing * Math.PI * 2) * (0.25 + ((text.charCodeAt(index) * 37) % 64) / 85);
+  },
+  noise,
+});
+
+/** Draws a signal in the way of the current look. With a CSS "fill", the line is also the edge of what comes below. */
+export function useWave(ref: RefObject<HTMLCanvasElement | null>, signal: Signal) {
   useEffect(() => {
     const canvas = ref.current!;
     const context = canvas.getContext("2d")!;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let visible = true;
-    let style = { draw: styles.glow, color: "", accent: "" };
+    let style = { draw: styles.glow, color: "", accent: "", fill: "" };
 
     const readStyle = () => {
       const computed = getComputedStyle(canvas);
-      style = { draw: styles[computed.getPropertyValue("--wave").trim()] ?? styles.glow, color: computed.color, accent: computed.outlineColor };
+      style = { draw: styles[computed.getPropertyValue("--wave").trim()] ?? styles.glow, color: computed.color, accent: computed.outlineColor, fill: canvas.dataset.edge === undefined ? "" : computed.fill };
     };
 
     const draw = (now: number) => {
@@ -105,17 +122,24 @@ export function useWave(ref: RefObject<HTMLCanvasElement | null>, message: strin
       context.lineCap = "round";
 
       const time = still.matches ? 0 : now / 1000;
+      const seen = still.matches ? 1 : Math.min(1, Math.max(0, (innerHeight - canvas.getBoundingClientRect().top) / (innerHeight * 0.55)));
+      const noiseAt = (at: number) => signal.noise(at, seen);
       const y: Curve = (px) => {
         const at = px / width;
-        // Each character is one swing: its code gives the height.
-        const swing = at * Math.max(12, width / 34) - time * 0.8;
-        const index = ((Math.floor(swing) % message.length) + message.length) % message.length;
-        const loudness = 0.25 + ((message.charCodeAt(index) * 37) % 64) / 85;
-        const clean = Math.sin(swing * Math.PI * 2) * loudness;
+        const clean = signal.height(at, time, Math.max(12, width / 34));
         const grain = random(Math.round(px / 2) * 0.74 + Math.floor(time * 14) * 3.1) * 2 - 1;
         const noise = noiseAt(at);
         return height / 2 + (clean * (1 - noise) + grain * 0.8 * noise) * height * 0.44;
       };
+      if (style.fill) {
+        context.fillStyle = style.fill;
+        context.beginPath();
+        context.moveTo(0, height);
+        const isFlat = style.draw === styles.bars; // the bars stand on both sides of a straight edge
+        for (let px = 0; px <= width + 2; px += 2) context.lineTo(px, isFlat ? height / 2 : y(px));
+        context.lineTo(width, height);
+        context.fill();
+      }
       context.save();
       style.draw({ context, width, height, time, color: style.color, accent: style.accent, y, noise: (px) => noiseAt(px / width) });
       context.restore();
@@ -145,5 +169,5 @@ export function useWave(ref: RefObject<HTMLCanvasElement | null>, message: strin
       theme.disconnect();
       system.removeEventListener("change", restart);
     };
-  }, [ref, message, noiseAt]);
+  }, [ref, signal]);
 }

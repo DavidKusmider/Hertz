@@ -24,10 +24,10 @@
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M578 155H642'); animation: go 1.6s linear 0.7s infinite backwards"/>
 <path d="M885 155H949" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M885 155H949'); animation: go 1.6s linear 1.0s infinite backwards"/>
-<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">One small transaction</text>
-<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The keys stay in this browser, for this site only</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">One transaction</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Isolated by origin. Not encrypted on the disk</text>
 <g class="part" style="animation: turn0 6.4s linear infinite backwards"><rect x="28" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">open(&quot;hertz&quot;, 1)</text><text x="46" y="161" class="text" fill="#b8a5cf">creates the stores at</text><text x="46" y="181" class="text" fill="#b8a5cf">the first visit</text></g>
 <g class="part" style="animation: turn1 6.4s linear infinite backwards"><rect x="335" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="353" y="136" class="title" fill="#f3ebfc">transaction</text><text x="353" y="161" class="text" fill="#b8a5cf">on one store,</text><text x="353" y="181" class="text" fill="#b8a5cf">to read or to write</text></g>
 <g class="part" style="animation: turn2 6.4s linear infinite backwards"><rect x="642" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="660" y="136" class="title" fill="#f3ebfc">get, put, delete</text><text x="660" y="161" class="text" fill="#b8a5cf">identities, signals</text></g>
-<g class="part" style="animation: turn3 6.4s linear infinite backwards"><rect x="949" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="967" y="136" class="title" fill="#f3ebfc">complete</text><text x="967" y="161" class="text" fill="#b8a5cf">saved: only now</text><text x="967" y="181" class="text" fill="#b8a5cf">is it certain</text></g>
+<g class="part" style="animation: turn3 6.4s linear infinite backwards"><rect x="949" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="967" y="136" class="title" fill="#f3ebfc">complete</text><text x="967" y="161" class="text" fill="#b8a5cf">committed: only now</text><text x="967" y="181" class="text" fill="#b8a5cf">resolve the promise</text></g>
 </svg>

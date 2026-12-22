@@ -14,7 +14,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const browser = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
 async function open(options = {}) {
-  const context = await browser.newContext({ ignoreHTTPSErrors: true, locale: "en-GB", viewport: SIZE, ...options });
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, locale: "en-GB", colorScheme: "dark", viewport: SIZE, ...options });
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   return page;
@@ -246,6 +246,7 @@ async function record() {
 
   say("Day or night, and four looks");
   await click(ada, button(ada, "Theme: light or dark").first(), 1500);
+  await click(ada, button(ada, "Theme: light or dark").first(), 900);
 
   say("The security docs let you try everything, even steal a key");
   await click(ada, ada.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Security docs" }), 1300);

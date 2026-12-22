@@ -3,7 +3,8 @@ import { createServer } from "node:http";
 import next from "next";
 import { Server } from "socket.io";
 import { asPerson } from "./src/server/core/db.ts";
-import { readSession, sessionCookie } from "./src/server/core/sessions.ts";
+import { sessionCookie } from "./src/server/core/cookies.ts";
+import { readSession } from "./src/server/core/sessions.ts";
 
 // HTTPS is the job of the proxy in front (docker/proxy/Caddyfile).
 const port = Number(process.env.PORT) || 3000;
@@ -20,7 +21,10 @@ const SITE = process.env.SITE_URL || `http://localhost:${port}`;
 const COOKIE = sessionCookie(SITE).name;
 const MAX_TABS = 20;
 
-const readToken = (header = "") => header.split("; ").find((pair) => pair.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+const readCookies = (header = "") => header.split("; ").map((pair) => {
+  const at = pair.indexOf("=");
+  return { name: pair.slice(0, at), value: pair.slice(at + 1) };
+}).filter(({ name }) => name.startsWith(COOKIE));
 
 app.prepare().then(() => {
   const server = createServer((req, res) => handle(req, res));
@@ -36,7 +40,7 @@ app.prepare().then(() => {
   // Only signed-in people, and only in the rooms of their own conversations.
   io.use(async (socket, done) => {
     try {
-      const account = await readSession(readToken(socket.handshake.headers.cookie));
+      const account = await readSession(COOKIE, readCookies(socket.handshake.headers.cookie));
       if (account?.status !== "ok" || (online.get(account.id) ?? 0) >= MAX_TABS) throw new Error("refused");
       const { id, session } = account;
       const [groups, friends] = await asPerson(account, async (db) => [

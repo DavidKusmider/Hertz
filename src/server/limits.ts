@@ -22,6 +22,8 @@ export function isAllowed(...limits: Limit[]): boolean {
     return counter.count <= max;
   }).every(Boolean);
 }
+/** A code of an authenticator app stays valid for up to 90 seconds. It must not work twice. */
+export const isNewCode = (account: string, code: string) => isAllowed([`used:${account}:${code}`, 1, 2]);
 export const forgive = (key: string) => counters.delete(key);
 
 /** Written by our proxy (docker/proxy/Caddyfile), which never trusts the visitor for it. */

@@ -1,0 +1,41 @@
+# Plays the part of https://<project>.supabase.co for docker-compose.local.yml
+{
+	admin off
+	auto_https off
+}
+
+http://:8000 {
+	handle /health {
+		respond 200
+	}
+
+	# Read by "auth" when it starts
+	handle_path /templates/* {
+		root * /srv/templates
+		file_server
+	}
+
+	# The only two pages that a browser opens: the way to GitHub, and the way back
+	@browser path /auth/v1/authorize /auth/v1/callback
+	handle @browser {
+		uri strip_prefix /auth/v1
+		reverse_proxy auth:9999
+	}
+
+	# Everything else needs the secret key. The services understand signed tokens:
+	# the key becomes one, unless the request carries the token of a person.
+	@site header apikey {$SUPABASE_SECRET_KEY}
+	handle @site {
+		@noPerson expression `!({http.request.header.Authorization}.startsWith("Bearer ey"))`
+		request_header @noPerson Authorization "Bearer {$LOCAL_SERVICE_TOKEN}"
+		handle_path /auth/v1/* {
+			reverse_proxy auth:9999
+		}
+		handle_path /storage/v1/* {
+			reverse_proxy storage:5000
+		}
+	}
+	handle {
+		respond 401
+	}
+}

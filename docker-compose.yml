@@ -1,6 +1,7 @@
-# Hertz: the site, its PostgreSQL database, and the proxy that adds HTTPS.
+# Hertz: the site, and the proxy that adds HTTPS. Accounts, messages and files
+# are in a Supabase project: on supabase.com, or here with docker-compose.local.yml.
 # Values come from .env (see .env.example).
-name: hertz
+name: hertz-supabase
 
 services:
   proxy:
@@ -29,36 +30,21 @@ services:
 
   app:
     build: .
-    image: hertz
+    image: hertz-supabase
     init: true
     restart: unless-stopped
     depends_on:
       migrate: { condition: service_completed_successfully }
     environment: &app-environment
       SITE_URL: ${SITE_URL:-https://localhost}
-      # The password of this role comes from APP_SECRET: see src/server/core/db.ts
-      DATABASE_URL: postgres://hertz_app@db:5432/hertz
-      # JWT_SECRET is the name that older .env files use
-      APP_SECRET: &secret ${APP_SECRET:-${JWT_SECRET:?set APP_SECRET in .env}}
-      FILES_DIR: /data/files
-      CHECK_LEAKED_PASSWORDS: ${CHECK_LEAKED_PASSWORDS:-false}
-      # Emails: Mailpit keeps them on this machine until a real server is set
-      SMTP_HOST: ${SMTP_HOST:-mail}
-      SMTP_PORT: ${SMTP_PORT:-1025}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      SMTP_FROM: ${SMTP_FROM:-hertz@example.com}
-      # Sign-in with other services: a button only shows when its client ID is set
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
-      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
-      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
-      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
-      FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID:-}
-      FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET:-}
+      SUPABASE_URL: ${SUPABASE_URL:?set it in .env}
+      SUPABASE_SECRET_KEY: ${SUPABASE_SECRET_KEY:?set it in .env}
+      SUPABASE_DB_HOST: ${SUPABASE_DB_HOST:?set it in .env}
+      SUPABASE_DB_CA: /certificates/supabase.crt
+      # Gives its password to the role of the site: see src/server/core/db.ts
+      APP_SECRET: ${APP_SECRET:?set it in .env}
     volumes:
-      - files:/data/files
+      - ./certificates:/certificates:ro
     healthcheck:
       # Checks the site and its connection to the database
       test: ["CMD", "wget", "-qO/dev/null", "http://127.0.0.1:3000/api/health"]
@@ -66,53 +52,30 @@ services:
       timeout: 6s
       retries: 12
 
-  db:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
-      POSTGRES_DB: hertz
-    volumes:
-      - db-data:/var/lib/postgresql/data
-    healthcheck:
-      # -h: the temporary server of the first start only listens on a socket
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "hertz"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
-
   # Brings the tables up to date, then stops
   migrate:
     image: postgres:17-alpine
-    depends_on:
-      db: { condition: service_healthy }
     environment:
-      PGHOST: db
-      PGUSER: postgres
-      PGDATABASE: hertz
-      PGPASSWORD: ${POSTGRES_PASSWORD}
-      APP_SECRET: *secret
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_DB_HOST: ${SUPABASE_DB_HOST}
+      SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD:?set it in .env}
+      SUPABASE_DB_CA: /certificates/supabase.crt
+      APP_SECRET: ${APP_SECRET}
     volumes:
       - ./database:/database:ro
+      - ./certificates:/certificates:ro
     entrypoint: ["sh", "/database/migrate.sh"]
-
-  # Every email of the site, readable on http://localhost:8025
-  mail:
-    image: axllent/mailpit:v1.27
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:${MAIL_PORT:-8025}:8025"
 
   # Demo accounts: docker compose run --rm demo
   demo:
-    image: hertz
+    image: hertz-supabase
     profiles: [demo]
     depends_on:
       app: { condition: service_healthy }
     environment: *app-environment
+    volumes:
+      - ./certificates:/certificates:ro
     command: ["node", "tools/seed-demo.ts"]
 
 volumes:
-  db-data:
-  files:
   proxy-data:

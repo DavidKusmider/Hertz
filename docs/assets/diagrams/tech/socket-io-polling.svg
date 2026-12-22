@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 420" width="1220" height="420" role="img" aria-label="With plain HTTP the browser asks again and again and mostly hears no. With a socket the line stays open, and the server speaks when there is something to say.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 420" width="1220" height="420" role="img" aria-label="With short polling the browser sends a request every two seconds and mostly receives an empty answer. With a WebSocket the connection stays open, and the server writes when there is something to send.">
 <style>
 .head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 .title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -27,12 +27,12 @@
 <path d="M962 324H258" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M962 324H258'); animation: go 3.2s linear 0.8s infinite backwards"/>
 <path d="M258 318H962M258 330H962" stroke="#cdf24e" stroke-width="1.5" stroke-opacity="0.5"/>
-<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Asking again and again, or keeping the line open</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Short polling, or one connection that stays open</text>
 <text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The same two messages, seen from Bob’s browser</text>
-<g><rect x="28" y="104" width="230" height="120" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">Bob’s browser</text><text x="46" y="161" class="text" fill="#b8a5cf">asks every 2 seconds</text></g>
-<g><rect x="962" y="104" width="230" height="120" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="980" y="136" class="title" fill="#f3ebfc">Server</text><text x="980" y="161" class="text" fill="#b8a5cf">mostly says “nothing”</text></g>
-<text x="610" y="120" class="small" fill="#ff7dab" text-anchor="middle">Plain HTTP: polling</text>
-<g><rect x="28" y="264" width="230" height="120" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="296" class="title" fill="#f3ebfc">Bob’s browser</text><text x="46" y="321" class="text" fill="#b8a5cf">connects once</text></g>
-<g><rect x="962" y="264" width="230" height="120" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="980" y="296" class="title" fill="#f3ebfc">Server</text><text x="980" y="321" class="text" fill="#b8a5cf">speaks when needed</text></g>
-<text x="610" y="280" class="small" fill="#cdf24e" text-anchor="middle">socket.io: one open line</text>
+<g><rect x="28" y="104" width="230" height="120" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">Bob’s browser</text><text x="46" y="161" class="text" fill="#b8a5cf">a request every 2 s</text></g>
+<g><rect x="962" y="104" width="230" height="120" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="980" y="136" class="title" fill="#f3ebfc">Server</text><text x="980" y="161" class="text" fill="#b8a5cf">200, empty</text></g>
+<text x="610" y="120" class="small" fill="#ff7dab" text-anchor="middle">Short polling, 2 s</text>
+<g><rect x="28" y="264" width="230" height="120" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="296" class="title" fill="#f3ebfc">Bob’s browser</text><text x="46" y="321" class="text" fill="#b8a5cf">one handshake</text></g>
+<g><rect x="962" y="264" width="230" height="120" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="980" y="296" class="title" fill="#f3ebfc">Server</text><text x="980" y="321" class="text" fill="#b8a5cf">ping: 1 byte, every 25 s</text></g>
+<text x="610" y="280" class="small" fill="#cdf24e" text-anchor="middle">WebSocket: one TCP connection</text>
 </svg>

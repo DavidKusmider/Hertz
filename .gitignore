@@ -52,3 +52,7 @@ __pycache__/
 
 # 12_words
 12_words.txt
+
+# Written by the command line tool of Supabase
+/supabase/.temp
+/supabase/.branches

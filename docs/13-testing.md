@@ -28,19 +28,25 @@ npm test
 
 ![Chromium plays several people on a stack of its own, and a stand-in replaces GitHub](assets/diagrams/test-stack.svg)
 
-The same stack in Mermaid:
+<details>
+<summary>The same stack in Mermaid</summary>
 
 ```mermaid
 flowchart LR
     T["tests/e2e.mjs<br/>Playwright, Chromium"] -->|"https://localhost:8443"| H["Hertz"]
     T -->|"reads the links, 8026"| M["Mailpit"]
-    T -->|"looks for clear text"| D[("PostgreSQL")]
-    H --> D
-    H --> M
-    H --> F["Stand-in<br/>GitHub, leaked passwords, 4000"]
+    T -->|"looks for clear text"| S
+    subgraph S["Supabase, on this computer"]
+        U["Auth"] --- D[("PostgreSQL")] --- O["Storage"]
+    end
+    H --> S
+    S --> M
+    S --> F["Stand-in<br/>GitHub, 4000"]
 ```
 
-The test stack is named `hertz-test`. It has its own containers, volumes and ports, so your own Hertz can run at the same time. It is removed at the end.
+</details>
+
+The test stack is named `hertz-test`. It uses the programs that Supabase publishes. It has its own containers, volumes and ports, so your own Hertz can run at the same time. It is removed at the end.
 
 | Option | What it does |
 |---|---|
@@ -92,7 +98,9 @@ npm audit
 | Not tested | What was done |
 |---|---|
 | GitHub, Google, LinkedIn, Facebook | GitHub is played by a stand-in. For the others, only the button and the address are checked |
-| haveibeenpwned.com | Played by the stand-in |
+| A project on supabase.com | The same programs, in containers. Also tried once with the pooler of Supabase, TLS and a certificate, under false names of supabase.com |
+| The dashboard, and `supabase config push` | The file `supabase/config.toml` is checked by the tool of Supabase, and never sent |
+| The check of leaked passwords | Nothing |
 | A real mail server | Mailpit receives the emails |
 | Let's Encrypt | The certificate comes from the local authority of Caddy |
 | Safari, Firefox, real phones | Chromium, also with the size of a phone |

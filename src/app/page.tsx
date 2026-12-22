@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Tuner from "./components/home/Tuner";
+import Edge from "./components/home/Edge";
 import ChatDemo from "./components/home/ChatDemo";
 import { homeContent } from "./components/home/content";
 import Logo from "./components/ui/Logo";
@@ -41,23 +42,27 @@ export default async function Home() {
         <Tuner />
         </div>
 
-        <div className="mx-auto max-w-6xl px-5 md:px-10">
-          <section aria-labelledby="chat-title" className="grid items-center gap-x-14 gap-y-8 py-16 lg:grid-cols-[1fr_30rem] lg:py-24">
-            <div className="min-w-0">
-              <h2 id="chat-title" className="display max-w-lg text-3xl sm:text-4xl">{c.chat.title}</h2>
-              <p className="mt-5 max-w-md text-lg">{c.chat.text}</p>
-            </div>
-            <ChatDemo c={c.chat} />
-          </section>
+        <section aria-labelledby="chat-title" className="mx-auto grid max-w-6xl items-center gap-x-14 gap-y-8 px-5 py-16 md:px-10 lg:grid-cols-[1fr_30rem] lg:py-24">
+          <div className="min-w-0">
+            <h2 id="chat-title" className="display max-w-lg text-3xl sm:text-4xl">{c.chat.title}</h2>
+            <p className="mt-5 max-w-md text-lg">{c.chat.text}</p>
+          </div>
+          <ChatDemo c={c.chat} />
+        </section>
 
-          <section aria-labelledby="features-title" className="border-t border-line py-16">
+        <Edge signal="stations" className="bg-page fill-surface" />
+        <section aria-labelledby="features-title" className="bg-surface">
+          <div className="mx-auto max-w-6xl px-5 pb-14 pt-10 md:px-10">
             <h2 id="features-title" className="display mb-8 text-3xl">{c.features.title}</h2>
             <dl className="grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
               {c.features.items.map(({ name, text }) => <div key={name}><dt className="mb-1 text-lg font-semibold">{name}</dt><dd className="text-muted">{text}</dd></div>)}
             </dl>
-          </section>
+          </div>
+        </section>
 
-          <section aria-labelledby="knows-title" className="border-t border-line py-16">
+        <Edge signal="halves" className="bg-surface fill-page" />
+        <section aria-labelledby="knows-title">
+          <div className="mx-auto max-w-6xl px-5 pb-14 pt-10 md:px-10">
             <h2 id="knows-title" className="display mb-8 text-3xl">{c.knows.title}</h2>
             <div className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
               {([[c.knows.yes, c.knows.yesItems], [c.knows.no, c.knows.noItems]] as const).map(([name, items]) => (
@@ -68,9 +73,12 @@ export default async function Home() {
               ))}
             </div>
             <Link href="/security" className="btn btn-main mt-8">{c.knows.more}</Link>
-          </section>
+          </div>
+        </section>
 
-          <section aria-labelledby="questions-title" className="border-t border-line py-16">
+        <Edge signal="echo" className="bg-page fill-surface" />
+        <section aria-labelledby="questions-title" className="bg-surface">
+          <div className="mx-auto max-w-6xl px-5 pb-14 pt-10 md:px-10">
             <h2 id="questions-title" className="display mb-6 text-3xl">{c.questions.title}</h2>
             <div className="max-w-3xl divide-y divide-line border-y border-line">
               {c.questions.items.map(({ name, text }) => (
@@ -80,9 +88,10 @@ export default async function Home() {
                 </details>
               ))}
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
 
+        <Edge signal="tuned" className="bg-surface fill-sky" />
         <section aria-labelledby="end-title" className="logo-stage bg-sky">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-6 px-5 py-14 md:px-10">
             <Logo className="h-28 w-28" />
@@ -95,7 +104,7 @@ export default async function Home() {
         </section>
       </main>
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-6 text-sm md:px-10">
-        <p>{t("A project by CY Tech students.")} <a className="underline underline-offset-4" href="https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e">{t("Read the code")}</a></p>
+        <p>{t("A project by CY Tech students.")} <a className="underline underline-offset-4" href="https://github.com/DavidKusmider/Hertz">{t("Read the code")}</a></p>
         <LookPicker />
       </footer>
     </div>
