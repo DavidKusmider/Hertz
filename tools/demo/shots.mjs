@@ -18,21 +18,19 @@ export async function takeShots(signIn, SITE) {
 
   const desk = async () => {
     const page = await signIn("Nova", DESK);
-    await dress(page, "light");
+    await dress(page, "dark");
     await chat(page);
     await shot(page, "chat");
     await button(page, /^Radio club/).click();
     await shot(page, "group");
     await button(page, /^Photos/).click();
     await shot(page, "photos");
-    await dress(page, "dark");
     await page.goto(`${SITE}/friends`);
     await shot(page, "friends");
     await chat(page);
     await button(page, "Conversation options").click();
     await button(page, "Customise the group").click();
     await shot(page, "customise");
-    await dress(page, "light");
     await page.goto(`${SITE}/profile`);
     await shot(page, "profile");
     for (const [look, theme] of [["phosphor", "dark"], ["riso", "light"], ["dusk", "dark"]]) {
@@ -41,13 +39,12 @@ export async function takeShots(signIn, SITE) {
       await shot(page, `look-${look}`);
     }
     await page.context().clearCookies();
-    await dress(page, "light");
+    await dress(page, "dark");
     await page.goto(SITE);
     await shot(page, "home");
     await page.goto(`${SITE}/signup`);
     await shot(page, "signup");
-    for (const [path, id, theme, name] of [["encryption", "rsa", "light", "docs-encryption"], ["https", "tunnel", "dark", "docs-https"], ["signal", "ratchet", "light", "docs-signal"]]) {
-      await dress(page, theme);
+    for (const [path, id, name] of [["encryption", "rsa", "docs-encryption"], ["https", "tunnel", "docs-https"], ["signal", "ratchet", "docs-signal"]]) {
       await page.goto(`${SITE}/security/${path}`);
       if (id === "ratchet") {
         await button(page, "Steal Bob’s keys now").click();
@@ -61,15 +58,12 @@ export async function takeShots(signIn, SITE) {
   };
   const phone = async () => {
     const page = await signIn("Nova", PHONE);
-    await dress(page, "light");
+    await dress(page, "dark");
     await page.goto(`${SITE}/conversations`);
     await page.locator("aside").getByRole("link", { name: /Radio club/ }).waitFor();
     await shot(page, "mobile-list");
-    await dress(page, "dark");
     await chat(page);
     await shot(page, "mobile-chat");
-    await dress(page, "light");
-    await chat(page);
     await button(page, /^Radio club/).click();
     await shot(page, "mobile-group");
     await page.context().close();
