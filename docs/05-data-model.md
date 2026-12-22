@@ -102,6 +102,7 @@ The files of `database/migrations/` run in the order of their names, each one on
 | `20261223000000_interactions.sql` | Look of the groups, replies and reactions in the notifications |
 | `20261224000000_accounts.sql` | Ties the accounts, sessions and files of Supabase to the tables, and creates the role `hertz_app` |
 | `20261224100000_history.sql` | History of the notifications |
+| `20261225000000_policies.sql` | The session is checked once for each query |
 
 > [!TIP]
 > To change the tables, add a new file with a later date. Never edit a file that has already run somewhere.
