@@ -109,6 +109,11 @@ const HertzProvider: React.FC<{ initial: Snapshot, children: React.ReactNode }> 
       typingTimers.set(group + id, setTimeout(() => stopTyping(group, id), TYPING_LASTS));
     });
     connection.on("signed_out", () => window.location.assign("/login"));
+    // The page that logs out is already leaving: "signed_out" would start a second way to the same place.
+    const onSubmit = ({ target }: Event) => {
+      if ((target as HTMLFormElement).action.endsWith("/auth/logout")) connection.disconnect();
+    };
+    document.addEventListener("submit", onSubmit);
     // Refused: reload() renews an old session, or leads to the sign-in page.
     connection.on("connect_error", async () => {
       if (connection.active) return; // the network is down, it tries again alone
@@ -121,6 +126,7 @@ const HertzProvider: React.FC<{ initial: Snapshot, children: React.ReactNode }> 
       clearTimeout(retryTimer);
       typingTimers.forEach((timer) => clearTimeout(timer));
       document.removeEventListener("visibilitychange", onShow);
+      document.removeEventListener("submit", onSubmit);
       connection.disconnect();
     };
   }, [me.id, reload]);

@@ -8,6 +8,8 @@
 
 A chat application where the server carries everything and can read nothing: messages, photos, files and voice.
 
+This version needs no outside service. Another one keeps the accounts, the tables and the files in **Supabase**: see the branch [`supabase`](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/tree/supabase), and [its guide](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/blob/supabase/docs/supabase/README.md).
+
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![TypeScript](https://img.shields.io/badge/TypeScript_6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
@@ -319,6 +321,7 @@ The folder [docs/](docs/README.md) explains everything in depth, with animated d
 
 | To know | Read |
 | --- | --- |
+| How each tool works, from socket.io to Docker | [Tech stack, tool by tool](docs/tech/README.md): 19 pages with charts, the real code and examples |
 | What it does and how it is built | [Overview](docs/01-overview.md), [Features](docs/02-features.md), [Architecture](docs/03-architecture.md), [Tech stack](docs/04-tech-stack.md), [Data model](docs/05-data-model.md) |
 | How it protects | [Security](docs/06-security.md), [Encryption](docs/07-encryption.md) |
 | How to look after it | [Administration](docs/08-administration.md), [Languages](docs/09-languages.md), [Emails](docs/10-emails.md) |
