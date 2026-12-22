@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 624" width="1100" height="624" role="img" aria-label="Caddy asks Let’s Encrypt for a certificate, proves that it controls the domain, and installs it. Then it receives HTTPS and passes plain HTTP to the application.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.55; } 0.1%, 13.3% { opacity: 1; } 14.8%, 100% { opacity: 0.55; } }
+@keyframes turn1 { 0%, 11.8% { opacity: 0.55; } 13.3%, 26.5% { opacity: 1; } 28.0%, 100% { opacity: 0.55; } }
+@keyframes turn2 { 0%, 25.0% { opacity: 0.55; } 26.5%, 39.8% { opacity: 1; } 41.3%, 100% { opacity: 0.55; } }
+@keyframes turn3 { 0%, 38.3% { opacity: 0.55; } 39.8%, 53.1% { opacity: 1; } 54.6%, 100% { opacity: 0.55; } }
+@keyframes turn4 { 0%, 51.6% { opacity: 0.55; } 53.1%, 66.3% { opacity: 1; } 67.8%, 100% { opacity: 0.55; } }
+@keyframes turn5 { 0%, 64.8% { opacity: 0.55; } 66.3%, 79.6% { opacity: 1; } 81.1%, 100% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1100" height="624" rx="24" fill="#140922"/>
+<path d="M110 130V604" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M403 130V604" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M697 130V604" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M990 130V604" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">A certificate, without doing anything</text>
+<rect x="14" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="110" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Browser</text>
+<text x="110" y="115" class="small" fill="#b8a5cf" text-anchor="middle">https://…</text>
+<rect x="307" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/>
+<text x="403" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Caddy</text>
+<text x="403" y="115" class="small" fill="#b8a5cf" text-anchor="middle">ports 80 and 443</text>
+<rect x="601" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/>
+<text x="697" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Let’s Encrypt</text>
+<text x="697" y="115" class="small" fill="#b8a5cf" text-anchor="middle">free authority</text>
+<rect x="894" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="990" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Hertz</text>
+<text x="990" y="115" class="small" fill="#b8a5cf" text-anchor="middle">app:3000</text>
+<path d="M20 180H1080" stroke="#35204f" stroke-width="2"/>
+<rect x="28" y="168" width="288" height="24" rx="12" fill="#35204f"/>
+<text x="40" y="185" class="code" fill="#f3ebfc" text-anchor="start">once, and again before it expires</text>
+<rect x="445" y="207" width="209" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn0 9.8s linear infinite backwards"><path d="M403 232H689" stroke="#cdf24e" stroke-width="2.5"/><path d="M686 226L695 232L686 238" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="221" text-anchor="middle" class="small" fill="#f3ebfc">a certificate for my domain?</text></g>
+<rect x="445" y="257" width="209" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn1 9.8s linear infinite backwards"><path d="M697 282H411" stroke="#cdf24e" stroke-width="2.5"/><path d="M414 276L405 282L414 288" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="271" text-anchor="middle" class="small" fill="#f3ebfc">prove it: answer on port 443</text></g>
+<rect x="525" y="307" width="50" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn2 9.8s linear infinite backwards"><path d="M403 332H689" stroke="#cdf24e" stroke-width="2.5"/><path d="M686 326L695 332L686 338" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="321" text-anchor="middle" class="small" fill="#f3ebfc">proof</text></g>
+<rect x="473" y="357" width="154" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn3 9.8s linear infinite backwards"><path d="M697 382H411" stroke="#cdf24e" stroke-width="2.5"/><path d="M414 376L405 382L414 388" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="371" text-anchor="middle" class="small" fill="#f3ebfc">certificate, 90 days</text></g>
+<path d="M20 444H1080" stroke="#35204f" stroke-width="2"/>
+<rect x="28" y="432" width="104" height="24" rx="12" fill="#35204f"/>
+<text x="40" y="449" class="code" fill="#f3ebfc" text-anchor="start">each visit</text>
+<rect x="231" y="471" width="50" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn4 9.8s linear infinite backwards"><path d="M110 496H395" stroke="#cdf24e" stroke-width="2.5"/><path d="M392 490L401 496L392 502" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="257" y="485" text-anchor="middle" class="small" fill="#f3ebfc">HTTPS</text></g>
+<rect x="606" y="521" width="182" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn5 9.8s linear infinite backwards"><path d="M403 546H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 540L988 546L979 552" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="697" y="535" text-anchor="middle" class="small" fill="#f3ebfc">HTTP, inside Docker only</text></g>
+</svg>

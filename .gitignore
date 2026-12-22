@@ -46,3 +46,6 @@ next-env.d.ts
 
 # python
 __pycache__/
+
+# Examples of docs/tech
+/try-*.mjs

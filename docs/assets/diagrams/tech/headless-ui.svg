@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 420" width="1220" height="420" role="img" aria-label="While the dialog is open, Tab goes round inside it, Escape closes it, and the focus returns to the button that opened it.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.45; } 0.1%, 33.3% { opacity: 1; } 34.8%, 100% { opacity: 0.45; } }
+@keyframes turn1 { 0%, 31.8% { opacity: 0.45; } 33.3%, 66.7% { opacity: 1; } 68.2%, 100% { opacity: 0.45; } }
+@keyframes turn2 { 0%, 65.2% { opacity: 0.45; } 66.7%, 98.0% { opacity: 1; } 99.9%, 100% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="420" rx="24" fill="#140922"/>
+<rect x="440" y="104" width="420" height="270" rx="20" fill="none" stroke="#cdf24e" stroke-width="2" stroke-dasharray="8 8"/><rect x="462" y="92" width="100" height="24" rx="12" fill="#140922"/><text x="472" y="109" class="code" fill="#b8a5cf">the dialog</text>
+<path d="M810 320C905 320 905 156 810 156" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M810 320C905 320 905 156 810 156'); animation: go 2.2s linear 0.0s infinite backwards"/>
+<path d="M440 240H308" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M440 240H308'); animation: go 2s linear 0.0s infinite backwards"/>
+<rect x="343" y="211" width="62" height="22" rx="11" fill="#140922"/><text x="374" y="227" text-anchor="middle" class="small" fill="#ff7dab">Escape</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">What a dialog has to do</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Headless UI brings the behaviour. Hertz brings the look</text>
+<g><rect x="28" y="150" width="280" height="120" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="182" class="title" fill="#f3ebfc">The page behind</text><text x="46" y="207" class="text" fill="#b8a5cf">cannot be clicked</text><text x="46" y="227" class="text" fill="#b8a5cf">nor read by a screen reader</text></g>
+<g class="part" style="animation: turn0 4.2s linear infinite backwards"><rect x="490" y="128" width="320" height="56" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="508" y="160" class="title" fill="#f3ebfc">Close</text><text x="792" y="159" text-anchor="end" class="code" fill="#cdf24e">Tab</text></g>
+<g class="part" style="animation: turn1 4.2s linear infinite backwards"><rect x="490" y="208" width="320" height="56" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="508" y="240" class="title" fill="#f3ebfc">Group name</text><text x="792" y="239" text-anchor="end" class="code" fill="#cdf24e">Tab</text></g>
+<g class="part" style="animation: turn2 4.2s linear infinite backwards"><rect x="490" y="288" width="320" height="56" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="508" y="320" class="title" fill="#f3ebfc">Save</text><text x="792" y="319" text-anchor="end" class="code" fill="#cdf24e">Tab</text></g>
+<g><rect x="950" y="150" width="242" height="120" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="968" y="182" class="title" fill="#f3ebfc">For free</text><text x="968" y="207" class="text" fill="#b8a5cf">focus kept inside,</text><text x="968" y="227" class="text" fill="#b8a5cf">then given back</text></g>
+</svg>

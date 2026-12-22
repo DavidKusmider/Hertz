@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 440" width="1220" height="440" role="img" aria-label="Each instruction of the Dockerfile makes a layer. When only the code changes, the layers before it come from the cache.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.6; } 0.1%, 37.1% { opacity: 1; } 38.6%, 100% { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="440" rx="24" fill="#140922"/>
+<path d="M588 133H740" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M588 133H740'); animation: go 1.8s linear 0.0s infinite backwards"/>
+<path d="M588 290C660 290 660 170 740 170" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M588 290C660 290 660 170 740 170'); animation: go 2.2s linear 0.5s infinite backwards"/>
+<path d="M960 200V262" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M960 200V262'); animation: go 1.4s linear 0.8s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Layers: only what changed is made again</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">You change one line of code, then build again</text>
+<g class="part" style="animation: turn0 7s linear infinite backwards"><rect x="28" y="100" width="560" height="66" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="46" y="132" class="title" fill="#f3ebfc">COPY src</text><text x="570" y="131" text-anchor="end" class="code" fill="#ff7dab">changed</text></g>
+<g><rect x="28" y="178" width="560" height="66" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="210" class="title" fill="#f3ebfc">npm ci</text><text x="570" y="209" text-anchor="end" class="code" fill="#cbb0f7">cached: package-lock.json is the same</text></g>
+<g><rect x="28" y="256" width="560" height="66" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="288" class="title" fill="#f3ebfc">COPY package-lock.json</text><text x="570" y="287" text-anchor="end" class="code" fill="#cbb0f7">cached</text></g>
+<g><rect x="28" y="334" width="560" height="66" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="366" class="title" fill="#f3ebfc">node:26-alpine</text><text x="570" y="365" text-anchor="end" class="code" fill="#cbb0f7">cached: a small Linux with Node.js</text></g>
+<g><rect x="740" y="100" width="452" height="100" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="758" y="132" class="title" fill="#f3ebfc">Image</text><text x="758" y="157" class="text" fill="#b8a5cf">read-only, the same on every computer</text></g>
+<g><rect x="740" y="262" width="452" height="150" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="758" y="294" class="title" fill="#f3ebfc">Containers</text><text x="758" y="319" class="text" fill="#b8a5cf">a process, shut in with its own files and network</text><text x="758" y="339" class="text" fill="#b8a5cf">deleted without regret: the data is in a volume</text></g>
+</svg>

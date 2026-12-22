@@ -42,7 +42,7 @@ const NewGroupModal: React.FC<{ isOpen: boolean, onClose: () => void }> = ({ isO
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={close} title={t("New conversation")}>
+    <Modal isLively isOpen={isOpen} onClose={close} title={t("New conversation")}>
       {candidates.length ? (
         <form onSubmit={onSubmit} className="flex flex-col gap-5">
           <PersonPicker multiple friends={friends} people={candidates} selected={selected} onChange={setSelected} />

@@ -27,7 +27,7 @@ It explains what the application does, how it is built, and how to run it.
 flowchart LR
     IDX(("Index")):::hub
     IDX --> OV["Overview"] --> FE["Features"]
-    IDX --> AR["Architecture"] --> TS["Tech stack"]
+    IDX --> AR["Architecture"] --> TS["Tech stack"] --> TT["Tool by tool"]
     AR --> DM["Data model"]
     AR --> SE["Security"] --> EN["Encryption"]
     FE --> AD["Administration"]
@@ -49,6 +49,7 @@ flowchart LR
 **How it is built**
 - [Architecture](03-architecture.md): the containers, the path of one request, and the live updates.
 - [Tech stack](04-tech-stack.md): each tool, its version, why it is there, and what you need to provide.
+- [Tech stack, tool by tool](tech/README.md): 19 pages, from socket.io to Docker, with charts, the real code and examples to run.
 - [Data model](05-data-model.md): the tables, the rules, and what the server can read.
 - [Security](06-security.md): passwords, sessions, limits, sign-in services, database roles and HTTP headers.
 - [Encryption](07-encryption.md): the keys, the 12 words, and the life of a message.
@@ -69,6 +70,7 @@ flowchart LR
 | Diagram | Explains | Page |
 |---|---|---|
 | [Architecture](assets/architecture.svg) | Who holds the keys, and what is in between | [Architecture](03-architecture.md) |
+| [Rooms of socket.io](assets/diagrams/tech/socket-io-rooms.svg) | Who hears what, and who does not | [socket.io](tech/socket-io.md#rooms) |
 | [One request](assets/request-flow.svg) | From a click to the database, and to the other browsers | [Architecture](03-architecture.md#one-request) |
 | [Sign-in](assets/diagrams/sign-in-sequence.svg) | Password, session and second step | [Security](06-security.md#signing-in) |
 | [Sign-in services](assets/diagrams/oauth-sequence.svg) | OAuth with `state` and PKCE | [Security](06-security.md#google-github-linkedin-and-facebook) |
@@ -88,7 +90,8 @@ flowchart LR
 
 | Folder | Content |
 |---|---|
-| `assets/` | Animated SVGs: the main banner, `banners/` (one for each page) and `diagrams/`. Drawn by the scripts of `tools/docs/` |
+| [`tech/`](tech/README.md) | One page for each tool |
+| `assets/` | Animated SVGs: the main banner, `banners/` (one for each page) and `diagrams/`. The folder `tech/` in each belongs to the pages of the tools. Drawn by the scripts of `tools/docs/` |
 | `media/` | The demo video (`demo.mp4`) and GIF (`demo.gif`) |
 | `screenshots/` | Screenshots of the main README and of [Features](02-features.md) |
 

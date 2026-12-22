@@ -26,6 +26,28 @@ PAGES = [
     ("13-testing", "Testing", "Several people in a real browser", ["M36 8H64M42 8V36L14 84Q12 92 22 92H78Q88 92 86 84L58 36V8", "M28 62H72"]),
     ("14-troubleshooting", "Troubleshooting", "Known messages, and what to do", ["M4 50H26L36 18L50 84L62 34L70 50H96"]),
 ]
+# The pages of docs/tech, on a dial of their own
+TOOLS = [
+    ("nodejs", "Node.js", "One process that never waits", ["M50 6L90 28V72L50 94L10 72V28Z", "M34 64V38L66 64V38"]),
+    ("nextjs", "Next.js", "Pages on the server, actions for every change", ["M50 6A44 44 0 1 1 49.9 6", "M36 68V32L70 78M66 32V56"]),
+    ("react", "React", "The screen is a function of the state", ["M6 50A44 17 0 1 1 6 50.1", "M28 12A44 17 60 1 0 72 88A44 17 60 1 0 28 12", "M72 12A44 17 -60 1 1 28 88A44 17 -60 1 1 72 12"]),
+    ("typescript", "TypeScript", "Mistakes found before anybody clicks", ["M8 8H92V92H8Z", "M22 48H50M36 48V80", "M80 52Q60 42 60 56T80 72Q78 86 58 78"]),
+    ("tailwind-css", "Tailwind CSS", "Small classes, and colours that are variables", ["M8 44Q20 20 40 28T68 34T92 16", "M8 78Q20 54 40 62T68 68T92 50"]),
+    ("headless-ui", "Headless UI", "Dialogs that keep the keyboard inside", ["M8 12H92V88H8Z", "M8 32H92M72 22H80", "M30 50H70M30 66H54"]),
+    ("small-libraries", "Small libraries", "Four helpers that do one thing each", ["M10 10H42V42H10Z", "M58 10H90V42H58Z", "M10 58H42V90H10Z", "M74 56V92M56 74H92"]),
+    ("socket-io", "socket.io", "One open line, and rooms on it", ["M50 42A8 8 0 1 1 49.9 42", "M30 30A28 28 0 0 0 30 70M70 30A28 28 0 0 1 70 70", "M16 16A48 48 0 0 0 16 84M84 16A48 48 0 0 1 84 84"]),
+    ("web-crypto", "Web Crypto", "The cryptography that is already in the browser", ["M20 44H80V92H20Z", "M32 44V28A18 18 0 0 1 68 28V44", "M50 60V76"]),
+    ("crypto-libraries", "Crypto libraries", "Words, fingerprints and hashes", ["M12 12H88V88H12Z", "M26 32H46M56 32H74M26 50H40M50 50H74M26 68H52M62 68H74"]),
+    ("indexeddb", "IndexedDB", "A small database inside the browser", ["M8 12H92V88H8Z", "M8 30H92", "M30 48A20 8 0 1 1 70 48A20 8 0 1 1 30 48V70A20 8 0 0 0 70 70V48"]),
+    ("web-audio", "Audio and canvas", "From the microphone to a drawn wave", ["M36 12Q50 0 64 12V46Q50 60 36 46Z", "M22 40Q22 72 50 72T78 40", "M50 72V92M32 92H68"]),
+    ("postgresql", "PostgreSQL", "The database that also checks who asks", ["M12 22A38 14 0 1 1 88 22A38 14 0 1 1 12 22", "M12 22V78A38 14 0 0 0 88 78V22", "M34 56L46 68L68 44"]),
+    ("pg", "pg", "Twenty connections, shared by everybody", ["M8 20H40V80H8Z", "M60 20H92V80H60Z", "M40 34H60M40 50H60M40 66H60"]),
+    ("docker", "Docker", "The same machine everywhere", ["M6 56H94Q90 88 52 88Q14 88 6 56Z", "M18 40H34V56H18ZM36 40H52V56H36ZM54 40H70V56H54ZM36 22H52V38H36Z"]),
+    ("caddy", "Caddy", "HTTPS that renews itself", ["M50 6L88 20V48C88 72 70 88 50 94C30 88 12 72 12 48V20Z", "M36 48H64V70H36ZM41 48V40A9 9 0 0 1 59 40V48"]),
+    ("nodemailer", "Nodemailer and Mailpit", "An email, and a place to read it", ["M8 20H92V80H8Z", "M8 22L50 56L92 22"]),
+    ("eslint", "ESLint", "Rules that read the code", ["M28 8H72L94 50L72 92H28L6 50Z", "M34 52L46 64L68 38"]),
+    ("playwright", "Playwright", "A robot with a real browser", ["M8 14H92V86H8Z", "M8 32H92", "M46 46L74 58L62 63L57 76Z"]),
+]
 STYLE = f"""
 .title {{ font: 800 50px {SANS}; }}
 .big {{ font: 800 72px {SANS}; }}
@@ -81,12 +103,13 @@ def banner(name: str, label: str, width: int, height: int, station: float, body:
     print(target.relative_to(ASSETS.parent))
 
 
-for number, (name, title, line, drawing) in enumerate(PAGES, 1):
-    station = (number - 0.5) / len(PAGES)
-    banner(f"banners/{name}.svg", f"{title}: {line}", 1200, 240, station,
-           f'<text x="64" y="58" class="code" fill="{LILAC}">Hertz documentation, {number} of {len(PAGES)}</text>'
-           f'<text x="61" y="116" class="title" fill="{INK}">{escape(title)}</text><text x="64" y="154" class="sub" fill="{MUTED}">{escape(line)}</text>',
-           drawing, 64 if station > 0.5 else 1136)
+for pages, folder, series in ((PAGES, "banners", "Hertz documentation"), (TOOLS, "banners/tech", "Hertz tech stack")):
+    for number, (name, title, line, drawing) in enumerate(pages, 1):
+        station = (number - 0.5) / len(pages)
+        banner(f"{folder}/{name}.svg", f"{title}: {line}", 1200, 240, station,
+               f'<text x="64" y="58" class="code" fill="{LILAC}">{series}, {number} of {len(pages)}</text>'
+               f'<text x="61" y="116" class="title" fill="{INK}">{escape(title)}</text><text x="64" y="154" class="sub" fill="{MUTED}">{escape(line)}</text>',
+               drawing, 64 if station > 0.5 else 1136)
 banner("banner.svg", "Hertz documentation: a clear signal for the people you choose, noise for everybody else", 1200, 300, 0.36,
        f'<text x="60" y="112" class="big" fill="{INK}">Hertz</text><text x="64" y="156" class="sub" fill="{INK}">The documentation, on one dial</text>'
        f'<text x="64" y="188" class="sub" fill="{MUTED}">A clear signal for the people you choose. Noise for everybody else.</text>',

@@ -6,7 +6,7 @@ import { useEffect } from "react";
 const PressWaves = () => {
   useEffect(() => {
     const draw = (target: EventTarget | null, x?: number, y?: number) => {
-      const button = (target as Element | null)?.closest?.<HTMLElement>(".btn-main, .btn-home, .btn-danger");
+      const button = (target as Element | null)?.closest?.<HTMLElement>(".btn-main, .btn-home, .btn-danger, .moves, .is-lively :is(.btn, .tile, .photo)");
       if (!button || button.closest(".is-calm") || button.matches(":disabled") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const { left, top, width, height } = button.getBoundingClientRect();
       const wave = document.createElement("span");

@@ -36,7 +36,7 @@ const ConversationList = () => {
       <NewGroupModal isOpen={isCreating} onClose={() => setIsCreating(false)} />
       <div className="flex items-center justify-between py-3 pl-5 pr-3">
         <h1 className="display text-2xl">{t("Chat")}</h1>
-        <button type="button" aria-label={t("New conversation")} title={t("New conversation")} onClick={() => setIsCreating(true)} className="icon-btn !bg-signal !text-on-signal">
+        <button type="button" aria-label={t("New conversation")} title={t("New conversation")} onClick={() => setIsCreating(true)} className="icon-btn moves !bg-signal !text-on-signal">
           <HiPlus size={24} aria-hidden="true" />
         </button>
       </div>

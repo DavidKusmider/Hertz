@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 430" width="1220" height="430" role="img" aria-label="One thread runs the JavaScript. Slow work is given away to the system. When it is done, a callback waits in a queue until the thread is free.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="430" rx="24" fill="#140922"/>
+<path d="M278 200H440" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M278 200H440'); animation: go 1.4s linear 0.0s infinite backwards"/>
+<path d="M740 200H902" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M740 200H902'); animation: go 1.8s linear 0.4s infinite backwards"/>
+<rect x="780" y="171" width="83" height="22" rx="11" fill="#140922"/><text x="821" y="187" text-anchor="middle" class="small" fill="#ff7dab">slow work</text>
+<path d="M1040 350V394H150V350" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M1040 350V394H150V350'); animation: go 4s linear 0.8s infinite backwards"/>
+<rect x="478" y="377" width="244" height="22" rx="11" fill="#140922"/><text x="600" y="393" text-anchor="middle" class="small" fill="#cbb0f7">done: a callback joins the queue</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">One thread that never waits</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">A slow database does not stop the other people</text>
+<g><rect x="28" y="130" width="250" height="220" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="162" class="title" fill="#f3ebfc">Queue</text><text x="46" y="187" class="text" fill="#b8a5cf">Ada: send a message</text><text x="46" y="207" class="text" fill="#b8a5cf">Bob: open a page</text><text x="46" y="227" class="text" fill="#b8a5cf">Carol: “typing”</text><text x="46" y="247" class="text" fill="#b8a5cf">database answered Ada</text></g>
+<g><rect x="440" y="130" width="300" height="220" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="458" y="162" class="title" fill="#f3ebfc">The event loop</text><text x="458" y="187" class="text" fill="#b8a5cf">takes one task,</text><text x="458" y="207" class="text" fill="#b8a5cf">runs its JavaScript,</text><text x="458" y="227" class="text" fill="#b8a5cf">starts the slow part,</text><text x="458" y="247" class="text" fill="#b8a5cf">takes the next one</text></g>
+<g><rect x="902" y="130" width="290" height="220" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="920" y="162" class="title" fill="#f3ebfc">The system</text><text x="920" y="187" class="text" fill="#b8a5cf">PostgreSQL answers</text><text x="920" y="207" class="text" fill="#b8a5cf">a file is read</text><text x="920" y="227" class="text" fill="#b8a5cf">a socket receives data</text><text x="920" y="247" class="text" fill="#b8a5cf">Argon2id, on a thread</text></g>
+</svg>

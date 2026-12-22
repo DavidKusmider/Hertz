@@ -50,7 +50,7 @@ const CustomizeModal: React.FC<{ conversation: Conversation, isOpen: boolean, on
   const choice = "grid place-items-center rounded-control border-2 transition-transform hover:scale-110";
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={t("Customise the group")}>
+    <Modal isLively isOpen={isOpen} onClose={onClose} title={t("Customise the group")}>
       <form onSubmit={save} className="flex flex-col gap-5">
         <div className="flex items-center gap-4">
           <GroupFace key={emoji + tint} look={{ emoji, tint, picture }} className="pop h-20 w-20 text-4xl" />

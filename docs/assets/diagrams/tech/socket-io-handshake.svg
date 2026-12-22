@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 710" width="1100" height="710" role="img" aria-label="The first request is plain HTTP and carries the cookie. The server checks the origin and the session, then the line is upgraded to a WebSocket and stays open.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.55; } 0.1%, 9.5% { opacity: 1; } 11.0%, 100% { opacity: 0.55; } }
+@keyframes turn1 { 0%, 8.0% { opacity: 0.55; } 9.5%, 19.0% { opacity: 1; } 20.5%, 100% { opacity: 0.55; } }
+@keyframes turn2 { 0%, 17.5% { opacity: 0.55; } 19.0%, 28.5% { opacity: 1; } 30.0%, 100% { opacity: 0.55; } }
+@keyframes turn3 { 0%, 27.0% { opacity: 0.55; } 28.5%, 38.0% { opacity: 1; } 39.5%, 100% { opacity: 0.55; } }
+@keyframes turn4 { 0%, 36.5% { opacity: 0.55; } 38.0%, 47.4% { opacity: 1; } 48.9%, 100% { opacity: 0.55; } }
+@keyframes turn5 { 0%, 45.9% { opacity: 0.55; } 47.4%, 56.9% { opacity: 1; } 58.4%, 100% { opacity: 0.55; } }
+@keyframes turn6 { 0%, 55.4% { opacity: 0.55; } 56.9%, 66.4% { opacity: 1; } 67.9%, 100% { opacity: 0.55; } }
+@keyframes turn7 { 0%, 64.9% { opacity: 0.55; } 66.4%, 75.9% { opacity: 1; } 77.4%, 100% { opacity: 0.55; } }
+@keyframes turn8 { 0%, 74.4% { opacity: 0.55; } 75.9%, 85.4% { opacity: 1; } 86.9%, 100% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1100" height="710" rx="24" fill="#140922"/>
+<path d="M110 130V690" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M550 130V690" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M990 130V690" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">How the line opens</text>
+<rect x="14" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="110" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Browser</text>
+<text x="110" y="115" class="small" fill="#b8a5cf" text-anchor="middle">io()</text>
+<rect x="454" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/>
+<text x="550" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Caddy</text>
+<text x="550" y="115" class="small" fill="#b8a5cf" text-anchor="middle">HTTPS</text>
+<rect x="894" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/>
+<text x="990" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Hertz</text>
+<text x="990" y="115" class="small" fill="#b8a5cf" text-anchor="middle">socket.js</text>
+<rect x="435" y="143" width="230" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn0 13.700000000000001s linear infinite backwards"><path d="M110 168H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 162L988 168L979 174" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="157" text-anchor="middle" class="small" fill="#f3ebfc">GET /socket.io/ with the cookie</text></g>
+<rect x="858" y="197" width="228" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn1 13.700000000000001s linear infinite backwards"><rect x="858" y="197" width="228" height="30" rx="8" fill="#35204f"/><text x="972" y="217" text-anchor="middle" class="small" fill="#f3ebfc">allowRequest: our own origin?</text></g>
+<rect x="473" y="243" width="154" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn2 13.700000000000001s linear infinite backwards"><path d="M990 268H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 262L112 268L121 274" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="257" text-anchor="middle" class="small" fill="#f3ebfc">id of the connection</text></g>
+<rect x="789" y="297" width="297" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn3 13.700000000000001s linear infinite backwards"><rect x="789" y="297" width="297" height="30" rx="8" fill="#35204f"/><text x="937" y="317" text-anchor="middle" class="small" fill="#f3ebfc">io.use: session, then the list of rooms</text></g>
+<rect x="480" y="343" width="140" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn4 13.700000000000001s linear infinite backwards"><path d="M110 368H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 362L988 368L979 374" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="357" text-anchor="middle" class="small" fill="#f3ebfc">Upgrade: websocket</text></g>
+<rect x="463" y="393" width="175" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn5 13.700000000000001s linear infinite backwards"><path d="M990 418H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 412L112 418L121 424" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="407" text-anchor="middle" class="small" fill="#f3ebfc">101 Switching Protocols</text></g>
+<path d="M20 480H1080" stroke="#35204f" stroke-width="2"/>
+<rect x="28" y="468" width="176" height="24" rx="12" fill="#35204f"/>
+<text x="40" y="485" class="code" fill="#f3ebfc" text-anchor="start">the line stays open</text>
+<rect x="487" y="507" width="126" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn6 13.700000000000001s linear infinite backwards"><path d="M990 532H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 526L112 532L121 538" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="521" text-anchor="middle" class="small" fill="#f3ebfc">ping, every 25 s</text></g>
+<rect x="528" y="557" width="44" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn7 13.700000000000001s linear infinite backwards"><path d="M110 582H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 576L988 582L979 588" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="571" text-anchor="middle" class="small" fill="#f3ebfc">pong</text></g>
+<rect x="490" y="607" width="120" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn8 13.700000000000001s linear infinite backwards"><path d="M990 632H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 626L112 632L121 638" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="550" y="621" text-anchor="middle" class="small" fill="#f3ebfc">event “message”</text></g>
+</svg>

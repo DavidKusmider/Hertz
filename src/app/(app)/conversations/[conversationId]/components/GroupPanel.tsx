@@ -56,7 +56,7 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
 
   return (
     <>
-      <Modal sheet isOpen={isOpen} onClose={onClose} title={titleOf(conversation)} afterLeave={() => {
+      <Modal isLively sheet isOpen={isOpen} onClose={onClose} title={titleOf(conversation)} afterLeave={() => {
         setNext(queued.current);
         queued.current = null;
         setKind(null);
@@ -139,7 +139,7 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
 
       {next === "look" && <CustomizeModal isOpen conversation={conversation} onClose={() => setNext(null)} />}
 
-      <Modal isOpen={next === "add"} onClose={() => setNext(null)} title={t("Add a member")}>
+      <Modal isLively isOpen={next === "add"} onClose={() => setNext(null)} title={t("Add a member")}>
         <p className="mb-4 text-sm text-muted">{t("New members can only read the messages sent after they join.")}</p>
         <PersonPicker friends={friends} people={candidates} selected={selected} onChange={setSelected} />
         <div className="mt-5 flex justify-end gap-2">
@@ -151,7 +151,7 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
         </div>
       </Modal>
 
-      <Modal isOpen={next === "leave"} onClose={() => setNext(null)} title={t(isCreator ? "Delete “{name}”?" : "Leave “{name}”?", { name: titleOf(conversation) })}>
+      <Modal isLively isOpen={next === "leave"} onClose={() => setNext(null)} title={t(isCreator ? "Delete “{name}”?" : "Leave “{name}”?", { name: titleOf(conversation) })}>
         <p className="mb-6 text-muted">
           {t(isCreator ? "The group and all its messages are deleted for everyone. This cannot be undone." : "You will no longer see its messages.")}
         </p>

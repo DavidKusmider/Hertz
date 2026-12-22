@@ -67,13 +67,20 @@
 @keyframes grow-in { from { transform: scale(0.6); opacity: 0; } }
 
 /* ---------------------------------------------------------------- Buttons
-   Only the filled buttons, the ones that do something, move: they rise under
-   the pointer, give way, and send a wave (PressWaves.tsx). Icons, menus and the
-   security docs stay still. */
+   Only the buttons that do something move: they rise under the pointer, give
+   way, and send a wave (PressWaves.tsx). They are the filled ones, all those of
+   a part marked "is-lively" (a group, a new conversation), and "moves" for one
+   alone. Menus, other icons and the security docs ("is-calm") stay still. */
 @media (hover: hover) {
-  :is(.btn-main, .btn-home, .btn-danger):hover:not(:disabled):not(.is-calm *) { translate: 0 -2px; box-shadow: var(--button-lift); }
+  :is(.btn-main, .btn-home, .btn-danger, .moves):hover:not(:disabled):not(.is-calm *) { translate: 0 -2px; box-shadow: var(--button-lift); }
+  .is-lively :is(.btn, .tile):hover:not(:disabled) { translate: 0 -2px; }
+  :is(.is-lively .btn, .is-lively .tile, .moves):hover:not(:disabled) svg { animation: tuned 460ms var(--ease); }
 }
-:is(.btn-main, .btn-home, .btn-danger):active:not(:disabled):not(.is-calm *) { translate: 0 0; scale: 0.95; transition-duration: 60ms; }
+:is(.btn-main, .btn-home, .btn-danger, .moves, .is-lively .btn, .is-lively .tile, .is-lively .photo):active:not(:disabled):not(.is-calm *) { translate: 0 0; scale: 0.95; transition-duration: 60ms; }
+@keyframes tuned {
+  25% { transform: scale(0.8, 1.25); }
+  55% { transform: scale(1.2, 0.85); }
+}
 .btn:disabled { cursor: not-allowed; }
 .icon-btn[aria-expanded="true"] { background: var(--raised); }
 [data-look="ultraviolet"] { --button-lift: 0 6px 22px -6px var(--signal); }
@@ -90,7 +97,8 @@
 [data-look="riso"] .press-wave i + i { display: none; }
 [data-look="dusk"] .press-wave i { animation-duration: 950ms; }
 
-.conversation-name, .tile { transition: background var(--quick); }
+.conversation-name { transition: background var(--quick); }
+.tile, .photo, .moves { transition: background var(--quick), box-shadow var(--quick), translate 220ms var(--ease), scale 220ms var(--ease); }
 .conversation-name:hover { background: var(--raised); }
 .tile:hover:not(:disabled) { background: var(--sky-bubble); }
 .photo-large img { width: 100%; max-width: none; height: auto; max-height: 62dvh; object-fit: contain; }

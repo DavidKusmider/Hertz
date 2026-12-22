@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 500" width="1220" height="500" role="img" aria-label="The server puts each connection in rooms: one for the person, one for the device, one for each conversation. A message goes to one room, so only its members get it.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="500" rx="24" fill="#140922"/>
+<path d="M288 150C400 150 390 250 480 250" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M288 150C400 150 390 250 480 250'); animation: go 2.4s linear 0.0s infinite backwards"/>
+<rect x="348" y="135" width="97" height="22" rx="11" fill="#140922"/><text x="396" y="151" text-anchor="middle" class="small" fill="#cdf24e">sendMessage</text>
+<path d="M720 250C810 250 810 172 900 172" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M720 250C810 250 810 172 900 172'); animation: go 2.4s linear 0.8s infinite backwards"/>
+<rect x="766" y="157" width="69" height="22" rx="11" fill="#140922"/><text x="800" y="173" text-anchor="middle" class="small" fill="#cdf24e">message</text>
+<path d="M900 200C600 480 420 274 288 274" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M900 200C600 480 420 274 288 274'); animation: go 3.6s linear 1.4s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Rooms decide who hears what</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Ada writes in “Lab”. The server sends one event to one room</text>
+<g><rect x="28" y="104" width="260" height="92" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">Ada</text><text x="46" y="161" class="code" fill="#b8a5cf">u:ada  s:laptop</text></g>
+<g><rect x="28" y="228" width="260" height="92" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="260" class="title" fill="#f3ebfc">Bob</text><text x="46" y="285" class="code" fill="#b8a5cf">u:bob  s:phone</text></g>
+<g><rect x="28" y="352" width="260" height="92" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="46" y="384" class="title" fill="#f3ebfc">Carol</text><text x="46" y="409" class="code" fill="#b8a5cf">u:carol  s:laptop</text></g>
+<g><rect x="480" y="206" width="240" height="136" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="498" y="238" class="title" fill="#f3ebfc">socket.io server</text><text x="498" y="263" class="code" fill="#b8a5cf">io.to(&quot;g:lab&quot;)</text><text x="498" y="283" class="code" fill="#b8a5cf">  .emit(&quot;message&quot;, …)</text></g>
+<g><rect x="900" y="104" width="292" height="136" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="918" y="136" class="title" fill="#f3ebfc">Room g:lab</text><text x="918" y="161" class="text" fill="#b8a5cf">Ada</text><text x="918" y="181" class="text" fill="#b8a5cf">Bob</text></g>
+<g><rect x="900" y="304" width="292" height="136" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="918" y="336" class="title" fill="#f3ebfc">Room g:family</text><text x="918" y="361" class="text" fill="#b8a5cf">Carol</text><text x="918" y="381" class="text" fill="#b8a5cf">hears nothing of Lab</text></g>
+</svg>

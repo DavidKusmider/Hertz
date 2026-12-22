@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 430" width="1220" height="430" role="img" aria-label="Fifty requests share twenty connections. Each takes one for the time of a transaction, then gives it back.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.45; } 0.1%, 37.0% { opacity: 1; } 38.5%, 100% { opacity: 0.45; } }
+@keyframes turn1 { 0%, 18.9% { opacity: 0.45; } 20.4%, 57.4% { opacity: 1; } 58.9%, 100% { opacity: 0.45; } }
+@keyframes turn2 { 0%, 39.2% { opacity: 0.45; } 40.7%, 77.8% { opacity: 1; } 79.3%, 100% { opacity: 0.45; } }
+@keyframes turn3 { 0%, 59.6% { opacity: 0.45; } 61.1%, 98.0% { opacity: 1; } 99.6%, 100% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="430" rx="24" fill="#140922"/>
+<rect x="410" y="118" width="400" height="244" rx="20" fill="none" stroke="#cbb0f7" stroke-width="2" stroke-dasharray="8 8"/><rect x="432" y="106" width="148" height="24" rx="12" fill="#140922"/><text x="442" y="123" class="code" fill="#b8a5cf">pool, 20 at most</text>
+<path d="M288 161H440" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M288 161H440'); animation: go 1.8s linear 0.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M288 161H440'); animation: back 1.8s linear 0.9s infinite backwards"/>
+<path d="M780 161H932" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M780 161H932'); animation: go 1.8s linear 0.3s infinite backwards"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M780 161H932'); animation: back 1.8s linear 1.2s infinite backwards"/>
+<path d="M288 215H440" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M288 215H440'); animation: go 1.8s linear 0.5s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M288 215H440'); animation: back 1.8s linear 1.4s infinite backwards"/>
+<path d="M780 215H932" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M780 215H932'); animation: go 1.8s linear 0.8s infinite backwards"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M780 215H932'); animation: back 1.8s linear 1.7s infinite backwards"/>
+<path d="M288 269H440" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M288 269H440'); animation: go 1.8s linear 1.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M288 269H440'); animation: back 1.8s linear 1.9s infinite backwards"/>
+<path d="M780 269H932" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M780 269H932'); animation: go 1.8s linear 1.3s infinite backwards"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M780 269H932'); animation: back 1.8s linear 2.2s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">A pool of connections</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Opening a connection is slow. Sharing is fast</text>
+<g><rect x="28" y="130" width="260" height="220" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="162" class="title" fill="#f3ebfc">Requests</text><text x="46" y="187" class="text" fill="#b8a5cf">Ada: send</text><text x="46" y="207" class="text" fill="#b8a5cf">Bob: open a page</text><text x="46" y="227" class="text" fill="#b8a5cf">Carol: react</text><text x="46" y="247" class="text" fill="#b8a5cf">…</text><text x="46" y="267" class="text" fill="#b8a5cf">the others wait a moment</text></g>
+<g class="part" style="animation: turn0 5.4s linear infinite backwards"><rect x="440" y="138" width="340" height="46" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="458" y="170" class="title" fill="#f3ebfc">connection 1</text><text x="762" y="169" text-anchor="end" class="code" fill="#cbb0f7">busy</text></g>
+<g class="part" style="animation: turn1 5.4s linear infinite backwards"><rect x="440" y="192" width="340" height="46" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="458" y="224" class="title" fill="#f3ebfc">connection 2</text><text x="762" y="223" text-anchor="end" class="code" fill="#cbb0f7">busy</text></g>
+<g class="part" style="animation: turn2 5.4s linear infinite backwards"><rect x="440" y="246" width="340" height="46" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="458" y="278" class="title" fill="#f3ebfc">connection 3</text><text x="762" y="277" text-anchor="end" class="code" fill="#cbb0f7">busy</text></g>
+<g class="part" style="animation: turn3 5.4s linear infinite backwards"><rect x="440" y="300" width="340" height="46" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="458" y="332" class="title" fill="#f3ebfc">… 20</text><text x="762" y="331" text-anchor="end" class="code" fill="#cbb0f7">free</text></g>
+<g><rect x="932" y="130" width="260" height="220" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="950" y="162" class="title" fill="#f3ebfc">PostgreSQL</text><text x="950" y="187" class="text" fill="#b8a5cf">one process for</text><text x="950" y="207" class="text" fill="#b8a5cf">each connection:</text><text x="950" y="227" class="text" fill="#b8a5cf">too many would</text><text x="950" y="247" class="text" fill="#b8a5cf">eat the memory</text></g>
+</svg>
