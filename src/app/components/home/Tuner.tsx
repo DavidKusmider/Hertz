@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Text } from "@/i18n";
 import { useT } from "@/i18n/client";
-import { random, useWave } from "./useWave";
+import { random, textSignal, useWave } from "./useWave";
 
 const SAMPLE = "Same place at eight?";
 const SAMPLE_CIPHER = "q7Zr0mWc9XfTg2LhV5sEoY1BdKu8NjPa3iRxQ+6vHwM4ytUG/kOe";
@@ -54,7 +54,7 @@ const Tuner = () => {
     };
   }, [message]);
 
-  useWave(canvasRef, message, noiseAt);
+  useWave(canvasRef, useMemo(() => textSignal(message, noiseAt), [message]));
 
   return (
     <section aria-label={t("What each point of the line sees")}>
