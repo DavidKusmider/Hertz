@@ -166,15 +166,15 @@ p.save("diagrams/tech/pg.svg")
 
 # ---------------------------------------------------------------- services
 p = Picture(1220, 440, "Each instruction of the Dockerfile makes a layer. When only the code changes, the layers before it come from the cache.",
-            "Content-addressed layers, then isolated processes", "One line of code changed: one layer has a new digest")
+            "From the layers to a container", "One line of code changed: only one layer is made again")
 layers = [("COPY src", "changed", PINK), ("npm ci", "cached: same digest of its inputs", LILAC), ("COPY package-lock.json", "cached", LILAC), ("node:26-alpine", "cached: base image", LILAC)]
 for i, (title, line, colour) in enumerate(layers):
     p.box(28, 100 + 78 * i, 560, 66, title, [], colour, line, p.turn(0, 2.6, 7, 0.6) if not i else "")
 p.wire("M588 133H740", colour=PINK, seconds=1.8)
 p.wire("M588 290C660 290 660 170 740 170", colour=LILAC, seconds=2.2, delay=0.5)
-p.box(740, 100, 452, 100, "OCI manifest", ["digests of the config and of the layers"], LIME)
+p.box(740, 100, 452, 100, "Image", ["a list of layers, each one named by its SHA-256"], LIME)
 p.wire("M960 200V262", colour=LIME, seconds=1.4, delay=0.8)
-p.box(740, 262, 452, 150, "runc: a process of your kernel", ["namespaces, cgroup, capabilities, seccomp", "overlayfs: the layers, plus a writable one"], LIME)
+p.box(740, 262, 452, 150, "Container", ["a process of your kernel, with its own view of the system", "the layers of the image, plus a thin writable one"], LIME)
 p.save("diagrams/tech/docker.svg")
 sequence("diagrams/tech/caddy.svg", "Caddy orders a certificate with ACME, answers a challenge, and finalises with a CSR. The private key never leaves the server. Then it ends TLS and speaks HTTP/1.1 to the application.",
          "ACME, then TLS termination", [("Browser", "https://…", LIME), ("Caddy", "ports 80 and 443", LILAC), ("Let’s Encrypt", "free authority", PINK), ("Hertz", "app:3000", LIME)],

@@ -9,7 +9,7 @@ aliases: [Row level security, RLS, SQL, SCRAM]
 
 # PostgreSQL
 
-[PostgreSQL](https://www.postgresql.org/) 17 stores the accounts, the graph of the conversations and the encrypted envelopes. In Hertz it is also the **authorisation layer**: the policies of *row level security* (RLS) decide which rows exist for a request. A query of the application that forgets its `where` returns too few rows, not too many.
+[PostgreSQL](https://www.postgresql.org/) is the database. It keeps the accounts, the conversations and the closed envelopes of the messages. In Hertz it also **decides who may read what**: each table has rules, and they apply even when the code of the site has a mistake.
 
 ## A transaction in the name of one person
 
@@ -34,6 +34,33 @@ sequenceDiagram
 
 </details>
 
+This is *row level security*, or RLS:
+
+1. The site opens a transaction and says in whose name it works, here Ada.
+2. It asks for the messages, without a filter.
+3. PostgreSQL adds the rules by itself: only the rows of the groups of Ada exist for this query.
+4. At the end of the transaction, the identity is forgotten.
+
+If a query forgets its `where`, Ada sees too few messages or only her own. She never sees those of somebody else.
+
+## In Hertz
+
+A rule reads almost like a sentence. This one is on the table `message`, from the first migration:
+
+```sql
+create policy message_read on public.message for select to authenticated using (public.is_group_member(id_group));
+```
+
+*On the table `message`, to read, a signed-in person has to be a member of the group.* The role `authenticated` was renamed `hertz_user` later.
+
+The site connects with a weak role, `hertz_app`. On its own, it cannot read the messages at all. The contents are encrypted in any case: the database keeps who, where and when, never the text.
+
+## More technical
+
+[PostgreSQL](https://www.postgresql.org/) 17 stores the accounts, the graph of the conversations and the encrypted envelopes. In Hertz it is also the **authorisation layer**: the policies of *row level security* (RLS) decide which rows exist for a request. A query of the application that forgets its `where` returns too few rows, not too many.
+
+### What PostgreSQL really runs
+
 RLS is applied by the **rewriter**: before the planner, the expression of the policies is added to the query. This is the real plan of `select id from message order by id desc limit 5`:
 
 ```text
@@ -47,7 +74,7 @@ Limit
 - `InitPlan 1` is `(select public.session_ok())`. Written as a sub-select, it runs once for the query. Without the `select`, it would run once for each row.
 - An expired message is filtered at the reading, before the function that deletes it.
 
-## Roles
+### Roles
 
 | Role | Attributes | Can do |
 |---|---|---|
@@ -70,7 +97,7 @@ create or replace function auth.uid() returns uuid language sql stable
 
 The third argument `true` of `set_config`, in [pg](08-pg.md#asperson), is the equivalent of `SET LOCAL`: the value ends with the transaction. In a pool, a session-wide `SET` would give the identity of one person to the next request.
 
-## The policies
+### The policies
 
 From `database/migrations/20261222000000_messenger.sql` and the first migration, as the catalogue shows them for `message`:
 
@@ -85,7 +112,7 @@ Permissive policies are joined with `OR`, restrictive ones with `AND`. This is w
 
 `using` filters the rows that exist, `with check` validates the rows that are written. An `UPDATE` without `with check` uses `using` for both.
 
-## `security definer`
+### `security definer`
 
 33 functions run with the rights of their owner, `postgres`. They are needed twice: `is_group_member` reads `user_group` from a policy **of** `user_group` without recursion, and `send_message` writes in tables where the person has no `INSERT`. Each one is a small setuid program, with the same rules:
 
@@ -98,7 +125,7 @@ if not public.is_group_member(gid) or body is null then raise exception 'not_all
 2. **`set search_path = ''`** and qualified names. Otherwise the caller creates a function or a table with the same name in an earlier schema, and it runs as `postgres` (CVE-2018-1058).
 3. **`revoke execute … from public`**. A new function is executable by everybody, by default.
 
-## What RLS does not cover
+### What RLS does not cover
 
 > [!CAUTION]
 > RLS protects against a **forgotten condition**, not against arbitrary SQL. The connection belongs to `hertz_app`. Injected SQL could run `reset role`, read `auth.session`, and set `hertz.account` to anybody. The protection against injection is the [bound parameter](08-pg.md#why-a-parameter-cannot-become-sql).
@@ -107,7 +134,7 @@ if not public.is_group_member(gid) or body is null then raise exception 'not_all
 - **Constraints are a side channel.** `UNIQUE` and foreign keys are checked against all rows. `duplicate key` reveals that a hidden row exists: the name of an account can be tested this way, and this is by design here.
 - **Timing.** A function that is not `leakproof` is not pushed below the filter, but the time of a query still depends on hidden rows.
 
-## Authentication and transport
+### Authentication and transport
 
 | Point | State |
 |---|---|
@@ -117,7 +144,7 @@ if not public.is_group_member(gid) or body is null then raise exception 'not_all
 | TLS between `app` and `db` | **Off.** Both are on the same host. On two hosts, `sslmode=verify-full` becomes necessary |
 | Port | Not published |
 
-## What stays on the disk
+### What stays on the disk
 
 A deleted message is not erased at once:
 
@@ -127,7 +154,7 @@ A deleted message is not erased at once:
 
 In Hertz these remains are encrypted envelopes. A deletion for everyone means that the application no longer gives them. It is not a forensic erasure, and a participant who has kept the envelope and their key can still open it.
 
-## Verify
+### Verify
 
 Open the database as the administrator:
 
@@ -154,7 +181,7 @@ A table without RLS would be a hole. This query must return no row:
 select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity;
 ```
 
-## Details that matter
+### Details that matter
 
 - **Migrations** run in one transaction each (`--single-transaction`), with `ON_ERROR_STOP`. The schema is never half changed.
 - **Indexes**: `message_group_idx (id_group, id)` serves the pages of a conversation, and a partial index on `expires_at` serves the function that deletes.

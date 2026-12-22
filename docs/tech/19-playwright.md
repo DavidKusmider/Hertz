@@ -9,7 +9,7 @@ aliases: [End-to-end tests, Browser automation]
 
 # Playwright
 
-[Playwright](https://playwright.dev/) 1.63 drives Chromium through the *Chrome DevTools Protocol*. In Hertz it is the test of the whole system: the real image, Caddy with TLS, PostgreSQL with its policies, and several people at the same time. End-to-end encryption cannot be tested in one half only.
+[Playwright](https://playwright.dev/) controls a real browser. The tests of Hertz open several of them at once, sign in as different people, and check that they really talk to each other.
 
 ## From a locator to an action
 
@@ -26,11 +26,36 @@ flowchart LR
 
 </details>
 
+1. The test looks for a button **by its name**, as a person or a screen reader does.
+2. Playwright waits until the button is visible and can be clicked.
+3. It clicks in the window of Alice.
+4. It waits for the result in the window of Bob.
+
+There is no fixed pause, so the tests are fast and do not fail by chance.
+
+## In Hertz
+
+`tests/e2e.mjs` contains 44 checks. They run on the real containers, with an empty database of their own:
+
+```bash
+npm test
+```
+
+They cover the features, and the security too. After the messages are exchanged, one test searches the database for their text and must find nothing. Another one guesses passwords until it is stopped.
+
+What they do not cover: Firefox, Safari, and the real services such as Google.
+
+## More technical
+
+[Playwright](https://playwright.dev/) 1.63 drives Chromium through the *Chrome DevTools Protocol*. In Hertz it is the test of the whole system: the real image, Caddy with TLS, PostgreSQL with its policies, and several people at the same time. End-to-end encryption cannot be tested in one half only.
+
+### Locators and actions
+
 - A **locator** is a query, not an element. It is resolved again at each attempt, so a new render does not break it.
 - The click is an input event of the browser, at coordinates, after a *hit test*. An invisible layer on the button makes the test fail, as it would block a person.
 - No fixed pause: each step retries until its limit, 8 seconds here.
 
-## Several people
+### Several people
 
 A **context** is an isolated profile: its own cookies, IndexedDB and permissions. From `tests/e2e.mjs`:
 
@@ -45,7 +70,7 @@ One context for each person means that Bob really has only his keys. What he rea
 await alice.getByText("bob is typing…").waitFor();
 ```
 
-## What is asserted about security
+### What is asserted about security
 
 | Property | Test |
 |---|---|
@@ -61,7 +86,7 @@ await alice.getByText("bob is typing…").waitFor();
 
 See [Testing](../13-testing.md) for the complete list.
 
-## The false devices
+### The false devices
 
 | Need | Stand-in |
 |---|---|
@@ -71,12 +96,12 @@ See [Testing](../13-testing.md) for the complete list.
 
 The false GitHub checks the PKCE challenge, so this part is tested. The real services, their certificates and their consent pages are not.
 
-## The browser under test is not a hardened one
+### The browser under test is not a hardened one
 
 > [!CAUTION]
 > `ignoreHTTPSErrors` disables the validation of the certificate in these contexts: the authority is local. One test checks the chain apart: `curl --cacert` with the exported root, and nothing disabled. Never open an unknown page in an automated browser with your own profile: the control port gives full access to it.
 
-## Verify
+### Verify
 
 The complete test, on an empty database and with its own containers, in about two minutes:
 
@@ -104,7 +129,7 @@ console.log("disabled for Ada:", await page.getByRole("button").isDisabled(), "f
 await browser.close();
 ```
 
-## Limits
+### Limits
 
 - **Only Chromium is tested.** Firefox and Safari differ on `MediaRecorder`, storage and Web Crypto errors.
 - **A test proves the presence of what it looks for.** It does not replace a review, a fuzzer on the actions, or a penetration test.

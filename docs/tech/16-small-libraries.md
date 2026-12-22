@@ -9,7 +9,9 @@ aliases: [clsx, react-icons, react-hot-toast, uqr, Supply chain]
 
 # Small libraries
 
-Four packages with one function each. Their code runs in the origin of Hertz, with the same power as ours: in the browser, any of them could use the keys. Their size is a security argument, because they can be read.
+Four packages do one small thing each. They are short, so they can be read in a few minutes and replaced easily.
+
+## What each one does
 
 ![clsx joins class names, react-icons draws, react-hot-toast tells, uqr draws a QR code](../assets/diagrams/tech/small-libraries.svg)
 
@@ -26,7 +28,24 @@ flowchart TB
 
 </details>
 
-## clsx
+| Package | What it does | Where |
+|---|---|---|
+| `clsx` | Joins class names, with conditions | Browser and server |
+| `react-icons` | The icons, as components | Browser and server |
+| `react-hot-toast` | The short messages at the edge of the screen | Browser |
+| `uqr` | Draws the QR code of the two-factor sign-in | Server only |
+
+Why care about such small packages? In the browser, their code runs **in the same page as your keys**. A malicious update of any of them could read your messages. Fewer packages means fewer people to trust.
+
+The QR code is the best example. It contains the secret of the two-factor sign-in. Many sites ask an online service to draw it, and give the secret away. Hertz draws it on its own server.
+
+The versions are fixed in `package-lock.json`, with a fingerprint for each package. `npm audit` lists the known flaws.
+
+## More technical
+
+Four packages with one function each. Their code runs in the origin of Hertz, with the same power as ours: in the browser, any of them could use the keys. Their size is a security argument, because they can be read.
+
+### clsx
 
 Joins class names and drops the false values. No dependency, one function:
 
@@ -36,7 +55,7 @@ const isMine = true, isDeleted = false;
 console.log(clsx("bubble", isMine && "bg-sky-bubble", isDeleted && "italic"));
 ```
 
-## react-icons
+### react-icons
 
 Each icon is a function that returns an inline `<svg>`. The build keeps the ones that are imported (*tree shaking*). Inline SVG needs no request and no exception in the CSP. Hertz uses `react-icons/hi2` for the interface and `react-icons/fa6` for the logos of the sign-in services.
 
@@ -44,7 +63,7 @@ Each icon is a function that returns an inline `<svg>`. The build keeps the ones
 <HiXMark size={24} aria-hidden="true" />
 ```
 
-## react-hot-toast
+### react-hot-toast
 
 Short messages in a live region (`aria-live`), so a screen reader announces them. From `src/app/components/shell/HertzProvider.tsx`:
 
@@ -63,7 +82,7 @@ This library inserts a `<style>` element at run time, which `style-src` refuses.
 > [!NOTE]
 > This makes the nonce readable by a script, while browsers hide the attribute `nonce` on purpose. A script that already runs gains nothing. An injection **without** script, by CSS for example, still cannot read a JavaScript variable.
 
-## uqr
+### uqr
 
 Encodes a text as a QR code and returns an SVG. It runs on the server, for the TOTP secret. From `src/server/actions.ts`:
 
@@ -78,7 +97,7 @@ import { renderUnicodeCompact } from "uqr";
 console.log(renderUnicodeCompact("otpauth://totp/Hertz:ada@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Hertz"));
 ```
 
-## Reviewing a dependency
+### Reviewing a dependency
 
 | Question | Command |
 |---|---|

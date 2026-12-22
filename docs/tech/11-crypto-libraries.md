@@ -9,14 +9,7 @@ aliases: [noble, scure, BIP-39, Argon2id, bcryptjs, node:crypto, HMAC, TOTP]
 
 # Crypto libraries
 
-[Web Crypto](10-web-crypto.md) covers the messages. The rest needs a password hash, a key that a person can write down, a synchronous hash, and the keys of the server.
-
-| Tool | Runs in | Used for |
-|---|---|---|
-| `@scure/bip39` 2.5 | Browser | 128 bits of entropy as 12 words, with a checksum |
-| `@noble/hashes` 2.5 | Browser | SHA-256 without a promise. No dependency |
-| `node:crypto` | Server | Argon2id, HMAC-SHA-256, AES-256-GCM, random bytes, constant-time comparison |
-| `bcryptjs` 3.0 | Server | Verification of the hashes of the first versions only |
+[Web Crypto](10-web-crypto.md) does the heavy work in the browser. Three small packages and the module `node:crypto` do the rest: the 12 words, the passwords, the two-factor codes and the keys of the server.
 
 ## The 12 words
 
@@ -33,6 +26,40 @@ flowchart LR
 
 </details>
 
+The 12 words are a **random number written for humans**. The browser draws 128 bits, adds a small checksum, cuts the result in 12, and each part chooses a word in a public list of 2048.
+
+They encrypt a copy of your private key, which the server keeps. On a new device, the words open this copy. The server never sees the words. Nobody can guess them: there are 2^128 possibilities.
+
+## In Hertz
+
+**A password needs a slow hash.** The server must not store a password, only a fingerprint that cannot be turned back. But people choose weak passwords, and an attacker who steals the fingerprints can try billions of them. So each try has to be expensive.
+
+| | Fast hash, SHA-256 | Slow hash, Argon2id |
+|---|---|---|
+| Time for one try | One or two microseconds | About 100 ms, and 64 MB of memory |
+| Good for | A long random token | A password chosen by a person |
+
+**One secret gives several keys.** `APP_SECRET` is never used directly. It is mixed with the name of each use, so one key does not reveal another. From `src/server/core/secrets.ts`:
+
+```ts
+return createHmac("sha256", secret).update(use).digest();
+```
+
+**A two-factor code can be used once.** It changes every 30 seconds, and Hertz refuses one that was already accepted.
+
+## More technical
+
+[Web Crypto](10-web-crypto.md) covers the messages. The rest needs a password hash, a key that a person can write down, a synchronous hash, and the keys of the server.
+
+| Tool | Runs in | Used for |
+|---|---|---|
+| `@scure/bip39` 2.5 | Browser | 128 bits of entropy as 12 words, with a checksum |
+| `@noble/hashes` 2.5 | Browser | SHA-256 without a promise. No dependency |
+| `node:crypto` | Server | Argon2id, HMAC-SHA-256, AES-256-GCM, random bytes, constant-time comparison |
+| `bcryptjs` 3.0 | Server | Verification of the hashes of the first versions only |
+
+### From the bits to the words
+
 From `src/crypto/identity.ts`:
 
 ```ts
@@ -44,7 +71,7 @@ export const newPhrase = (entropy: Uint8Array = crypto.getRandomValues(new Uint8
 - **Why HKDF and not Argon2id?** The input is uniform, not chosen by a person. A slow hash compensates for a small space. At 2^128, it adds nothing. The backup can therefore sit on the server: an offline attack has to search 128 bits.
 - The salt is the identifier of the person, so one computation cannot be tested against several backups.
 
-## Argon2id
+### Argon2id
 
 A password has a small space, often below 2^40. The cost of each guess is the only defence after a leak. From `src/server/core/passwords.ts`:
 
@@ -72,7 +99,7 @@ await hashPassword(password); // as long as a real check: the time must not tell
 > [!NOTE]
 > bcrypt ignores everything after 72 bytes. This matters for the old hashes only.
 
-## Why a token has a fast hash
+### Why a token has a fast hash
 
 | | Password | Session token, link of an email |
 |---|---|---|
@@ -82,7 +109,7 @@ await hashPassword(password); // as long as a real check: the time must not tell
 
 A salt would also prevent the search by index: `where s.token_hash = $1` needs a deterministic value. The index lookup is not constant-time, but it compares hashes, which the visitor cannot steer towards a prefix.
 
-## One secret, several keys
+### One secret, several keys
 
 From `src/server/core/secrets.ts`:
 
@@ -95,7 +122,7 @@ This is a derivation with **domain separation**: HMAC is a pseudo-random functio
 > [!CAUTION]
 > There is no rotation. All sealed values depend on the current `APP_SECRET`, and changing it breaks every second factor and the password of the role `hertz_app`. The prefix `v1.` of a sealed value leaves room for a second key.
 
-## TOTP
+### TOTP
 
 `src/server/core/totp.ts` implements RFC 6238 in 31 lines: HMAC-SHA-1 of the time step, dynamic truncation, 6 digits. SHA-1 is broken for collisions, not as an HMAC, and it is the only algorithm that every authenticator application supports.
 
@@ -103,11 +130,11 @@ This is a derivation with **domain separation**: HMAC is a pseudo-random functio
 - The last accepted step is stored. The same code is refused twice, even inside its window.
 - TOTP is not resistant to phishing: a false site can relay the code. WebAuthn would be.
 
-## Leaked passwords
+### Leaked passwords
 
 Optional, `CHECK_LEAKED_PASSWORDS=true`. The server sends the first 5 hexadecimal characters of the SHA-1, 20 bits, and receives every known suffix. `add-padding` hides the number of results in the size of the answer. The service learns the prefix, never the password. When it does not answer, the sign-up continues: this check *fails open*, on purpose.
 
-## Verify
+### Verify
 
 ```js run
 import { createHash, createHmac, argon2Sync, randomBytes, timingSafeEqual } from "node:crypto";
@@ -139,7 +166,7 @@ const derive = (use) => createHmac("sha256", "a secret of the server").update(us
 console.log(derive("seal").toString("hex").slice(0, 16), derive("demo").toString("hex").slice(0, 16), timingSafeEqual(derive("seal"), derive("seal")));
 ```
 
-## Details that matter
+### Details that matter
 
 - **`timingSafeEqual`** throws when the lengths differ. Compare the lengths first: a length is not a secret here.
 - **`Math.random()`** is xorshift128+ in V8. A few outputs give the state, and every value that follows. It appears in Hertz only where nothing depends on it.

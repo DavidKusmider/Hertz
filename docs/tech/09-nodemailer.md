@@ -9,7 +9,7 @@ aliases: [Mailpit, SMTP, STARTTLS, DMARC]
 
 # Nodemailer and Mailpit
 
-[Nodemailer](https://nodemailer.com/) 11 is the SMTP client of the site. [Mailpit](https://mailpit.axllent.org/) 1.27 is a server that accepts every message, delivers none and shows them on a page. Hertz sends two kinds of email, and both carry a **secret link**: this makes the mail a part of the authentication.
+[Nodemailer](https://nodemailer.com/) sends the emails of Hertz: the confirmation of an address, and the reset of a password. [Mailpit](https://mailpit.axllent.org/) is a false mailbox for your computer: it accepts every email, sends none, and shows them on `http://localhost:8025`.
 
 ## The SMTP session
 
@@ -35,6 +35,28 @@ sequenceDiagram
 
 </details>
 
+Sending an email is a short conversation in the protocol **SMTP**. The site says hello, asks for encryption (`STARTTLS`), signs in, gives the sender and the receiver, then the message. Your mail server then delivers it.
+
+## In Hertz
+
+- **Each email carries a secret link.** It works once, for one hour. The database only keeps its hash, so a stolen copy of the table opens nothing.
+- **The page never waits for the email.** It answers at once, with the same sentence whether the address has an account or not. Otherwise, anybody could test who is registered.
+- **A password is never sent in clear.** With an account on your mail server, encryption is required. From `src/server/mail.ts`:
+
+```ts
+requireTLS: !!env.SMTP_USER, // a password is never sent in clear
+```
+
+- **The mailbox opens the account, not the messages.** Those need the 12 words, and no email contains them.
+
+On a server, replace Mailpit with a real mail server: see [Emails](../10-emails.md#a-real-mail-server).
+
+## More technical
+
+[Nodemailer](https://nodemailer.com/) 11 is the SMTP client of the site. [Mailpit](https://mailpit.axllent.org/) 1.27 is a server that accepts every message, delivers none and shows them on a page. Hertz sends two kinds of email, and both carry a **secret link**: this makes the mail a part of the authentication.
+
+### The connection
+
 From `src/server/mail.ts`:
 
 ```ts
@@ -54,7 +76,7 @@ requireTLS: !!env.SMTP_USER, // a password is never sent in clear
 
 After your server, the message goes from relay to relay. Between them, TLS is opportunistic unless the receiving domain publishes MTA-STS or DANE, and each relay reads the content.
 
-## The secret link
+### The secret link
 
 | Property | Value |
 |---|---|
@@ -68,7 +90,7 @@ After your server, the message goes from relay to relay. Between them, TLS is op
 
 The link works with a `GET`. A scanner that visits every link of an email can use it before the person. This is a known limit: see [Security](../06-security.md#known-limits).
 
-## No answer in the time
+### No answer in the time
 
 The page never waits for the server:
 
@@ -78,7 +100,7 @@ const WAITS = [0, 10_000, 60_000, 300_000];
 
 `sendLink` returns at once, and tries up to four times in the background. If the page waited, the duration of the answer would tell whether an address has an account (*user enumeration*, CWE-204). The text is the same in both cases too. The queue is in memory: a restart loses the emails that were waiting.
 
-## What an attacker looks for
+### What an attacker looks for
 
 | Attack | State in Hertz |
 |---|---|
@@ -88,7 +110,7 @@ const WAITS = [0, 10_000, 60_000, 300_000];
 | Poisoned link, built from the header `Host` | The link starts with `SITE_URL`, a value of the configuration |
 | Reading Mailpit | It has no authentication. Its port is published on `127.0.0.1` only. Do not use it on a server |
 
-## Your own domain
+### Your own domain
 
 | Record | What it proves | Aligned with the visible sender |
 |---|---|---|
@@ -98,7 +120,7 @@ const WAITS = [0, 10_000, 60_000, 300_000];
 
 Start DMARC with `p=none` and a report address, then move to `quarantine` and `reject`.
 
-## Verify
+### Verify
 
 The complete message, without sending it:
 

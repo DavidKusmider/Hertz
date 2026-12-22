@@ -9,7 +9,7 @@ aliases: [Dialogs, Transitions, Focus trap, Accessibility]
 
 # Headless UI
 
-[Headless UI](https://headlessui.com/) 2.2 implements the behaviour of the *WAI-ARIA* patterns, without any style. Hertz uses `Dialog` and `Transition`. A modal dialog is a small state machine about the focus, and most hand-written ones are wrong.
+[Headless UI](https://headlessui.com/) gives the **behaviour** of the windows that open above the page, without any style. Hertz brings the look.
 
 ## The contract of a modal dialog
 
@@ -30,6 +30,25 @@ stateDiagram-v2
 
 </details>
 
+A window looks simple, but it has to do a lot:
+
+- the page behind can no longer be clicked;
+- the **Tab** key stays inside the window;
+- **Escape** closes it, and the keyboard goes back to the button that opened it;
+- a screen reader announces it, with its title.
+
+Without this, somebody who uses the keyboard gets lost behind the window.
+
+## In Hertz
+
+One component, `src/app/components/ui/Modal.tsx`, is used by every window. It also adds the animation: the window stays in the page until the end of its exit, then disappears.
+
+## More technical
+
+[Headless UI](https://headlessui.com/) 2.2 implements the behaviour of the *WAI-ARIA* patterns, without any style. Hertz uses `Dialog` and `Transition`. A modal dialog is a small state machine about the focus, and most hand-written ones are wrong.
+
+### The contract in detail
+
 | Requirement | How it is done |
 |---|---|
 | Announced as a dialog | `role="dialog"`, `aria-modal="true"`, `aria-labelledby` on the `DialogTitle` |
@@ -38,7 +57,7 @@ stateDiagram-v2
 | Nothing scrolls behind | `overflow: hidden` on the document, with the width of the scroll bar compensated |
 | Rendered above everything | A *portal* at the end of `<body>`, out of any `overflow` or `z-index` of the parents |
 
-## In Hertz: one component
+### The code: one component
 
 All the windows are `src/app/components/ui/Modal.tsx`:
 
@@ -55,13 +74,13 @@ leave="ease-in duration-150" leaveFrom={shown} leaveTo={hidden}
 
 React removes an element at once. `Transition` delays the unmount until `transitionend`, then calls `afterLeave`. The group panel opens its next dialog only there: two open dialogs would fight for the focus.
 
-## Why this belongs to security
+### Why this belongs to security
 
 - **Confirmation of a destructive action.** The focus starts on a known element, and a key pressed by reflex cannot reach the page behind.
 - **Clickjacking** is the same subject from the outside: a page that puts Hertz in a transparent frame. The answers carry `frame-ancestors 'none'` and `X-Frame-Options: DENY`.
 - **The warning of a changed key** only protects if everybody perceives it, with a screen reader too. The state is written in words, never by a colour alone.
 
-## Verify
+### Verify
 
 With the keyboard only: open a group, then its settings.
 
@@ -69,7 +88,7 @@ With the keyboard only: open a group, then its settings.
 2. **Escape**: it closes, and the button that opened it has the focus again.
 3. In the developer tools, the element next to the portal has the attribute `inert` while the panel is open.
 
-## Details that matter
+### Details that matter
 
 - **An icon has no name.** Each button with only an icon has an `aria-label`. The [tests](19-playwright.md) look for the elements by role and name, so a missing one breaks a test.
 - **`as={Fragment}`** adds no element: the child must accept a `ref` and a `className`.

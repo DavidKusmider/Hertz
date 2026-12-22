@@ -9,14 +9,7 @@ aliases: [MediaRecorder, Web Audio, Voice messages, Canvas]
 
 # Audio and canvas
 
-Voice messages and the drawn waves use four interfaces of the browser, and no library.
-
-| Interface | Role in Hertz |
-|---|---|
-| `getUserMedia` | Permission, and a stream from the microphone |
-| `MediaRecorder` | Compression to AAC or Opus, 32 kbit/s |
-| `AudioContext`, `AnalyserNode` | Level of the signal during the recording |
-| `OfflineAudioContext` | Decoding to PCM before the playback |
+Voice messages and the animated waves use what the browser already has: no library is needed.
 
 ## The path of a voice message
 
@@ -34,6 +27,34 @@ flowchart LR
 
 </details>
 
+1. The browser asks for your permission, then opens the microphone.
+2. The sound goes two ways. A **recorder** makes a small file, and an **analyser** measures the volume to draw the wave.
+3. When you press Send, the file is encrypted in the browser with a key of its own.
+4. The server receives bytes that mean nothing to it. The key, the duration and the wave travel inside the encrypted message.
+
+## In Hertz
+
+- The recording is in `Recorder.tsx`, and the playback in `src/utils/sound.ts`.
+- The microphone closes as soon as the recording ends, even after an error.
+- The server refuses the camera and the location for the whole site: only the microphone can be asked for.
+- The waves of the home page are drawn on a `canvas`. They stop when they leave the screen, and stay still if you asked your system for less motion.
+
+> [!NOTE]
+> The server does not hear the message, but it sees its **size**. So it can guess the duration.
+
+## More technical
+
+Voice messages and the drawn waves use four interfaces of the browser, and no library.
+
+| Interface | Role in Hertz |
+|---|---|
+| `getUserMedia` | Permission, and a stream from the microphone |
+| `MediaRecorder` | Compression to AAC or Opus, 32 kbit/s |
+| `AudioContext`, `AnalyserNode` | Level of the signal during the recording |
+| `OfflineAudioContext` | Decoding to PCM before the playback |
+
+### Capture
+
 From `src/app/(app)/conversations/[conversationId]/components/Recorder.tsx`:
 
 ```ts
@@ -45,7 +66,7 @@ all.push(samples.reduce((top, value) => Math.max(top, Math.abs(value - 128)), 0)
 
 The peaks, the duration and the MIME type travel **inside the encrypted message**. The server stores bytes without a name or a type.
 
-## Permission
+### Permission
 
 `getUserMedia` needs a secure context, the consent of the person for this origin, and the header `Permissions-Policy`. From `next.config.mjs`:
 
@@ -57,12 +78,12 @@ The peaks, the duration and the MIME type travel **inside the encrypted message*
 
 `track.stop()` ends the capture and the indicator of the browser. The function `release` calls it on every way out, an error or a closed window included. A `MediaRecorder` that is only stopped leaves the microphone open.
 
-## What the server learns
+### What the server learns
 
 > [!IMPORTANT]
 > The content is encrypted, the size is not. At a constant 32 kbit/s, 4 kB is about one second: the server knows **roughly how long** each voice message is, who sent it, to which group, and when. Padding the file to fixed sizes would hide it.
 
-## Decoding a file that you do not control
+### Decoding a file that you do not control
 
 The file comes from another member, and the server cannot inspect it. The audio decoder of the browser therefore reads hostile input. It is native code, with a history of serious flaws. The browser isolates it in a sandboxed process, and its updates are the protection.
 
@@ -76,7 +97,7 @@ const sound = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes.sl
 - The file of a recorder does not contain its duration, and Firefox then cannot seek in it. The WAV header does.
 - The cost is memory: 48 kB for one second in 16 bits, twice that as floats during the decoding. The limit of 5 minutes and the 10 MB of a file bound it in the interface. A modified client can send a more compressed file: the decoding happens on a click, not on arrival.
 
-## The waves
+### The waves
 
 `src/app/components/home/useWave.ts` draws on a `canvas` in `requestAnimationFrame`. It serves the tuner of the home page, the sign-in page, and the edges between the sections (`Edge.tsx`). Each edge is a function of the position and of the time:
 
@@ -90,7 +111,7 @@ halves: {
 
 An `IntersectionObserver` stops the drawing outside of the screen, and `prefers-reduced-motion` leaves one still image. The canvas is `aria-hidden`: it carries no information that the text does not give.
 
-## Verify
+### Verify
 
 The levels of your microphone. Paste this in the console of Hertz, accept, and speak:
 
@@ -116,7 +137,7 @@ What the server has (random bytes, no header of a known format):
 docker compose exec app sh -c 'f=$(ls -t /data/files/shared/* | head -1); wc -c < $f; head -c 32 $f | od -An -tx1'
 ```
 
-## Details that matter
+### Details that matter
 
 - **Formats.** Chromium and Firefox record Opus in WebM or Ogg, Safari AAC in MP4. `FORMATS` tries AAC first, as every browser plays it.
 - **A sound needs a gesture.** The browser refuses `play()` without a recent click.

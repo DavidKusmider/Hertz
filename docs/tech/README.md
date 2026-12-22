@@ -9,9 +9,12 @@ aliases: [Tools, Technologies]
 
 # Tech stack, tool by tool
 
-19 pages, written for somebody who has to **review, attack or defend** this application. The order is the one of a request that enters the system: the host, the proxy, the process, the database, then the cryptography and the interface.
+19 pages, one for each tool. The order is the one of a request that enters the system: the host, the proxy, the process, the database, then the cryptography and the interface.
 
-Each page has the same parts: the mechanism and its protocol, the real code of Hertz, **what an attacker looks for** and the state here, commands to **verify** the claims, and the details that matter. What is not covered is written too.
+Each page has two levels:
+
+1. **A readable part**: what the tool is, how it works with a chart, and how Hertz uses it.
+2. **"More technical"**, for a review: the protocol, the settings, what an attacker looks for and the state here, commands to verify it, and the limits.
 
 For the short list with every version, see [Tech stack](../04-tech-stack.md).
 

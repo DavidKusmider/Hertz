@@ -9,7 +9,9 @@ aliases: [Docker Compose, Dockerfile, Containers, OCI]
 
 # Docker
 
-A container is a **process of the host**, started by `runc` with its own namespaces, a cgroup, a reduced set of capabilities and a seccomp filter. It shares the kernel of the host: the isolation boundary is the system call interface, not a hypervisor. Docker adds the image format (OCI), the build, the networks and the volumes. Compose declares the whole stack in one file.
+[Docker](https://www.docker.com/) runs each part of Hertz in a **container**: a normal process of your computer, closed in its own view of the system. It has its own files, its own network and its own list of processes. Unlike a virtual machine it has no kernel of its own, so it starts in less than a second.
+
+An **image** is the read-only model of a container: a small Linux, Node.js and the code. **Docker Compose** reads `docker-compose.yml` and starts all the containers of Hertz in the right order.
 
 ## From the image to the process
 
@@ -31,6 +33,49 @@ flowchart LR
 
 </details>
 
+How to read it:
+
+1. The `Dockerfile` is a recipe. Each instruction produces a **layer**, a set of files identified by its SHA-256.
+2. A layer whose inputs did not change comes from the cache. The packages are installed before the code is copied, so a change in the code does not install everything again.
+3. Starting a container adds a thin writable layer on top. It disappears with the container.
+4. What must survive goes into a **volume**. In Hertz: the database, the encrypted files and the certificates.
+
+The isolation comes from the Linux kernel. *Namespaces* limit what a process can **see**, *cgroups* what it can **consume**, *capabilities* and *seccomp* what it can **do**.
+
+## In Hertz
+
+| Container | Role | Reachable from outside |
+|---|---|---|
+| `proxy` | [Caddy](02-caddy.md): HTTPS | Yes, 80 and 443 |
+| `app` | The site, in [Node.js](03-nodejs.md) | No |
+| `db` | [PostgreSQL](07-postgresql.md) | No |
+| `migrate` | Prepares the tables, then stops | No |
+| `mail` | Mailbox for the tests | Only from this computer |
+
+The containers find each other by name: `app` connects to `db`. Three choices matter for security:
+
+- The site runs as the user `node`, not as root.
+- Only the proxy is open to the network. By default, it listens on this computer only.
+- The secrets come from `.env` when the containers start. They are not in the image.
+
+## Commands for the project
+
+| Command | Effect |
+|---|---|
+| `docker compose up -d --build --wait` | Builds, starts in the order of `depends_on`, returns when each healthcheck passes |
+| `docker compose ps -a` | State and exit code, `migrate` included |
+| `docker compose logs -f app` | Standard output of PID 1 |
+| `docker compose down` | Removes containers and network. The volumes stay |
+
+> [!CAUTION]
+> `docker compose down -v` also deletes the volumes: every account, message and file.
+
+## More technical
+
+A container is a **process of the host**, started by `runc` with its own namespaces, a cgroup, a reduced set of capabilities and a seccomp filter. It shares the kernel of the host: the isolation boundary is the system call interface, not a hypervisor. Docker adds the image format (OCI), the build, the networks and the volumes. Compose declares the whole stack in one file.
+
+### Image, filesystem, runtime
+
 - **Image.** A manifest points to a config and to layers, and each of them is addressed by its SHA-256. The digest of the manifest therefore commits to every byte. A **tag** does not: `node:26-alpine` can point to another digest tomorrow.
 - **Filesystem.** `overlayfs` stacks the layers as `lowerdir` (read-only) and adds one `upperdir` for each container. A deleted file of a lower layer is only hidden by a *whiteout*: a secret copied in one layer and removed in the next one is still in the image.
 - **Runtime.** `dockerd` asks `containerd`, which calls `runc`. `runc` calls `clone()` and `unshare()` with the namespaces, joins the cgroup, drops the capabilities, loads the seccomp filter, then calls `execve()`.
@@ -43,7 +88,7 @@ flowchart LR
 | Capabilities | Splits the power of root | The default set of Docker: 14, mask `a80425fb` |
 | seccomp | Filters the system calls | The default profile, `Seccomp: 2` (filter mode) |
 
-## The build: three stages
+### The build: three stages
 
 From `Dockerfile`:
 
@@ -65,7 +110,7 @@ Only the traced files reach the last stage: no npm, no compiler, no source map, 
 
 `.dockerignore` is an **allow list**. `*` excludes everything, then `!src` and nine other lines let the code of the site in. So `.env`, `certificates/` or any folder dropped into the project never reach the build context.
 
-## The network
+### The network
 
 Compose creates one bridge, with an embedded DNS server on `127.0.0.11` that resolves `db` or `app`. All five containers share this bridge, without a filter between them.
 
@@ -78,7 +123,7 @@ A published port is a `DNAT` rule in the `nat` table:
 > [!WARNING]
 > These packets go through `FORWARD`, not `INPUT`. **A `ufw deny` does not protect a published port.** The address in `ports:` does: Hertz binds to `127.0.0.1` unless `BIND_ADDRESS` says otherwise, and only `proxy` and `mail` publish a port. Rules of your own go into the chain `DOCKER-USER`.
 
-## State of each container
+### State of each container
 
 Read in `/proc/1/status` of the running stack:
 
@@ -89,7 +134,7 @@ Read in `/proc/1/status` of the running stack:
 | `db` | `postgres` | None after the start: the entry point drops root | Nothing |
 | `mail` | 0 | 14 | 8025, on `127.0.0.1` only |
 
-## Secrets
+### Secrets
 
 `APP_SECRET` and `POSTGRES_PASSWORD` are environment variables. Know who can read them:
 
@@ -100,7 +145,7 @@ Read in `/proc/1/status` of the running stack:
 > [!CAUTION]
 > Membership of the group `docker` equals root on the host: `docker run -v /:/host` is enough. Never mount `/var/run/docker.sock` in a container that faces the network. Hertz mounts it nowhere.
 
-## What an attacker looks for
+### What an attacker looks for
 
 | Attack | State in Hertz |
 |---|---|
@@ -110,7 +155,7 @@ Read in `/proc/1/status` of the running stack:
 | Poisoned base image or package | Tags are not pinned to a digest. Packages are, by the lock file |
 | Memory or process exhaustion | Not limited by default |
 
-## Hardening
+### Hardening
 
 The default file favours a start that works everywhere. On a server, add `docker-compose.hardened.yml`. This override was started with the images of the project, and every container was healthy:
 
@@ -143,7 +188,7 @@ docker compose -f docker-compose.yml -f docker-compose.hardened.yml up -d --wait
 
 To go further: rootless Docker or `userns-remap`, images pinned with `@sha256:…`, a scan with Trivy or Docker Scout, and two networks, so that `proxy` cannot reach `db`.
 
-## Verify
+### Verify
 
 The capabilities, the seccomp mode and `NoNewPrivs` of the site:
 
@@ -163,19 +208,7 @@ Proof that no secret is in the image (it must print nothing):
 docker run --rm --entrypoint sh hertz -c 'find / -name ".env*" -not -path "/proc/*" 2>/dev/null; env | grep -i secret'
 ```
 
-## Commands for the project
-
-| Command | Effect |
-|---|---|
-| `docker compose up -d --build --wait` | Builds, starts in the order of `depends_on`, returns when each healthcheck passes |
-| `docker compose ps -a` | State and exit code, `migrate` included |
-| `docker compose logs -f app` | Standard output of PID 1 |
-| `docker compose down` | Removes containers and network. The volumes stay |
-
-> [!CAUTION]
-> `docker compose down -v` also deletes the volumes: every account, message and file.
-
-## Details that matter
+### Details that matter
 
 - **PID 1.** `init: true` puts `docker-init` (tini) first. It forwards `SIGTERM` to Node.js and reaps zombies. Without it, the kernel ignores a signal that PID 1 does not handle, and `docker stop` ends in `SIGKILL` after 10 seconds.
 - **Start order.** `db` healthy, then `migrate` exits with 0 (`service_completed_successfully`), then `app` healthy, then `proxy`. The healthcheck of `app` runs a query, so *healthy* includes the database.

@@ -9,7 +9,7 @@ aliases: [HTTPS, Reverse proxy, TLS, ACME]
 
 # Caddy
 
-[Caddy](https://caddyserver.com/) 2 is the only entry point of the stack. It terminates TLS, obtains and renews the certificates with ACME, filters some paths, and forwards HTTP/1.1 to `app:3000` on the internal bridge. It is written in Go: the TLS stack is `crypto/tls`, not OpenSSL.
+[Caddy](https://caddyserver.com/) is a **reverse proxy**: the visitors talk to it, and it talks to the application. It is the only door of Hertz. It has two jobs: HTTPS with certificates that renew themselves, and a first filter on the requests.
 
 ## Getting a certificate: ACME
 
@@ -36,6 +36,33 @@ sequenceDiagram
 
 </details>
 
+How to read it:
+
+1. On a server with a domain, Caddy asks Let's Encrypt for a certificate. It must first prove that it controls the domain, by answering a challenge on port 80 or 443. This protocol is called **ACME**.
+2. The browser checks this certificate and opens an encrypted connection (TLS).
+3. Caddy decrypts, then passes the request to the application over plain HTTP, inside the network of Docker. This is called **TLS termination**.
+
+On `localhost`, no public authority can sign. Caddy creates its own small authority, which your browser does not know: this explains the warning.
+
+> [!NOTE]
+> HTTPS protects the way between the browser and the server. The messages have a second protection, the [end-to-end encryption](../07-encryption.md): Caddy and the application only see closed envelopes.
+
+## In Hertz
+
+The file is `docker/proxy/Caddyfile`. The most important line gives the real address of the visitor to the site, and **replaces** what the visitor may have written there:
+
+```caddyfile
+header_up X-Real-IP {client_ip}
+```
+
+The [limits](../06-security.md#limits) on the passwords count by address. Without this line, an attacker could change address at each try.
+
+## More technical
+
+[Caddy](https://caddyserver.com/) 2 is the only entry point of the stack. It terminates TLS, obtains and renews the certificates with ACME, filters some paths, and forwards HTTP/1.1 to `app:3000` on the internal bridge. It is written in Go: the TLS stack is `crypto/tls`, not OpenSSL.
+
+### ACME
+
 ACME is RFC 8555. The authority gives a token, and expects `token.thumbprint(account key)` from an endpoint that only the owner of the name controls:
 
 | Challenge | Where the authority looks | Needs |
@@ -49,7 +76,7 @@ Caddy uses the first two without configuration, and renews when about a third of
 > [!NOTE]
 > Every public certificate is written in the Certificate Transparency logs. The name of your server becomes public within minutes, and scanners read these logs.
 
-## The local authority
+### The local authority
 
 For `localhost`, no public authority can sign. Caddy creates its own, in the volume `proxy-data`:
 
@@ -64,7 +91,7 @@ For `localhost`, no public authority can sign. Caddy creates its own, in the vol
 > [!CAUTION]
 > Once your machine trusts this root, whoever reads `root.key` can sign a certificate for **any** name, and your browser will accept it. Never copy `proxy-data` to another machine, and never trust the root of somebody else.
 
-## What is negotiated
+### What is negotiated
 
 Measured against the running container (Caddy 2.11), with `openssl s_client` and Node.js:
 
@@ -81,7 +108,7 @@ Every suite has forward secrecy. The hybrid group protects recorded traffic agai
 > [!NOTE]
 > The answers announce HTTP/3 (`alt-svc: h3=":443"`), but `docker-compose.yml` publishes 443 in TCP only. Browsers try QUIC, fail, and stay on HTTP/2. To enable it, publish `443:443/udp` too.
 
-## The configuration
+### The configuration
 
 `docker/proxy/Caddyfile` starts with the global options:
 
@@ -119,11 +146,11 @@ handle @private {
 
 `@private` is a case-insensitive expression that matches dotfiles, the folders of the project and extensions such as `.sql`, `.env`, `.map` or `.pem`. It is a second barrier: these files are not in the image either.
 
-## WebSocket
+### WebSocket
 
 An `Upgrade: websocket` travels over HTTP/1.1. `reverse_proxy` detects the answer `101`, takes over both TCP connections and copies the bytes in both directions, without reading the frames. See [socket.io](06-socket-io.md#the-handshake).
 
-## What an attacker looks for
+### What an attacker looks for
 
 | Attack | State in Hertz |
 |---|---|
@@ -134,7 +161,7 @@ An `Upgrade: websocket` travels over HTTP/1.1. `reverse_proxy` detects the answe
 | Fingerprinting | `header -Server` applies to the site only. The redirect of port 80 still says `Server: Caddy`, and the site answers `via: 1.1 Caddy` |
 | Exhaustion | No rate limit in Caddy: `app` counts, after the request has crossed the proxy |
 
-## Verify
+### Verify
 
 Protocol, suite and certificate:
 
@@ -156,7 +183,7 @@ curl -k -o /dev/null -w "%{http_code}\n" https://localhost/.env
 
 On a real domain, `testssl.sh` or SSL Labs give the complete report.
 
-## Details that matter
+### Details that matter
 
 - **`proxy-data` is state.** It holds the ACME account key and the certificates. Without the volume, each restart orders a new certificate, and Let’s Encrypt limits identical certificates to five in a week.
 - **Behind another proxy or a CDN**, set `TRUSTED_PROXIES`. Otherwise every visitor has the address of that proxy, and shares its counters.
