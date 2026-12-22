@@ -17,7 +17,7 @@ A chat application where the server carries everything and can read nothing: mes
 ![Caddy](https://img.shields.io/badge/Caddy_2-1F88C0?style=for-the-badge&logo=caddy&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
-[Demo](#-demo) · [Features](#-features) · [Screenshots](#-screenshots) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Tech stack](#-tech-stack) · [Configuration](#%EF%B8%8F-configuration) · [Security docs](#-security-docs)
+[Demo](#-demo) · [Features](#-features) · [Screenshots](#-screenshots) · [Quick start](#-quick-start) · [How it works](#-how-it-works) · [Tech stack](#-tech-stack) · [Configuration](#%EF%B8%8F-configuration) · [Security docs](#-security-docs) · [**Documentation**](docs/README.md)
 
 <br>
 
@@ -313,6 +313,17 @@ The application explains itself, at <https://localhost/security>. The examples c
 > [!WARNING]
 > Hertz is a student project, and no independent expert has checked it. It has no forward secrecy. For a secret that puts somebody in danger, use Signal.
 
+## 📖 Documentation
+
+The folder [docs/](docs/README.md) explains everything in depth, with animated diagrams. It reads well on GitHub, and opens as a vault in Obsidian.
+
+| To know | Read |
+| --- | --- |
+| What it does and how it is built | [Overview](docs/01-overview.md), [Features](docs/02-features.md), [Architecture](docs/03-architecture.md), [Tech stack](docs/04-tech-stack.md), [Data model](docs/05-data-model.md) |
+| How it protects | [Security](docs/06-security.md), [Encryption](docs/07-encryption.md) |
+| How to look after it | [Administration](docs/08-administration.md), [Languages](docs/09-languages.md), [Emails](docs/10-emails.md) |
+| How to run it | [Deployment](docs/11-deployment.md), [Configuration](docs/12-configuration.md), [Testing](docs/13-testing.md), [Troubleshooting](docs/14-troubleshooting.md) |
+
 ## 📁 Project structure
 
 ```text
@@ -327,9 +338,9 @@ hertz/
 │  └─ proxy.ts        security headers of every answer
 ├─ database/          tables and access rules, applied in order
 ├─ docker/            settings of the proxy
-├─ docs/              pictures, video and diagram of this page
+├─ docs/              the documentation, with its pictures and diagrams
 ├─ tests/             test in a real browser
-├─ tools/             secrets, demo accounts, video, diagram
+├─ tools/             secrets, demo accounts, video, diagrams
 ├─ socket.js          starts Next.js and socket.io together
 └─ docker-compose.yml
 ```

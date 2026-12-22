@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 360" width="1100" height="360" role="img" aria-label="Eight wrong passwords are allowed in fifteen minutes for one address from one place. The ninth is refused without checking it. After the window, the counter starts again.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 2.1% { opacity: 0.12; } 3.6%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@keyframes turn1 { 0%, 9.4% { opacity: 0.12; } 10.9%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@keyframes turn2 { 0%, 16.7% { opacity: 0.12; } 18.2%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@keyframes turn3 { 0%, 24.0% { opacity: 0.12; } 25.5%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@keyframes turn4 { 0%, 31.2% { opacity: 0.12; } 32.7%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@keyframes turn5 { 0%, 38.5% { opacity: 0.12; } 40.0%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@keyframes turn6 { 0%, 45.8% { opacity: 0.12; } 47.3%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@keyframes turn7 { 0%, 53.0% { opacity: 0.12; } 54.5%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@keyframes turn8 { 0%, 60.3% { opacity: 0.12; } 61.8%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@keyframes turn9 { 0%, 76.7% { opacity: 0.12; } 78.2%, 95.5% { opacity: 1; } 97.0%, 100% { opacity: 0.12; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1100" height="360" rx="24" fill="#140922"/>
+<path d="M60 220H1040" stroke="#5b3f80" stroke-width="3"/>
+<rect x="50" y="110" width="770" height="180" rx="20" fill="none" stroke="#cbb0f7" stroke-width="2" stroke-dasharray="8 8"/><rect x="72" y="98" width="100" height="24" rx="12" fill="#140922"/><text x="82" y="115" class="code" fill="#b8a5cf">15 minutes</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Nine attempts to guess a password</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">8 in 15 minutes, for one email address and one place</text>
+<g class="part" style="animation: turn0 11s linear infinite backwards"><circle cx="100" cy="220" r="24" fill="#211235" stroke="#cbb0f7" stroke-width="3"/><text x="100" y="226" text-anchor="middle" class="title" fill="#f3ebfc">1</text><text x="100" y="174" text-anchor="middle" class="small" fill="#cbb0f7">wrong</text></g>
+<g class="part" style="animation: turn1 11s linear infinite backwards"><circle cx="182" cy="220" r="24" fill="#211235" stroke="#cbb0f7" stroke-width="3"/><text x="182" y="226" text-anchor="middle" class="title" fill="#f3ebfc">2</text><text x="182" y="174" text-anchor="middle" class="small" fill="#cbb0f7">wrong</text></g>
+<g class="part" style="animation: turn2 11s linear infinite backwards"><circle cx="264" cy="220" r="24" fill="#211235" stroke="#cbb0f7" stroke-width="3"/><text x="264" y="226" text-anchor="middle" class="title" fill="#f3ebfc">3</text><text x="264" y="174" text-anchor="middle" class="small" fill="#cbb0f7">wrong</text></g>
+<g class="part" style="animation: turn3 11s linear infinite backwards"><circle cx="346" cy="220" r="24" fill="#211235" stroke="#cbb0f7" stroke-width="3"/><text x="346" y="226" text-anchor="middle" class="title" fill="#f3ebfc">4</text><text x="346" y="174" text-anchor="middle" class="small" fill="#cbb0f7">wrong</text></g>
+<g class="part" style="animation: turn4 11s linear infinite backwards"><circle cx="428" cy="220" r="24" fill="#211235" stroke="#cbb0f7" stroke-width="3"/><text x="428" y="226" text-anchor="middle" class="title" fill="#f3ebfc">5</text><text x="428" y="174" text-anchor="middle" class="small" fill="#cbb0f7">wrong</text></g>
+<g class="part" style="animation: turn5 11s linear infinite backwards"><circle cx="510" cy="220" r="24" fill="#211235" stroke="#cbb0f7" stroke-width="3"/><text x="510" y="226" text-anchor="middle" class="title" fill="#f3ebfc">6</text><text x="510" y="174" text-anchor="middle" class="small" fill="#cbb0f7">wrong</text></g>
+<g class="part" style="animation: turn6 11s linear infinite backwards"><circle cx="592" cy="220" r="24" fill="#211235" stroke="#cbb0f7" stroke-width="3"/><text x="592" y="226" text-anchor="middle" class="title" fill="#f3ebfc">7</text><text x="592" y="174" text-anchor="middle" class="small" fill="#cbb0f7">wrong</text></g>
+<g class="part" style="animation: turn7 11s linear infinite backwards"><circle cx="674" cy="220" r="24" fill="#211235" stroke="#cbb0f7" stroke-width="3"/><text x="674" y="226" text-anchor="middle" class="title" fill="#f3ebfc">8</text><text x="674" y="174" text-anchor="middle" class="small" fill="#cbb0f7">wrong</text></g>
+<g class="part" style="animation: turn8 11s linear infinite backwards"><circle cx="756" cy="220" r="24" fill="#211235" stroke="#ff7dab" stroke-width="3"/><text x="756" y="226" text-anchor="middle" class="title" fill="#f3ebfc">9</text><text x="756" y="174" text-anchor="middle" class="small" fill="#ff7dab">refused</text></g>
+<g class="part" style="animation: turn9 11s linear infinite backwards"><circle cx="930" cy="220" r="24" fill="#cdf24e"/><path d="M919 220l8 8l15 -16" fill="none" stroke="#140922" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="930" y="174" text-anchor="middle" class="small" fill="#cdf24e">counter at zero</text></g>
+<text x="60" y="328" class="text" fill="#b8a5cf" text-anchor="start">“Too many attempts. Wait a few minutes and try again.” The right password sets the counter to zero.</text>
+</svg>

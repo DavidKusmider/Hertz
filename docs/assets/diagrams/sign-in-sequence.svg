@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" width="1100" height="760" role="img" aria-label="The password is checked with Argon2id, a random session token is made, and the database keeps only its SHA-256. With two-factor sign-in, a code is asked before anything is shown.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.55; } 0.1%, 8.7% { opacity: 1; } 10.2%, 100% { opacity: 0.55; } }
+@keyframes turn1 { 0%, 7.2% { opacity: 0.55; } 8.7%, 17.3% { opacity: 1; } 18.8%, 100% { opacity: 0.55; } }
+@keyframes turn2 { 0%, 15.8% { opacity: 0.55; } 17.3%, 26.0% { opacity: 1; } 27.5%, 100% { opacity: 0.55; } }
+@keyframes turn3 { 0%, 24.5% { opacity: 0.55; } 26.0%, 34.7% { opacity: 1; } 36.2%, 100% { opacity: 0.55; } }
+@keyframes turn4 { 0%, 33.2% { opacity: 0.55; } 34.7%, 43.3% { opacity: 1; } 44.8%, 100% { opacity: 0.55; } }
+@keyframes turn5 { 0%, 41.8% { opacity: 0.55; } 43.3%, 52.0% { opacity: 1; } 53.5%, 100% { opacity: 0.55; } }
+@keyframes turn6 { 0%, 50.5% { opacity: 0.55; } 52.0%, 60.7% { opacity: 1; } 62.2%, 100% { opacity: 0.55; } }
+@keyframes turn7 { 0%, 59.2% { opacity: 0.55; } 60.7%, 69.3% { opacity: 1; } 70.8%, 100% { opacity: 0.55; } }
+@keyframes turn8 { 0%, 67.8% { opacity: 0.55; } 69.3%, 78.0% { opacity: 1; } 79.5%, 100% { opacity: 0.55; } }
+@keyframes turn9 { 0%, 76.5% { opacity: 0.55; } 78.0%, 86.7% { opacity: 1; } 88.2%, 100% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1100" height="760" rx="24" fill="#140922"/>
+<path d="M110 130V740" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M550 130V740" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M990 130V740" stroke="#5b3f80" stroke-width="2" stroke-dasharray="4 6"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Signing in with a password</text>
+<rect x="14" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="110" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Browser</text>
+<text x="110" y="115" class="small" fill="#b8a5cf" text-anchor="middle">login form</text>
+<rect x="454" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/>
+<text x="550" y="93" class="title" fill="#f3ebfc" text-anchor="middle">Server</text>
+<text x="550" y="115" class="small" fill="#b8a5cf" text-anchor="middle">authActions.ts</text>
+<rect x="894" y="66" width="192" height="64" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/>
+<text x="990" y="93" class="title" fill="#f3ebfc" text-anchor="middle">PostgreSQL</text>
+<text x="990" y="115" class="small" fill="#b8a5cf" text-anchor="middle">schema auth</text>
+<rect x="229" y="143" width="202" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn0 15.0s linear infinite backwards"><path d="M110 168H542" stroke="#cdf24e" stroke-width="2.5"/><path d="M539 162L548 168L539 174" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="157" text-anchor="middle" class="small" fill="#f3ebfc">email, password, form token</text></g>
+<rect x="450" y="197" width="200" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn1 15.0s linear infinite backwards"><rect x="450" y="197" width="200" height="30" rx="8" fill="#35204f"/><text x="550" y="217" text-anchor="middle" class="small" fill="#f3ebfc">form token, then attempts</text></g>
+<rect x="717" y="243" width="106" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn2 15.0s linear infinite backwards"><path d="M550 268H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 262L988 268L979 274" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="770" y="257" text-anchor="middle" class="small" fill="#f3ebfc">read the hash</text></g>
+<rect x="391" y="297" width="318" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn3 15.0s linear infinite backwards"><rect x="391" y="297" width="318" height="30" rx="8" fill="#35204f"/><text x="550" y="317" text-anchor="middle" class="small" fill="#f3ebfc">Argon2id, 64 MB: same time without account</text></g>
+<rect x="686" y="343" width="168" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn4 15.0s linear infinite backwards"><path d="M550 368H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 362L988 368L979 374" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="770" y="357" text-anchor="middle" class="small" fill="#f3ebfc">SHA-256 of a new token</text></g>
+<rect x="229" y="393" width="202" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn5 15.0s linear infinite backwards"><path d="M550 418H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 412L112 418L121 424" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="407" text-anchor="middle" class="small" fill="#f3ebfc">cookie __Host-hertz-session</text></g>
+<path d="M20 480H1080" stroke="#35204f" stroke-width="2"/>
+<rect x="28" y="468" width="296" height="24" rx="12" fill="#35204f"/>
+<text x="40" y="485" class="code" fill="#f3ebfc" text-anchor="start">only when two-factor sign-in is on</text>
+<rect x="294" y="507" width="71" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn6 15.0s linear infinite backwards"><path d="M110 532H542" stroke="#cdf24e" stroke-width="2.5"/><path d="M539 526L548 532L539 538" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="521" text-anchor="middle" class="small" fill="#f3ebfc">6 digits</text></g>
+<rect x="439" y="561" width="221" height="30" rx="8" fill="#140922"/>
+<g class="part" style="animation: turn7 15.0s linear infinite backwards"><rect x="439" y="561" width="221" height="30" rx="8" fill="#35204f"/><text x="550" y="581" text-anchor="middle" class="small" fill="#f3ebfc">right, and never used before</text></g>
+<rect x="700" y="607" width="140" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn8 15.0s linear infinite backwards"><path d="M550 632H982" stroke="#cdf24e" stroke-width="2.5"/><path d="M979 626L988 632L979 638" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="770" y="621" text-anchor="middle" class="small" fill="#f3ebfc">second_step = true</text></g>
+<rect x="277" y="657" width="106" height="19" rx="9" fill="#140922"/>
+<g class="part" style="animation: turn9 15.0s linear infinite backwards"><path d="M550 682H118" stroke="#cdf24e" stroke-width="2.5"/><path d="M121 676L112 682L121 688" fill="none" stroke="#cdf24e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="330" y="671" text-anchor="middle" class="small" fill="#f3ebfc">conversations</text></g>
+</svg>

@@ -67,22 +67,19 @@
 @keyframes grow-in { from { transform: scale(0.6); opacity: 0; } }
 
 /* ---------------------------------------------------------------- Buttons
-   Under the pointer they rise and their icon answers. Pressed, they give way
-   and send a wave from the finger (PressWaves.tsx). */
+   Only the filled buttons, the ones that do something, move: they rise under
+   the pointer, give way, and send a wave (PressWaves.tsx). Icons, menus and the
+   security docs stay still. */
 @media (hover: hover) {
-  .btn:hover:not(:disabled) { translate: 0 -2px; }
-  .btn:hover:not(:disabled) svg, .icon-btn:hover:not(:disabled) svg { animation: tuned 460ms var(--ease); }
-  :is(.btn-main, .btn-home, .btn-danger):hover:not(:disabled) { box-shadow: var(--button-lift); }
+  :is(.btn-main, .btn-home, .btn-danger):hover:not(:disabled):not(.is-calm *) { translate: 0 -2px; box-shadow: var(--button-lift); }
 }
-:is(.btn, .icon-btn, .tile, .photo):active:not(:disabled) { translate: 0 0; scale: 0.94; transition-duration: 60ms; }
+:is(.btn-main, .btn-home, .btn-danger):active:not(:disabled):not(.is-calm *) { translate: 0 0; scale: 0.95; transition-duration: 60ms; }
 .btn:disabled { cursor: not-allowed; }
 .icon-btn[aria-expanded="true"] { background: var(--raised); }
-.icon-btn[aria-expanded="true"] svg { rotate: 90deg; }
-.icon-btn svg { transition: rotate 260ms var(--ease); }
 [data-look="ultraviolet"] { --button-lift: 0 6px 22px -6px var(--signal); }
 [data-look="phosphor"] { --button-lift: 0 0 0 1px var(--page), 0 0 0 3px var(--signal), 0 0 16px var(--signal); }
 [data-look="riso"] { --button-lift: 6px 6px 0 var(--second-ink); }
-[data-look="riso"] .btn:active:not(:disabled) { box-shadow: 0 0 0 var(--second-ink); translate: 3px 3px; scale: 1; }
+[data-look="riso"] :is(.btn-main, .btn-home, .btn-danger):active:not(:disabled):not(.is-calm *) { box-shadow: 0 0 0 var(--second-ink); translate: 3px 3px; scale: 1; }
 [data-look="dusk"] { --button-lift: 0 10px 28px -8px var(--signal); }
 .press-wave { position: fixed; z-index: 60; overflow: hidden; pointer-events: none; }
 .press-wave i { position: absolute; left: var(--x); top: var(--y); width: 24px; height: 24px; margin: -12px; border: 2px solid currentColor; border-radius: 50%; opacity: 0; animation: press-wave 620ms ease-out both; }
@@ -93,12 +90,9 @@
 [data-look="riso"] .press-wave i + i { display: none; }
 [data-look="dusk"] .press-wave i { animation-duration: 950ms; }
 
-.conversation-name { transition: background var(--quick), scale 220ms var(--ease); }
+.conversation-name, .tile { transition: background var(--quick); }
 .conversation-name:hover { background: var(--raised); }
-.conversation-name:active { scale: 0.98; }
-.tile, .photo { transition: background var(--quick), translate 220ms var(--ease), scale 220ms var(--ease); }
-.tile:hover:not(:disabled) { translate: 0 -2px; background: var(--sky-bubble); }
-.tile:hover:not(:disabled) svg { animation: tuned 460ms var(--ease); }
+.tile:hover:not(:disabled) { background: var(--sky-bubble); }
 .photo-large img { width: 100%; max-width: none; height: auto; max-height: 62dvh; object-fit: contain; }
 .photo img { transition: scale 320ms var(--ease); }
 .photo:hover img { scale: 1.07; }
@@ -144,11 +138,6 @@
 [data-look="dusk"] .page-in { animation: rise-in 420ms var(--ease); }
 @keyframes rise-in { from { transform: translateY(18px); opacity: 0; } }
 
-a[aria-current="page"] .nav-icon { animation: tuned 460ms var(--ease); }
-@keyframes tuned {
-  25% { transform: scale(0.8, 1.25); }
-  55% { transform: scale(1.2, 0.85); }
-}
 .lively .avatar svg { transition: transform 300ms var(--ease); }
 .lively:hover .avatar svg { transform: scaleY(1.25) translateX(6%); }
 /* A line that was not there a moment ago */

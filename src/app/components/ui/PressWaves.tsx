@@ -2,12 +2,12 @@
 
 import { useEffect } from "react";
 
-/** A pressed button sends two waves from the finger. Drawn above the page, so that no button has to know about it. */
+/** A pressed main button sends two waves from the finger. Drawn above the page, so that no button has to know about it. */
 const PressWaves = () => {
   useEffect(() => {
     const draw = (target: EventTarget | null, x?: number, y?: number) => {
-      const button = (target as Element | null)?.closest?.<HTMLElement>(".btn, .icon-btn, .voice-play, .tile, .photo, nav a, nav button");
-      if (!button || button.matches(":disabled") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const button = (target as Element | null)?.closest?.<HTMLElement>(".btn-main, .btn-home, .btn-danger");
+      if (!button || button.closest(".is-calm") || button.matches(":disabled") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const { left, top, width, height } = button.getBoundingClientRect();
       const wave = document.createElement("span");
       wave.className = "press-wave";

@@ -29,7 +29,7 @@ const DocPage: React.FC<DocPageProps> = async ({ page, title, intro, contents, s
   const { status } = await getAccount();
   const next = PAGES[PAGES.findIndex(({ href }) => href === page) + 1];
   return (
-    <main className="min-h-dvh">
+    <main className="is-calm min-h-dvh">
       <div className="bg-sky pb-12">
         <SiteHeader isDocs />
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pt-8 md:grid-cols-[1fr_auto] md:px-10 md:pt-12">

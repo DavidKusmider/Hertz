@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 470" width="1220" height="470" role="img" aria-label="The site signs in to PostgreSQL as hertz_app, which can only read the accounts. For each request it becomes hertz_user, for one person, and the rules filter every row.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="470" rx="24" fill="#140922"/>
+<path d="M258 215C310 215 310 160 360 160" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M258 215C310 215 310 160 360 160'); animation: go 2.2s linear 0.0s infinite backwards"/>
+<path d="M258 275C310 275 310 350 360 350" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M258 275C310 275 310 350 360 350'); animation: go 2.2s linear 0.6s infinite backwards"/>
+<path d="M690 160H820" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M690 160H820'); animation: go 2s linear 0.4s infinite backwards"/>
+<path d="M690 350H740" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M690 350H740'); animation: go 1.4s linear 1.0s infinite backwards"/>
+<path d="M780 350H870" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M780 350H870'); animation: go 1.6s linear 1.4s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Two roles, so that a mistake shows nothing</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Even a query that forgets its “where” only returns the rows of the person who asks</text>
+<g><rect x="28" y="180" width="230" height="130" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="212" class="title" fill="#f3ebfc">The site</text><text x="240" y="211" text-anchor="end" class="code" fill="#cbb0f7">app</text><text x="46" y="237" class="text" fill="#b8a5cf">one transaction for</text><text x="46" y="257" class="text" fill="#b8a5cf">each request, in the</text><text x="46" y="277" class="text" fill="#b8a5cf">name of one person</text></g>
+<g><rect x="360" y="105" width="330" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="378" y="137" class="title" fill="#f3ebfc">hertz_app</text><text x="378" y="162" class="text" fill="#b8a5cf">signs in, checks sessions</text><text x="378" y="182" class="text" fill="#b8a5cf">no message, no profile</text></g>
+<g><rect x="360" y="295" width="330" height="110" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="378" y="327" class="title" fill="#f3ebfc">hertz_user</text><text x="378" y="352" class="code" fill="#b8a5cf">hertz.account = Bob</text><text x="378" y="372" class="code" fill="#b8a5cf">hertz.session = his device</text></g>
+<g><rect x="820" y="105" width="372" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="838" y="137" class="title" fill="#f3ebfc">schema auth</text><text x="838" y="162" class="code" fill="#b8a5cf">account, identity, session,</text><text x="838" y="182" class="code" fill="#b8a5cf">mail_link</text></g>
+<rect x="740" y="262" width="22" height="180" rx="11" fill="#cdf24e"/><rect x="768" y="262" width="12" height="180" rx="6" fill="#cdf24e" opacity="0.4"/>
+<text x="792" y="292" class="small" fill="#cdf24e" text-anchor="start">rules</text>
+<rect x="870" y="256" width="322" height="38" rx="12" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="888" y="281" class="text" fill="#f3ebfc" text-anchor="start">group of Bob</text>
+<text x="1174" y="281" class="small" fill="#cdf24e" text-anchor="end">shown</text>
+<rect x="870" y="304" width="322" height="38" rx="12" fill="#211235" stroke="#5b3f80" stroke-width="2"/>
+<text x="888" y="329" class="text" fill="#b8a5cf" text-anchor="start">group of Eve</text>
+<text x="1174" y="329" class="small" fill="#ff7dab" text-anchor="end">does not exist</text>
+<rect x="870" y="352" width="322" height="38" rx="12" fill="#211235" stroke="#cdf24e" stroke-width="2"/>
+<text x="888" y="377" class="text" fill="#f3ebfc" text-anchor="start">direct chat of Bob</text>
+<text x="1174" y="377" class="small" fill="#cdf24e" text-anchor="end">shown</text>
+<rect x="870" y="400" width="322" height="38" rx="12" fill="#211235" stroke="#5b3f80" stroke-width="2"/>
+<text x="888" y="425" class="text" fill="#b8a5cf" text-anchor="start">notification of Ada</text>
+<text x="1174" y="425" class="small" fill="#ff7dab" text-anchor="end">does not exist</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 470" width="1220" height="470" role="img" aria-label="A request passes Caddy, the origin check of src/proxy.ts, the action, then PostgreSQL applies its rules. The answer goes back, and socket.io tells the other browsers.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="470" rx="24" fill="#140922"/>
+<path d="M218 165H258" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M218 165H258'); animation: go 2.4s linear 0.3s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M218 165H258'); animation: back 2.4s linear 1.5s infinite backwards"/>
+<path d="M458 165H498" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M458 165H498'); animation: go 2.4s linear 0.7s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M458 165H498'); animation: back 2.4s linear 1.9s infinite backwards"/>
+<path d="M698 165H738" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M698 165H738'); animation: go 2.4s linear 1.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M698 165H738'); animation: back 2.4s linear 2.2s infinite backwards"/>
+<path d="M938 165H978" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M938 165H978'); animation: go 2.4s linear 1.4s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M938 165H978'); animation: back 2.4s linear 2.6s infinite backwards"/>
+<path d="M838 220V320" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M838 220V320'); animation: go 2s linear 1.6s infinite backwards"/>
+<path d="M738 365H498" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M738 365H498'); animation: go 2s linear 2.0s infinite backwards"/>
+<path d="M258 365H218" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M258 365H218'); animation: go 1.6s linear 2.6s infinite backwards"/>
+<path d="M498 365H458" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M498 365H458'); animation: go 1.6s linear 2.4s infinite backwards"/>
+<path d="M738 365H698" stroke="#5b3f80" stroke-width="3"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">One click, from the browser to the database</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Each stop can refuse. Nothing goes on without the one before.</text>
+<g><rect x="28" y="110" width="190" height="110" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="142" class="title" fill="#f3ebfc">Browser</text><text x="200" y="141" text-anchor="end" class="code" fill="#cdf24e">①</text><text x="46" y="167" class="text" fill="#b8a5cf">encrypts first,</text><text x="46" y="187" class="text" fill="#b8a5cf">then sends</text></g>
+<g><rect x="258" y="110" width="200" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="276" y="142" class="title" fill="#f3ebfc">Caddy</text><text x="440" y="141" text-anchor="end" class="code" fill="#cbb0f7">②</text><text x="276" y="167" class="text" fill="#b8a5cf">HTTPS, hides the</text><text x="276" y="187" class="text" fill="#b8a5cf">files of the project</text></g>
+<g><rect x="498" y="110" width="200" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="516" y="142" class="title" fill="#f3ebfc">src/proxy.ts</text><text x="680" y="141" text-anchor="end" class="code" fill="#cbb0f7">③</text><text x="516" y="167" class="text" fill="#b8a5cf">origin of the form,</text><text x="516" y="187" class="text" fill="#b8a5cf">headers, CSP nonce</text></g>
+<g><rect x="738" y="110" width="200" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="756" y="142" class="title" fill="#f3ebfc">Action</text><text x="920" y="141" text-anchor="end" class="code" fill="#cbb0f7">④</text><text x="756" y="167" class="text" fill="#b8a5cf">session, limits,</text><text x="756" y="187" class="text" fill="#b8a5cf">size, format</text></g>
+<g><rect x="978" y="110" width="214" height="110" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="996" y="142" class="title" fill="#f3ebfc">PostgreSQL</text><text x="1174" y="141" text-anchor="end" class="code" fill="#ff7dab">⑤</text><text x="996" y="167" class="text" fill="#b8a5cf">one transaction,</text><text x="996" y="187" class="text" fill="#b8a5cf">row level security</text></g>
+<g><rect x="738" y="320" width="200" height="96" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="756" y="352" class="title" fill="#f3ebfc">socket.io</text><text x="920" y="351" text-anchor="end" class="code" fill="#cdf24e">⑥</text><text x="756" y="377" class="text" fill="#b8a5cf">after the commit only</text></g>
+<g><rect x="498" y="320" width="200" height="96" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="516" y="352" class="title" fill="#f3ebfc">The room</text><text x="516" y="377" class="text" fill="#b8a5cf">members online</text></g>
+<g><rect x="28" y="320" width="430" height="96" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="352" class="title" fill="#f3ebfc">The other browsers</text><text x="46" y="377" class="text" fill="#b8a5cf">check the signature, open the envelope, show the text</text></g>
+</svg>
