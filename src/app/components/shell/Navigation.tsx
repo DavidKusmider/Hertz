@@ -24,6 +24,8 @@ const Navigation = () => {
     { label: t('Friends'), href: '/friends', icon: HiUsers, count: relations.filter((link) => link.id_other_user === me.id && link.state_relation === 0).length },
     { label: t('Notifications'), href: '/notifications', icon: HiBell, count: notifications.filter((one) => !one.read_at).length },
     { label: t('Profile'), href: '/profile', icon: HiUserCircle, count: 0 },
+    // Short on a phone, where the bar has five places.
+    { label: <><span className="md:hidden">{t('Docs')}</span><span className="hidden text-center leading-tight md:block">{t('Security docs')}</span></>, href: '/security', icon: HiShieldCheck, count: 0 },
   ];
 
   return (
@@ -39,7 +41,7 @@ const Navigation = () => {
       {pages.map(({ label, href, icon: Icon, count }) => {
         const active = pathname.startsWith(href);
         return (
-          <Link key={href} href={href} aria-current={active ? 'page' : undefined}
+          <Link key={href} href={href} aria-label={href === '/security' ? t('Security docs') : undefined} aria-current={active ? 'page' : undefined}
             className={clsx(item, active ? 'bg-raised text-ink' : idle)}>
             <Icon size={24} aria-hidden="true" className="nav-icon" />
             {label}{' '}
@@ -48,7 +50,6 @@ const Navigation = () => {
         );
       })}
       <div className="hidden md:mt-auto md:block md:w-full">
-        <Link href="/security" className={clsx(item, idle)}><HiShieldCheck size={24} aria-hidden="true" />{t("Security")}</Link>
         <ThemeButton showLabel className={clsx(item, idle)} />
         <form action="/auth/logout" method="post" className="w-full">
           <input type="hidden" name="token" value={formToken} />

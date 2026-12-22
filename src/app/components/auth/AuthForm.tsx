@@ -1,7 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from "react-dom";
-import { useEffect, useId, useState } from "react";
+import { useFormStatus } from "react-dom";
+import { useActionState, useEffect, useId, useState } from "react";
 import type { Text } from "@/i18n";
 import { useT } from "@/i18n/client";
 import type { FormState } from "@/server/authActions";
@@ -83,7 +83,7 @@ interface AuthFormProps {
 /** Works before the scripts are loaded: plain forms, checked by the server. */
 const AuthForm: React.FC<AuthFormProps> = ({ kind, action, submit, token, next }) => {
   const t = useT();
-  const [state, formAction] = useFormState(action, {});
+  const [state, formAction] = useActionState(action, {});
   const errorOf = (field: FormState["field"]) => (state.field === field ? state.error : undefined);
 
   if (state.notice && kind !== "login") return <p role="status" className="rounded-control bg-raised p-4 font-medium">{t(state.notice)}</p>;

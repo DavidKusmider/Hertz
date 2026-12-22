@@ -1,7 +1,7 @@
 import type { Lang } from "@/i18n";
 
 /** Order of the lanes in the exchanges. */
-export const LANES = ["browser", "server", "auth", "database", "friend"] as const;
+export const LANES = ["browser", "server", "database", "friend"] as const;
 export type Lane = (typeof LANES)[number];
 type Step = [from: Lane, to: Lane, name: string, text: string];
 type Sight = "clear" | "locked" | "none";
@@ -10,24 +10,23 @@ const en = {
   title: "Inside the encryption",
   intro: "The first page explains the idea. This one opens the machine: every algorithm, every exchange, every barrier. The examples compute for real in your browser.",
   contents: "On this page",
-  back: "Back to the simple version",
   flows: {
     title: "Six exchanges, step by step",
     intro: "Choose an exchange, then follow it. An arrow on one line means that the work happens there, without the network.",
     play: "Play", pause: "Pause", next: "Next step", again: "Start again",
-    lanes: { browser: "Browser", server: "Server", auth: "Accounts", database: "Database", friend: "Friend" } as Record<Lane, string>,
+    lanes: { browser: "Browser", server: "Server", database: "Database", friend: "Friend" } as Record<Lane, string>,
     list: [
       { name: "Create an account", steps: [
         ["browser", "server", "Name, email address, password", "In a form with a secret token, over HTTPS."],
-        ["server", "auth", "The password is hashed", "bcrypt turns it into a fingerprint with a random salt. The password itself is stored nowhere."],
-        ["auth", "browser", "An email with a link", "It proves that the address is yours."],
+        ["server", "database", "The password is hashed", "Argon2id turns it into a fingerprint with a random salt. The password itself is stored nowhere."],
+        ["server", "browser", "An email with a link", "It proves that the address is yours."],
         ["browser", "browser", "Two key pairs and 12 words", "RSA-OAEP 3072 to receive, ECDSA P-256 to sign. The words come from 128 random bits."],
         ["browser", "database", "Public key and closed backup", "The private keys are encrypted with the words first. The words never leave this device."],
       ] },
       { name: "Send a message", steps: [
         ["browser", "browser", "One new key, one envelope", "AES-256-GCM for the text, RSA-OAEP for the key, once for each member, ECDSA for the signature."],
         ["browser", "server", "The envelope travels", "Inside HTTPS. The server also learns the conversation, and who to notify if it is a reply."],
-        ["server", "auth", "Is this session valid?", "Asked for every action. The second step is checked too, if it is on."],
+        ["server", "database", "Is this session valid?", "Asked for every action. The second step is checked too, if it is on."],
         ["server", "database", "The rules decide, then store", "The database checks by itself that you are a member."],
         ["server", "friend", "Told at once", "Through a WebSocket, in the room of this conversation only."],
         ["friend", "friend", "Open and verify", "Private key, then message key, then text. Then the signature, with your public key."],
@@ -71,7 +70,7 @@ const en = {
       ["Turn 12 words into a key", "HKDF-SHA-256", "The words are already random, so no slow function is needed."],
       ["Make and check the words", "BIP-39, 2048 words", "128 random bits and a checksum that catches most typing mistakes."],
       ["Draw the signal of a person", "SHA-256 of the public key", "Another key gives another wave."],
-      ["Store passwords", "bcrypt, cost 10, random salt", "Slow on purpose: 1024 rounds for each guess."],
+      ["Store passwords", "Argon2id, 64 MB, 3 passes, random salt", "Slow and hungry on purpose: each guess needs that memory, so graphics cards do not help much."],
       ["Two-factor codes", "TOTP, HMAC-SHA-1, 30 seconds", "The standard of authenticator apps."],
       ["Protect the connection", "TLS 1.3 or 1.2, with ECDHE", "Here, Diffie-Hellman does make a new key for each connection."],
     ],
@@ -175,24 +174,23 @@ const fr: Details = {
   title: "Au cœur du chiffrement",
   intro: "La première page explique l’idée. Celle-ci ouvre la machine : chaque algorithme, chaque échange, chaque barrière. Les exemples calculent pour de vrai dans votre navigateur.",
   contents: "Sur cette page",
-  back: "Revenir à la version simple",
   flows: {
     title: "Six échanges, pas à pas",
     intro: "Choisissez un échange, puis suivez-le. Une flèche sur une seule ligne veut dire que le travail se fait là, sans le réseau.",
     play: "Lancer", pause: "Pause", next: "Étape suivante", again: "Recommencer",
-    lanes: { browser: "Navigateur", server: "Serveur", auth: "Comptes", database: "Base", friend: "Ami" },
+    lanes: { browser: "Navigateur", server: "Serveur", database: "Base", friend: "Ami" },
     list: [
       { name: "Créer un compte", steps: [
         ["browser", "server", "Nom, adresse e-mail, mot de passe", "Dans un formulaire avec un jeton secret, en HTTPS."],
-        ["server", "auth", "Le mot de passe est haché", "bcrypt le transforme en empreinte, avec un sel aléatoire. Le mot de passe lui-même n’est gardé nulle part."],
-        ["auth", "browser", "Un e-mail avec un lien", "Il prouve que l’adresse est la vôtre."],
+        ["server", "database", "Le mot de passe est haché", "Argon2id le transforme en empreinte, avec un sel aléatoire. Le mot de passe lui-même n’est gardé nulle part."],
+        ["server", "browser", "Un e-mail avec un lien", "Il prouve que l’adresse est la vôtre."],
         ["browser", "browser", "Deux paires de clés et 12 mots", "RSA-OAEP 3072 pour recevoir, ECDSA P-256 pour signer. Les mots viennent de 128 bits aléatoires."],
         ["browser", "database", "Clé publique et sauvegarde fermée", "Les clés privées sont d’abord chiffrées avec les mots. Les mots ne quittent jamais cet appareil."],
       ] },
       { name: "Envoyer un message", steps: [
         ["browser", "browser", "Une nouvelle clé, une enveloppe", "AES-256-GCM pour le texte, RSA-OAEP pour la clé, une fois par membre, ECDSA pour la signature."],
         ["browser", "server", "L’enveloppe voyage", "Dans HTTPS. Le serveur apprend aussi la conversation, et qui prévenir si c’est une réponse."],
-        ["server", "auth", "Cette session est-elle valide ?", "La question est posée à chaque action. La deuxième étape est vérifiée aussi, si elle est active."],
+        ["server", "database", "Cette session est-elle valide ?", "La question est posée à chaque action. La deuxième étape est vérifiée aussi, si elle est active."],
         ["server", "database", "Les règles décident, puis gardent", "La base vérifie elle-même que vous êtes membre."],
         ["server", "friend", "Prévenu aussitôt", "Par un WebSocket, seulement dans le salon de cette conversation."],
         ["friend", "friend", "Ouvrir et vérifier", "Clé privée, puis clé du message, puis texte. Ensuite la signature, avec votre clé publique."],
@@ -236,7 +234,7 @@ const fr: Details = {
       ["Changer 12 mots en clé", "HKDF-SHA-256", "Les mots sont déjà aléatoires : pas besoin d’une fonction lente."],
       ["Créer et vérifier les mots", "BIP-39, 2048 mots", "128 bits aléatoires et une somme de contrôle qui repère la plupart des fautes de frappe."],
       ["Dessiner le signal d’une personne", "SHA-256 de la clé publique", "Une autre clé donne une autre onde."],
-      ["Garder les mots de passe", "bcrypt, coût 10, sel aléatoire", "Lent exprès : 1024 tours pour chaque essai."],
+      ["Garder les mots de passe", "Argon2id, 64 Mo, 3 passes, sel aléatoire", "Lent et gourmand exprès : chaque essai a besoin de cette mémoire, les cartes graphiques n’aident donc pas beaucoup."],
       ["Codes en deux étapes", "TOTP, HMAC-SHA-1, 30 secondes", "Le standard des applications d’authentification."],
       ["Protéger la connexion", "TLS 1.3 ou 1.2, avec ECDHE", "Ici, Diffie-Hellman crée bien une nouvelle clé à chaque connexion."],
     ],

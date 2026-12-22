@@ -16,18 +16,9 @@
 	encode zstd gzip
 	header -Server
 
-	# Only the pages that a browser needs during a sign-in with another service
-	@auth path /auth/v1/authorize /auth/v1/callback
-	handle @auth {
-		uri strip_prefix /auth/v1
-		reverse_proxy auth:9999
-	}
-	handle /auth/v1/* {
-		respond 404
-	}
 	# Files that exist in the project, never on the site
 	@private {
-		path_regexp (?i)^/(\.|(sql|docs|vendor|supabase|docker|tests|tools|src|node_modules|certificates|data)(/|$)|.*\.(sql|env|log|bak|map|pem|key|crt|ya?ml|toml|lock)$)
+		path_regexp (?i)^/(\.|(sql|docs|vendor|database|supabase|docker|tests|tools|src|node_modules|certificates|data)(/|$)|.*\.(sql|env|log|bak|map|pem|key|crt|ya?ml|toml|lock)$)
 		not path /.well-known/*
 	}
 	handle @private {
@@ -39,19 +30,4 @@
 			header_up X-Real-IP {client_ip}
 		}
 	}
-}
-
-# Inside the Docker network only: the address of a Supabase project
-http://:8000 {
-	handle_path /auth/v1/* {
-		reverse_proxy auth:9999
-	}
-	handle_path /rest/v1/* {
-		reverse_proxy rest:3000
-	}
-	handle_path /mail/* {
-		root * /srv/mail
-		file_server
-	}
-	respond /health 200
 }

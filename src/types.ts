@@ -3,8 +3,8 @@ export type Person = { id: string; user_pseudo: string; user_profile_picture: st
 export type Me = Person & {
   email: string;
   hasPassword: boolean;
-  /** The authenticator app, when two-factor sign-in is on. */
-  factorId: string | null;
+  /** Two-factor sign-in is on. */
+  hasSecondFactor: boolean;
   /** The private key, encrypted with the recovery phrase. */
   backup: string | null;
 };

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { HiEye, HiLockClosed, HiMinus } from "react-icons/hi2";
 import { getLang } from "@/i18n/server";
 import DocPage, { CODE } from "../DocPage";
+import Table from "../Table";
 import { details } from "./content";
 import Exchange from "./Exchange";
 import Flows from "./Flows";
@@ -12,25 +12,12 @@ import Totp from "./Totp";
 import WordsToKey from "./WordsToKey";
 import "./details.css";
 
-export const generateMetadata = (): Metadata => ({ title: details[getLang()].title });
+export const generateMetadata = async (): Promise<Metadata> => ({ title: details[await getLang()].title });
 
 const icons = { clear: HiEye, locked: HiLockClosed, none: HiMinus };
 
-const Table: React.FC<{ title: string, head: string[], rows: React.ReactNode[][] }> = ({ title, head, rows }) => (
-  <div className="mt-6 overflow-x-auto rounded-panel border border-line bg-surface" tabIndex={0} role="group" aria-label={title}>
-    <table className="facts">
-      <thead><tr>{head.map((name, index) => (name ? <th key={index} scope="col">{name}</th> : <td key={index} />))}</tr></thead>
-      <tbody>
-        {rows.map(([name, ...cells], index) => (
-          <tr key={index}><th scope="row">{name}</th>{cells.map((cell, at) => <td key={at}>{cell}</td>)}</tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-);
-
-export default function SecurityDetailsPage() {
-  const c = details[getLang()];
+export default async function SecurityDetailsPage() {
+  const c = details[await getLang()];
   const sections = [
     { id: "exchanges", title: c.flows.title, body: <><p className="lead">{c.flows.intro}</p><Flows c={c.flows} /></> },
     { id: "algorithms", title: c.algorithms.title, body: <Table title={c.algorithms.title} head={c.algorithms.head} rows={c.algorithms.rows} /> },
@@ -84,9 +71,8 @@ export default function SecurityDetailsPage() {
     },
   ];
   return (
-    <DocPage title={c.title} intro={c.intro} contents={c.contents} sections={sections}>
+    <DocPage page="/security/details" title={c.title} intro={c.intro} contents={c.contents} sections={sections}>
       <p>{c.end} <a className="font-semibold underline underline-offset-4" href={CODE}>{c.code}</a></p>
-      <Link href="/security" className="btn btn-quiet mt-4 !px-0 underline underline-offset-4">{c.back}</Link>
     </DocPage>
   );
 }

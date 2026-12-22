@@ -12,12 +12,12 @@ const SecondFactor = () => {
   const t = useT();
   const run = useAction();
   const { me, reload } = useHertz();
-  const [setup, setSetup] = useState<{ id: string, qr: string, secret: string } | null>(null);
+  const [setup, setSetup] = useState<{ qr: string, secret: string } | null>(null);
   const [code, setCode] = useState("");
 
   return (
     <Section title="Two-factor sign-in">
-      {me.factorId ? (
+      {me.hasSecondFactor ? (
         <>
           <p className="mb-4">{t("On. After your password, Hertz asks for a code from your phone.")}</p>
           <button type="button" className="btn btn-quiet !text-needle" onClick={async () => {
@@ -35,7 +35,7 @@ const SecondFactor = () => {
       ) : (
         <form className="flex flex-wrap items-start gap-6" onSubmit={async (event) => {
           event.preventDefault();
-          if (!(await run(confirmSecondFactor(setup.id, code)))) return;
+          if (!(await run(confirmSecondFactor(code)))) return;
           await reload();
           setSetup(null);
           setCode("");

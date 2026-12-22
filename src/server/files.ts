@@ -2,7 +2,7 @@ import { mkdir, readdir, rm, writeFile, readFile, stat } from "node:fs/promises"
 import path from "node:path";
 
 const env = process.env;
-const root = () => env.FILES_DIR || path.join(process.cwd(), "data", "files");
+const root = () => env.FILES_DIR || path.join(/*turbopackIgnore: true*/ process.cwd(), "data", "files");
 export const isId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
 
 export const isWebp = (data: Uint8Array) =>
@@ -12,7 +12,7 @@ type Folder = "shared" | "avatars" | "groups";
 /** Only identifiers become file names, so no path can leave the folder. */
 const place = (folder: Folder, id: string) => {
   if (!isId(id)) throw new Error("bad id");
-  return path.join(root(), folder, id);
+  return path.join(/*turbopackIgnore: true*/ root(), folder, id);
 };
 
 export async function saveFile(folder: Folder, id: string, data: Uint8Array) {
@@ -29,7 +29,7 @@ export async function cleanFiles(unused: (ids: string[]) => Promise<string[]>) {
   if (cleaning) return;
   cleaning = true;
   try {
-    const folder = path.join(root(), "shared");
+    const folder = path.join(/*turbopackIgnore: true*/ root(), "shared");
     const names = (await readdir(folder)).filter(isId);
     const old: string[] = [];
     for (const name of names) if (Date.now() - (await stat(path.join(folder, name))).mtimeMs > 60_000) old.push(name);

@@ -1,4 +1,4 @@
-/** On every answer. The rules that change each time are in src/middleware.ts. */
+/** On every answer. The rules that change each time are in src/proxy.ts. */
 const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
@@ -21,6 +21,8 @@ const nextConfig = {
     ].map((hostname) => ({ protocol: 'https', hostname })),
   },
   poweredByHeader: false,
+  // Only the files that run: tools/pack.mjs adds those of socket.js.
+  output: 'standalone',
   headers: async () => [{ source: '/:path*', headers: Object.entries(securityHeaders).map(([key, value]) => ({ key, value })) }],
 };
 

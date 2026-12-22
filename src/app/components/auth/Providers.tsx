@@ -1,14 +1,15 @@
 import { FaFacebook, FaGithub, FaGoogle, FaLinkedin } from "react-icons/fa6";
 import { getT } from "@/i18n/server";
 import { formToken } from "@/server/formToken";
-import { activeProviders } from "@/server/providers";
+import { activeServices } from "@/server/oauth";
 
-const icons = { google: FaGoogle, github: FaGithub, linkedin_oidc: FaLinkedin, facebook: FaFacebook };
+const icons = { google: FaGoogle, github: FaGithub, linkedin: FaLinkedin, facebook: FaFacebook };
 
 /** Only the services whose keys are set. */
-const Providers = () => {
-  const t = getT();
-  const providers = activeProviders();
+const Providers = async () => {
+  const t = await getT();
+  const providers = activeServices();
+  const token = await formToken();
   if (!providers.length) return null;
   return (
     <>
@@ -19,7 +20,7 @@ const Providers = () => {
           return (
             <form key={id} action="/auth/login" method="post" className="sm:only:col-span-2">
               <input type="hidden" name="provider" value={id} />
-              <input type="hidden" name="token" value={formToken()} />
+              <input type="hidden" name="token" value={token} />
               <button type="submit" aria-label={t("Continue with {name}", { name: label })} className="btn w-full border border-muted">
                 <Icon size={18} aria-hidden="true" />{label}
               </button>

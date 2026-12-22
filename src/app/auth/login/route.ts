@@ -1,27 +1,20 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { oauthCookie } from "@/server/core/sessions.ts";
 import { isOurForm } from "@/server/formToken";
 import { isAllowed, visitor } from "@/server/limits";
-import { activeProviders } from "@/server/providers";
-import { siteUrl, supabasePublicUrl, supabaseUrl } from "@/utils/env";
-import { createClient } from "@/utils/supabase/server";
+import { findService, leaveFor } from "@/server/oauth";
+import { siteUrl } from "@/utils/env";
 
-/** Leaves for Google, GitHub, LinkedIn or Facebook. The way back is auth/callback. */
+/** Leaves for Google, GitHub, LinkedIn or Facebook. The way back is auth/v1/callback. */
 export async function POST(request: Request) {
   const form = await request.formData();
-  if (!isOurForm(form) || !isAllowed([`oauth:${visitor()}`, 60, 15])) return NextResponse.redirect(`${siteUrl()}/error`, 303);
-  const wanted = form.get("provider");
-  const provider = activeProviders().find(({ id }) => id === wanted);
-  const { data, error } = provider
-    ? await createClient().auth.signInWithOAuth({
-        provider: provider.id,
-        options: { redirectTo: `${siteUrl()}/auth/callback`, skipBrowserRedirect: true },
-      })
-    : { data: { url: null }, error: { message: "unknown service" } };
-  if (error || !data.url) {
-    console.error("OAuth sign-in failed:", error?.message);
-    return NextResponse.redirect(`${siteUrl()}/error`, 303);
-  }
+  const service = findService(form.get("provider"));
+  if (!service || !(await isOurForm(form)) || !isAllowed([`oauth:${await visitor()}`, 60, 15])) return NextResponse.redirect(`${siteUrl()}/error`, 303);
+  const { address, trip } = leaveFor(service);
+  const { name, ...options } = oauthCookie(siteUrl());
+  (await cookies()).set(name, JSON.stringify(trip), options);
   // Our forms may only lead to our own site (form-action). "refresh" ends the
   // form here, then the browser leaves by itself.
-  return new NextResponse(null, { status: 200, headers: { refresh: `0;url=${data.url.replace(supabaseUrl(), supabasePublicUrl())}` } });
+  return new NextResponse(null, { status: 200, headers: { refresh: `0;url=${address}` } });
 }

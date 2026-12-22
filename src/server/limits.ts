@@ -25,4 +25,4 @@ export function isAllowed(...limits: Limit[]): boolean {
 export const forgive = (key: string) => counters.delete(key);
 
 /** Written by our proxy (docker/proxy/Caddyfile), which never trusts the visitor for it. */
-export const visitor = () => headers().get("x-real-ip") ?? "unknown";
+export const visitor = async () => (await headers()).get("x-real-ip") ?? "unknown";

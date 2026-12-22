@@ -5,20 +5,21 @@ import { HiPause, HiPlay } from "react-icons/hi2";
 import { useT } from "@/i18n/client";
 import type { Voice } from "@/types";
 import { clock } from "@/utils/body";
+import { silence, toPlayable } from "@/utils/sound";
 
 const SPEEDS = [1, 1.5, 2];
 /** One recording at a time. */
 let current: HTMLAudioElement | null = null;
 
 /** A recording drawn as its own wave. load() decrypts it at the first play. */
-const VoicePlayer: React.FC<{ voice: Voice, load: () => Promise<string | null> }> = ({ voice, load }) => {
+const VoicePlayer: React.FC<{ voice: Voice, load: () => Promise<ArrayBuffer | null> }> = ({ voice, load }) => {
   const t = useT();
   const audio = useRef<HTMLAudioElement | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "playing" | "failed">("idle");
   const [at, setAt] = useState(0);
   const [speed, setSpeed] = useState(0);
   const { peaks } = voice;
-  const seconds = Math.max(voice.seconds, 0.1);
+  const [seconds, setSeconds] = useState(Math.max(voice.seconds, 0.1));
 
   useEffect(() => () => {
     audio.current?.pause();
@@ -36,29 +37,23 @@ const VoicePlayer: React.FC<{ voice: Voice, load: () => Promise<string | null> }
   async function open() {
     if (audio.current) return audio.current;
     setState("loading");
-    const address = await load();
-    if (!address) return null;
-    const player = new Audio(address);
-    await new Promise((resolve, reject) => {
-      player.onerror = reject;
-      player.onloadedmetadata = () => {
-        if (player.duration !== Infinity) return resolve(null);
-        // Recorders do not write the length: going to the end finds it, and allows seeking.
-        player.ontimeupdate = () => {
-          player.ontimeupdate = null;
-          player.currentTime = 0;
-          resolve(null);
-        };
-        player.currentTime = 1e8;
-      };
-    });
+    const player = new Audio(silence());
+    // Inside the click, or Safari refuses to play later.
+    player.play().catch(() => {});
+    const bytes = await load();
+    if (!bytes) return null;
+    const sound = await toPlayable(bytes);
+    URL.revokeObjectURL(player.src);
+    player.src = sound.address;
     player.onpause = () => setState("idle");
     player.onplay = () => setState("playing");
     player.onended = () => {
       setState("idle");
       setAt(0);
     };
-    player.playbackRate = SPEEDS[speed];
+    player.onerror = () => setState("failed");
+    player.defaultPlaybackRate = player.playbackRate = SPEEDS[speed];
+    setSeconds(Math.max(sound.seconds, 0.1));
     audio.current = player;
     return player;
   }
@@ -69,10 +64,12 @@ const VoicePlayer: React.FC<{ voice: Voice, load: () => Promise<string | null> }
       if (!player) return setState("failed");
       if (current !== player) current?.pause();
       current = player;
-      if (player.ended) player.currentTime = 0;
-      else if (Math.abs(player.currentTime - at) > 0.1) player.currentTime = at;
+      if (player.ended || Math.abs(player.currentTime - at) > 0.1) player.currentTime = player.ended ? 0 : at;
       await player.play();
-    } catch {
+    } catch (error) {
+      // A strict browser wants a click for the sound itself: it is ready now, so the next one plays it.
+      if ((error as Error).name === "NotAllowedError") return setState("idle");
+      console.error("A recording could not be played:", error);
       setState("failed");
     }
   };

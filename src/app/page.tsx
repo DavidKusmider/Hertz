@@ -12,8 +12,9 @@ import { formToken } from "@/server/formToken";
 
 export default async function Home() {
   const { status } = await getAccount();
-  const t = getT();
-  const c = homeContent[getLang()];
+  const t = await getT();
+  const token = await formToken();
+  const c = homeContent[await getLang()];
 
   return (
     <div className="min-h-dvh">
@@ -32,7 +33,7 @@ export default async function Home() {
             ) : (
               <div className="flex flex-wrap gap-2">
                 <Link href="/conversations" className="btn btn-home">{t("Open your conversations")}</Link>
-                <form action="/auth/logout" method="post"><input type="hidden" name="token" value={formToken()} /><button type="submit" className="btn btn-quiet">{t("Logout")}</button></form>
+                <form action="/auth/logout" method="post"><input type="hidden" name="token" value={token} /><button type="submit" className="btn btn-quiet">{t("Logout")}</button></form>
               </div>
             )}
           </div>

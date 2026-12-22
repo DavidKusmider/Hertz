@@ -11,7 +11,7 @@ import { deleteAccount } from "@/server/actions";
 const DangerZone = () => {
   const t = useT();
   const run = useAction();
-  const { me, formToken } = useHertz();
+  const { me, formToken, socket } = useHertz();
   const logout = useRef<HTMLFormElement>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -34,10 +34,14 @@ const DangerZone = () => {
         <form onSubmit={async (event) => {
           event.preventDefault();
           setIsLoading(true);
+          socket?.disconnect(); // or its sign-out would leave the page before the key is removed
           if (await run(deleteAccount())) {
             await forgetIdentity(me.id);
             window.location.assign("/login");
-          } else setIsLoading(false);
+          } else {
+            socket?.connect();
+            setIsLoading(false);
+          }
         }}>
           <p className="mb-4 text-muted">{t("Your messages, files and friends are deleted for everyone. This cannot be undone.")}</p>
           <label className="text-sm font-semibold">{t("Type your name to confirm: {name}", { name: me.user_pseudo })}

@@ -12,19 +12,16 @@ const IMAGES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 export const sizeOf = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
-const AUDIO = /^audio\/(mp4|webm|ogg)/;
-
 const FileView: React.FC<{ file: SharedFile }> = ({ file }) => {
   const t = useT();
   const [url, setUrl] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
   const isImage = IMAGES.includes(file.type);
-  const { type, voice } = file;
 
   const load = useCallback(async () => {
     setState("loading");
     try {
-      const address = URL.createObjectURL(new Blob([await decrypt(file)], { type: isImage || (voice && AUDIO.test(type)) ? type : "application/octet-stream" }));
+      const address = URL.createObjectURL(new Blob([await decrypt(file)], { type: isImage ? file.type : "application/octet-stream" }));
       setState("idle");
       return address;
     } catch {
@@ -33,7 +30,7 @@ const FileView: React.FC<{ file: SharedFile }> = ({ file }) => {
     }
     // The same file keeps the same identifier: a new object is not a new file.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file.id, type, isImage]);
+  }, [file.id, isImage]);
 
   useEffect(() => {
     if (!isImage) return;
@@ -60,7 +57,7 @@ const FileView: React.FC<{ file: SharedFile }> = ({ file }) => {
     if (!url) setTimeout(() => URL.revokeObjectURL(address), 10_000);
   };
 
-  if (voice) return <VoicePlayer voice={voice} load={load} />;
+  if (file.voice) return <VoicePlayer voice={file.voice} load={() => decrypt(file)} />;
   return (
     <div className="my-1 max-w-full">
       {/* eslint-disable-next-line @next/next/no-img-element -- decrypted here, no server can resize it */}

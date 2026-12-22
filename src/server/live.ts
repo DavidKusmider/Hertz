@@ -6,11 +6,15 @@ const shared = globalThis as typeof globalThis & { hertzIo?: Server; hertzOnline
 
 export const isOnline = (userId: string) => (shared.hertzOnline?.get(userId) ?? 0) > 0;
 
+/** socket.io takes an empty list for "everybody": then, nobody must be meant. */
+const some = (rooms: string[]) => (rooms.length ? shared.hertzIo?.in(rooms) : undefined);
+const people = (userIds: string[]) => some(userIds.map((id) => `u:${id}`));
+
 export const live = {
   /** A message is new, edited, deleted, or has other reactions. */
   message: (groupId: string, row: MessageRow, isNew = false) => shared.hertzIo?.to(`g:${groupId}`).emit("message", row, isNew),
   /** These people must reload their lists. */
-  changed: (userIds: string[]) => shared.hertzIo?.to(userIds.map((id) => `u:${id}`)).emit("changed"),
+  changed: (userIds: string[]) => people(userIds)?.emit("changed"),
   groupChanged: (groupId: string) => shared.hertzIo?.to(`g:${groupId}`).emit("changed"),
   /** Somebody has joined, or has a new name, picture or key: everybody updates their list. */
   person: (person: Person) => shared.hertzIo?.emit("person", person),
@@ -24,14 +28,14 @@ export const live = {
       if (areFriends) data.friends.add(`u:${other}`);
     });
   },
-  join: (userIds: string[], groupId: string) => shared.hertzIo?.in(userIds.map((id) => `u:${id}`)).socketsJoin(`g:${groupId}`),
-  leave: (userIds: string[], groupId: string) => shared.hertzIo?.in(userIds.map((id) => `u:${id}`)).socketsLeave(`g:${groupId}`),
+  join: (userIds: string[], groupId: string) => people(userIds)?.socketsJoin(`g:${groupId}`),
+  leave: (userIds: string[], groupId: string) => people(userIds)?.socketsLeave(`g:${groupId}`),
   closeGroup: (groupId: string) => {
     shared.hertzIo?.to(`g:${groupId}`).emit("changed");
     shared.hertzIo?.socketsLeave(`g:${groupId}`);
   },
   signOut: (rooms: string[]) => {
-    shared.hertzIo?.to(rooms).emit("signed_out");
-    shared.hertzIo?.in(rooms).disconnectSockets(true);
+    some(rooms)?.emit("signed_out");
+    some(rooms)?.disconnectSockets(true);
   },
 };

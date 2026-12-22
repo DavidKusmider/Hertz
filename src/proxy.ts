@@ -1,7 +1,6 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { siteUrl, supabaseAnonKey, supabaseUrl } from "@/utils/env";
-import { formCookie, sessionCookie } from "@/utils/supabase/cookie";
+import { siteUrl } from "@/utils/env";
+import { formCookie, sessionCookie } from "./server/core/sessions.ts";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -22,8 +21,8 @@ const contentRules = (nonce: string, isSecure: boolean) => [
   ...(isSecure ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
-/** Runs before every page: origin of the forms, session, and security headers. */
-export async function middleware(request: NextRequest) {
+/** Runs before every page: origin of the forms, and security headers. */
+export function proxy(request: NextRequest) {
   const site = new URL(siteUrl());
   const isSecure = site.protocol === "https:";
   if (!["GET", "HEAD"].includes(request.method) && request.headers.get("origin") !== site.origin) {
@@ -32,34 +31,18 @@ export async function middleware(request: NextRequest) {
 
   const nonce = btoa(crypto.randomUUID());
   const rules = contentRules(nonce, isSecure);
-  const secretName = formCookie(site.origin);
+  const { name: secretName, ...options } = formCookie(site.origin);
   const newSecret = request.cookies.has(secretName) ? null : `${crypto.randomUUID()}${crypto.randomUUID()}`;
   if (newSecret) request.cookies.set(secretName, newSecret);
 
-  const next = () => {
-    const headers = new Headers(request.headers);
-    headers.set("x-nonce", nonce);
-    if (isProduction) headers.set("content-security-policy", rules); // Next.js reads the nonce here
-    return NextResponse.next({ request: { headers } });
-  };
-  let response = next();
-  const supabase = createServerClient(supabaseUrl(), supabaseAnonKey(), {
-    cookieOptions: sessionCookie(site.origin),
-    cookies: {
-      getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
-        list.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = next();
-        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-      },
-    },
-  });
-  // Renews the session when it is about to expire.
-  await supabase.auth.getUser();
+  const headers = new Headers(request.headers);
+  headers.set("x-nonce", nonce);
+  if (isProduction) headers.set("content-security-policy", rules); // Next.js reads the nonce here
+  const response = NextResponse.next({ request: { headers } });
 
-  if (newSecret) response.cookies.set(secretName, newSecret, { path: "/", httpOnly: true, sameSite: "lax", secure: isSecure });
-  // Left by versions before the "__Host-" names.
-  if (isSecure) request.cookies.getAll().forEach(({ name }) => name.startsWith("hertz-session") && response.cookies.delete(name));
+  if (newSecret) response.cookies.set(secretName, newSecret, options);
+  // Left by earlier versions: the session was longer, and cut into parts.
+  request.cookies.getAll().forEach(({ name }) => name.startsWith(`${sessionCookie(site.origin).name}.`) && response.cookies.set(name, "", { ...options, maxAge: 0 }));
   if (isProduction) response.headers.set("content-security-policy", rules);
   // Not on localhost: every other project of this computer would be forced to HTTPS.
   if (isSecure && site.hostname !== "localhost") response.headers.set("strict-transport-security", "max-age=31536000");

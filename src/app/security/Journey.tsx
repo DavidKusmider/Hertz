@@ -8,13 +8,13 @@ type Spot = [number, number];
 /** The same map twice: wide, and for a phone. */
 const maps: { box: Spot; size: Spot; font: number; className: string; spots: Record<Place, Spot> }[] = [
   { box: [900, 420], size: [190, 64], font: 16, className: "hidden sm:block",
-    spots: { you: [110, 60], proxy: [450, 60], friend: [790, 60], server: [450, 210], auth: [200, 360], database: [450, 360], files: [700, 360] } },
+    spots: { you: [110, 60], proxy: [450, 60], friend: [790, 60], server: [450, 210], database: [320, 360], files: [580, 360] } },
   { box: [350, 500], size: [114, 54], font: 11, className: "sm:hidden",
-    spots: { you: [60, 40], friend: [290, 40], proxy: [175, 150], server: [175, 285], auth: [58, 440], database: [175, 440], files: [292, 440] } },
+    spots: { you: [60, 40], friend: [290, 40], proxy: [175, 150], server: [175, 285], database: [105, 440], files: [245, 440] } },
 ];
-const wires: [Place, Place][] = [["you", "proxy"], ["proxy", "friend"], ["proxy", "server"], ["server", "auth"], ["server", "database"], ["server", "files"]];
+const wires: [Place, Place][] = [["you", "proxy"], ["proxy", "friend"], ["proxy", "server"], ["server", "database"], ["server", "files"]];
 /** Where the message goes at each step. */
-const routes: Place[][] = [["you"], ["you", "proxy"], ["proxy", "server", "auth", "server"], ["server", "database"], ["database", "server", "proxy", "friend"], ["friend"]];
+const routes: Place[][] = [["you"], ["you", "proxy"], ["proxy", "server", "database", "server"], ["server", "database"], ["database", "server", "proxy", "friend"], ["friend"]];
 const CIPHER = "q7Zr0mWc9XfTg2LhV5sEoY1BdKu8NjPa3iRxQ+6v";
 const STEP_LASTS = 5000;
 

@@ -23,7 +23,22 @@ Le chiffrement se fait de bout en bout, dans le navigateur. Le serveur ne reçoi
 - Messages vocaux, images et fichiers chiffrés, messages éphémères, recherche dans le navigateur
 - Quatre styles animés, thème clair ou sombre, anglais et français
 - Limites contre les essais de mots de passe, jeton de formulaire, en-têtes de sécurité avec CSP, règles d'accès dans la base
-- Une page [Sécurité](./src/app/security/page.tsx) interactive (<https://localhost/security>) qui explique le chiffrement, et une page [détaillée](./src/app/security/details/page.tsx) (<https://localhost/security/details>)
+- Historique des notifications : les anciennes y sont rangées après 7 jours et supprimées après un an
+- Une documentation interactive de la sécurité dans l'application (<https://localhost/security>) : vue d'ensemble, détails, vie d'une clé privée, protocole et bibliothèques
+
+## Technique
+
+| Partie | Technologie |
+| --- | --- |
+| Site et serveur | Next.js 16, React 19, TypeScript 6, Tailwind CSS 3, Node.js 26 LTS |
+| Temps réel | socket.io 4 |
+| Base de données | PostgreSQL 17, règles d'accès par ligne (row level security) |
+| Comptes | Dans l'application : Argon2id, sessions révocables, TOTP, OAuth |
+| Chiffrement | Web Crypto dans le navigateur, @noble/hashes, @scure/bip39 |
+| HTTPS | Caddy 2 |
+| E-mails | SMTP, ou Mailpit sur votre ordinateur |
+
+Docker lance cinq services : `proxy` (HTTPS), `app` (le site), `db` (PostgreSQL), `migrate` (met les tables à jour, puis s'arrête) et `mail`.
 
 ## Démarrage
 
@@ -40,6 +55,9 @@ node tools/generate-secrets.mjs >> .env
 ```bash
 docker compose up -d --build --wait
 ```
+
+> [!NOTE]
+> Vous aviez une version avec Supabase ? Gardez votre `.env` : `JWT_SECRET` sert à la place de `APP_SECRET`. Les comptes et les messages restent, et chacun se reconnecte une fois. Ajoutez `--remove-orphans` à la commande ci-dessus pour retirer les anciens conteneurs.
 
 3. Créer quatre comptes de démonstration. La commande affiche leurs mots de passe et leurs mots :
 

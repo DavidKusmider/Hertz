@@ -1,23 +1,23 @@
-FROM node:24-alpine AS deps
+# 1. Every package. Only runs again when package-lock.json changes, and even
+#    then the downloads come from the cache.
+FROM node:26-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
+# 2. The production build, reduced to the files that run.
 FROM deps AS build
-COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN npm run build && npm prune --omit=dev
+COPY . .
+RUN --mount=type=cache,target=/app/.next/cache npm run build
 
-FROM node:24-alpine
+# 3. What is delivered: Node.js and those files, without npm and as a simple user.
+FROM node:26-alpine
+RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /opt/yarn* \
+  && mkdir -p /data/files && chown -R node:node /data
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/.next ./.next
-COPY --chown=node:node package.json next.config.mjs socket.js ./
-# For the demo accounts
-COPY --chown=node:node tools/seed-demo.ts ./tools/
-COPY --chown=node:node src/crypto ./src/crypto
-RUN mkdir -p /data/files && chown -R node:node /data
+COPY --from=build /app/.next/standalone ./
 USER node
 EXPOSE 3000
 CMD ["node", "socket.js"]

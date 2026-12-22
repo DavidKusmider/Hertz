@@ -4,7 +4,7 @@ name: hertz-test
 
 services:
   fake-github:
-    image: node:24-alpine
+    image: node:26-alpine
     init: true
     command: node /server.mjs
     volumes:
@@ -12,7 +12,8 @@ services:
     ports:
       - "127.0.0.1:4000:4000"
 
-  auth:
+  app:
     environment:
-      GOTRUE_EXTERNAL_GITHUB_URL: http://fake-github:4000
-      GOTRUE_SMTP_MAX_FREQUENCY: 1s
+      GITHUB_URL: http://fake-github:4000
+      LEAKS_URL: http://fake-github:4000
+      CHECK_LEAKED_PASSWORDS: "true"

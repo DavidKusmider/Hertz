@@ -78,7 +78,7 @@ const styles: Record<string, (scene: Scene) => void> = {
 };
 
 /** Draws the text as a wave, and as noise where the network is. */
-export function useWave(ref: RefObject<HTMLCanvasElement>, message: string, noiseAt: (x: number) => number) {
+export function useWave(ref: RefObject<HTMLCanvasElement | null>, message: string, noiseAt: (x: number) => number) {
   useEffect(() => {
     const canvas = ref.current!;
     const context = canvas.getContext("2d")!;

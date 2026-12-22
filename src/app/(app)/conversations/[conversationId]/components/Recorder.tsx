@@ -100,7 +100,7 @@ const Recorder: React.FC<RecorderProps> = ({ onClose, onSend }) => {
     if (file && await onSend(file)) onClose();
     else setIsSending(false);
   };
-  const load = useCallback(async () => result && URL.createObjectURL(new Blob([result.bytes], { type: result.type })), [result]);
+  const load = useCallback(async () => result && result.bytes, [result]);
 
   return (
     <div className="unfold flex items-center gap-2" role="group" aria-label={t("Voice message")}>

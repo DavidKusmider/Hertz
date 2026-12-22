@@ -3,7 +3,7 @@
 .toc a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 1024px) {
   .toc > p { margin-top: 0; }
-  .toc { position: sticky; top: 0; align-self: start; }
+  .toc { position: sticky; top: 3.5rem; align-self: start; }
   /* The line fills while the page is read. */
   @supports (animation-timeline: scroll()) {
     .toc ul { position: relative; padding-left: 1.25rem; }
@@ -15,6 +15,24 @@
 .limits { list-style: disc; padding-left: 1.25rem; }
 .limits li { margin-bottom: 0.75rem; }
 .limits li::marker { color: var(--needle); }
+
+/* Tables */
+.facts { width: 100%; min-width: 36rem; font-size: 0.9375rem; text-align: left; border-collapse: collapse; }
+.facts :is(th, td) { padding: 0.8rem 1rem; vertical-align: top; }
+.facts thead { background: var(--raised); font-size: 0.875rem; }
+.facts tbody tr { border-top: 1px solid var(--line); transition: background var(--quick); }
+.facts tbody tr:hover { background: var(--page); }
+.facts tbody th { font-weight: 600; }
+
+/* The pages, always at hand */
+.doc-pages { position: sticky; top: 0; z-index: 20; border-block: 1px solid var(--line); background: var(--surface); }
+.doc-pages ul { display: flex; overflow-x: auto; scrollbar-width: none; }
+.doc-pages a[aria-current] { box-shadow: inset 0 -3px var(--signal); color: var(--ink); }
+
+
+/* Code */
+.code { overflow-x: auto; margin-top: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); font-family: var(--font-martian), monospace; font-size: 0.8125rem; line-height: 1.8; }
+.code i { color: var(--muted); font-style: normal; }
 
 /* The map */
 .wire { stroke: var(--line); stroke-width: 3; }

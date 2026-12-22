@@ -1,21 +1,23 @@
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
-import { createClient } from "@/utils/supabase/server";
+import { siteUrl } from "@/utils/env";
+import { openSession, readSession, sessionCookie } from "./core/sessions.ts";
 
-const aalOf = (token?: string) => {
-  try {
-    return JSON.parse(Buffer.from(token!.split(".")[1], "base64url").toString()).aal;
-  } catch {
-    return null;
-  }
-};
+const cookie = () => sessionCookie(siteUrl());
 
-/** The signed-in person. "second": their authenticator code is still missing. */
+/** The person who sent this request. status "second": their authenticator code is still missing. */
 export const getAccount = cache(async () => {
-  const supabase = createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { user: null, factorId: null, status: "none" as const };
-  const { data: { session } } = await supabase.auth.getSession();
-  const factorId = user.factors?.find((factor) => factor.status === "verified")?.id ?? null;
-  const status = factorId && aalOf(session?.access_token) !== "aal2" ? ("second" as const) : ("ok" as const);
-  return { user, factorId, status };
+  const account = await readSession((await cookies()).get(cookie().name)?.value);
+  return account ? { account, status: account.status } : { account: null, status: "none" as const };
 });
+
+/** Signs in on this device. */
+export async function enter(id: string, mayReset = false) {
+  const token = await openSession(id, (await headers()).get("user-agent"), mayReset);
+  const { name, ...options } = cookie();
+  (await cookies()).set(name, token, options);
+}
+export async function forgetCookie() {
+  const { name, ...options } = cookie();
+  (await cookies()).set(name, "", { ...options, maxAge: 0 });
+}

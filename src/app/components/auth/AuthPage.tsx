@@ -20,8 +20,8 @@ const STEPS: [Text, Text][] = [
 ];
 
 /** Frame of the pages before the app: the line, a few words and the form. */
-const AuthPage: React.FC<AuthPageProps> = ({ title, intro, story, children }) => {
-  const t = getT();
+const AuthPage: React.FC<AuthPageProps> = async ({ title, intro, story, children }) => {
+  const t = await getT();
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-sky">
       <AuthScene />

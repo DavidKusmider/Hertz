@@ -69,11 +69,11 @@ async function mailLink(to, subject) {
   throw new Error(`no email "${subject}" for ${to}`);
 }
 /** What an authenticator app shows (RFC 6238). */
-function totp(secret) {
+function totp(secret, later = 0) {
   const bits = [...secret].map((char) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(char).toString(2).padStart(5, "0")).join("");
   const key = Buffer.from(bits.match(/.{8}/g).map((byte) => parseInt(byte, 2)));
   const time = Buffer.alloc(8);
-  time.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  time.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + later));
   const mac = createHmac("sha1", key).update(time).digest();
   return String((mac.readUInt32BE(mac.at(-1) & 15) & 0x7fffffff) % 1e6).padStart(6, "0");
 }
@@ -141,7 +141,8 @@ await test("sign-up with an email address and a password", async () => {
   await alice.getByText("Confirm your email address first.").waitFor();
   await alice.goto(await mailLink(ALICE.email, "Confirm your email address"));
   await createKey(alice, "alice");
-  assert.match(sql("select encrypted_password from auth.users where email='alice@example.test'"), /^\$2[aby]\$/);
+  assert.match(sql("select password_hash from auth.account where email='alice@example.test'"), /^\$argon2id\$v=19\$m=65536,t=3,p=4\$/);
+  assert.equal(sql("select count(*) from auth.mail_link"), "0", "the link works once");
 });
 
 await test("the same name or a wrong password is refused", async () => {
@@ -172,6 +173,15 @@ await test("sign-in with GitHub, and buttons for Google, LinkedIn and Facebook",
   const page = await blank("stranger");
   await page.goto(`${SITE}/login`);
   for (const name of ["Google", "LinkedIn", "Facebook"]) await page.getByRole("button", { name: `Continue with ${name}` }).waitFor();
+  await page.context().close();
+});
+
+await test("a forged answer of GitHub opens nothing", async () => {
+  const page = await blank("stranger");
+  await page.goto(`${SITE}/auth/v1/callback?code=alice.x&state=forged`);
+  await page.getByRole("heading", { name: "The sign-in did not work" }).waitFor();
+  await page.goto(`${SITE}/conversations`);
+  await page.waitForURL(`${SITE}/login`);
   await page.context().close();
 });
 
@@ -336,7 +346,8 @@ await test("a group: create, add, new members start from now, remove", async () 
 const sqlAs = (name, query) => {
   const id = sql(`select id from users where user_pseudo = '${name}'`);
   try {
-    return sql(`begin; set local role authenticated; set local request.jwt.claims = '{"sub":"${id}","role":"authenticated"}'; ${query}; commit`);
+    const session = sql(`select id from auth.session where id_account = '${id}' limit 1`);
+    return sql(`begin; set local role hertz_user; set local hertz.account = '${id}'; set local hertz.session = '${session}'; ${query}; commit`);
   } catch (error) {
     return `refused: ${error.stderr}`;
   }
@@ -387,15 +398,45 @@ await test("notifications: filters, read, remove, and alerts without the text", 
   await bob.getByRole("link", { name: /^Notifications/ }).click();
   await bob.getByText("alice made you a co-admin of “Team”.").waitFor();
   await bob.getByRole("button", { name: /^Groups/ }).click();
-  assert.equal(await bob.getByText("alice is now your friend").count(), 0);
+  await bob.getByText("alice added you to “Team”.").waitFor();
   await bob.getByRole("button", { name: /^All/ }).click();
   await bob.screenshot({ path: `${SHOTS}/notifications.png` });
   await bob.getByRole("button", { name: "Mark all as read" }).click();
   await bob.getByRole("link", { name: "Notifications", exact: true }).waitFor();
-  await bob.getByRole("button", { name: "Remove this notification" }).first().click();
+  await bob.getByRole("button", { name: "Move to the history" }).first().click();
   await bob.getByText("alice made you a co-admin").waitFor({ state: "detached" });
-  await bob.getByRole("button", { name: "Clear the read ones" }).click();
+  await bob.getByRole("button", { name: "Move the read ones to the history" }).click();
   await bob.getByText("You have no notifications.").waitFor();
+
+  // They are not lost: the history keeps them, and puts them back.
+  await bob.getByRole("button", { name: "History" }).click();
+  await bob.getByText("alice made you a co-admin of “Team”.").waitFor();
+  await bob.getByLabel("Search the history").fill("ADDED");
+  await bob.getByText("alice made you a co-admin").waitFor({ state: "detached" });
+  await bob.getByText("alice added you to “Team”.").waitFor();
+  await bob.getByLabel("Search the history").fill("");
+  await bob.screenshot({ path: `${SHOTS}/history.png` });
+  await bob.getByRole("button", { name: "Put back in the recent ones" }).first().click();
+  await bob.getByText("alice made you a co-admin").waitFor({ state: "detached" });
+  await bob.getByRole("button", { name: "Recent", exact: true }).click();
+  await bob.getByText("alice made you a co-admin of “Team”.").waitFor();
+  await bob.getByRole("button", { name: "Move to the history" }).first().click();
+  // Read more than 7 days ago: moved without asking. After a year: deleted.
+  sql(`insert into notification (id_user, id_actor, kind, read_at, detail) select '${idOf("bob")}', '${idOf("carol")}', 'group_deleted', now() - interval '8 days', 'Old ' || n from generate_series(1, 40) n`);
+  sql(`insert into notification (id_user, id_actor, kind, archived_at, detail) values ('${idOf("bob")}', '${idOf("carol")}', 'group_deleted', now() - interval '366 days', 'Too old')`);
+  await bob.reload();
+  await bob.getByText("You have no notifications.").waitFor();
+  await bob.getByRole("button", { name: "History" }).click();
+  await bob.getByText("carol deleted the group “Old 40”.").waitFor();
+  assert.equal(await bob.locator("main").getByRole("listitem").count(), 30);
+  await bob.getByRole("button", { name: "Show older ones" }).click();
+  await bob.getByText("alice made you a co-admin of “Team”.").waitFor();
+  assert.equal(await bob.getByText("Too old").count(), 0);
+  await bob.getByRole("button", { name: "Delete the history" }).click();
+  await bob.getByRole("button", { name: "Delete for good" }).last().scrollIntoViewIfNeeded();
+  await bob.getByRole("alert").getByRole("button", { name: "Delete for good" }).click();
+  await bob.getByText("Your history is empty.").waitFor();
+  assert.equal(sql(`select count(*) from notification where id_user = '${idOf("bob")}'`), "0");
 
   await bob.context().grantPermissions(["notifications"], { origin: SITE });
   await bob.reload();
@@ -412,6 +453,39 @@ await test("notifications: filters, read, remove, and alerts without the text", 
   assert.deepEqual(await bob.evaluate(() => window.shown), ["New message from alice"]);
   await bob.goto(`${SITE}/conversations`);
   await openRow(bob, "Team");
+});
+
+await test("from the messages to the docs and back, on a computer and on a phone", async () => {
+  const phone = { width: 390, height: 844 };
+  for (const size of [{ width: 1280, height: 800 }, phone]) {
+    await alice.setViewportSize(size);
+    await alice.goto(`${SITE}/conversations`);
+    await alice.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Security docs" }).click();
+    await alice.getByRole("heading", { name: "How Hertz keeps a secret" }).waitFor();
+    const pages = alice.getByRole("navigation", { name: "Pages of the documentation" });
+    for (const [link, title] of [["In depth", "Inside the encryption"], ["Private keys", "The life of a private key"], ["Protocol and libraries", "The protocol, without curtains"]]) {
+      await pages.getByRole("link", { name: link }).click();
+      await alice.getByRole("heading", { name: title, level: 1 }).waitFor();
+    }
+    await alice.mouse.wheel(0, 3000); // the way back stays on the screen
+    await pages.getByRole("link", { name: "Back to your messages" }).click();
+    await alice.waitForURL(`${SITE}/conversations`);
+  }
+  await alice.setViewportSize({ width: 1280, height: 800 });
+  await openRow(alice, "Team");
+  const page = await blank("reader");
+  await page.goto(`${SITE}/security/keys`);
+  assert.equal(await page.getByRole("link", { name: "Back to your messages" }).count(), 0, "nobody is signed in");
+  for (let step = 2; step <= 6; step++) await page.getByRole("button", { name: "Next step" }).click();
+  await page.getByRole("heading", { name: "6/6 The end" }).waitFor();
+  await page.getByRole("button", { name: "Make a private key" }).click();
+  await page.getByRole("button", { name: "Look at it" }).click();
+  await page.getByTestId("key-answer").getByText('"extractable": false').waitFor();
+  await page.getByRole("button", { name: "Copy it out" }).click();
+  await page.getByTestId("key-answer").getByText("InvalidAccessError").waitFor();
+  await page.getByRole("button", { name: "Use it" }).click();
+  await page.getByText("Only the key opens me").waitFor();
+  await page.context().close();
 });
 
 await test("the security page encrypts for real, and refuses to be cheated", async () => {
@@ -479,6 +553,9 @@ await test("voice messages: record, listen, send, play, and nothing in clear on 
   await voices(bob).getByRole("button", { name: "Play the voice message" }).waitFor(); // it ends
   await voices(bob).getByRole("slider").fill("1");
   await voices(bob).getByText("0:01").waitFor();
+  await voices(bob).getByRole("button", { name: "Play the voice message" }).click(); // again, from there
+  await voices(bob).getByRole("button", { name: "Pause" }).click();
+  await voices(bob).getByRole("button", { name: "Play the voice message" }).waitFor();
   assert.equal(docker("exec", "hertz-test-app-1", "sh", "-c", "grep -rlaE 'ftypisom|OpusHead|matroska' /data/files | wc -l"), "0");
   // With the quotes: four letters alone can appear by chance in encrypted text.
   assert.equal(sql("select count(*) from message where content ~ '\"voice\"|\"peaks\"|audio/webm'"), "0");
@@ -574,7 +651,7 @@ await test("people who are not friends can join a group, not a direct chat, and 
   await bob.getByRole("button", { name: "Conversation options" }).click();
   await bob.getByRole("button", { name: "Remove carol" }).click();
   await carol.getByRole("link", { name: /^Notifications/ }).click();
-  await carol.getByText("bob removed you from “Team”.").waitFor();
+  await carol.getByText("bob removed you from “Team”.").nth(1).waitFor(); // the second time
   await bob.keyboard.press("Escape");
   await bob.getByRole("dialog").waitFor({ state: "detached" });
 
@@ -618,7 +695,7 @@ await test("the gates: headers, origin, form token, private files and cookies", 
   assert.match(first.headers.get("permissions-policy"), /microphone=\(self\)/);
   assert.equal(first.headers.get("x-powered-by"), null);
   assert.equal(first.headers.get("strict-transport-security"), null, "localhost must stay usable over HTTP");
-  for (const path of ["/.env", "/.git/config", "/supabase/migrations/20261221000000_init.sql", "/docs/README.md", "/package.json", "/docker-compose.yml", "/vendor/x", "/src/types.ts", "/%2eenv", "/.ENV"]) {
+  for (const path of ["/.env", "/.git/config", "/database/migrations/20261221000000_init.sql", "/docs/README.md", "/package.json", "/docker-compose.yml", "/vendor/x", "/src/types.ts", "/%2eenv", "/.ENV"]) {
     assert.equal((await ask(path)).status, 404, path);
   }
 
@@ -630,7 +707,7 @@ await test("the gates: headers, origin, form token, private files and cookies", 
   const session = cookies.filter(({ name }) => name.startsWith("__Host-"));
   assert.ok(session.length >= 2, cookies.map(({ name }) => name).join());
   for (const one of session) assert.deepEqual([one.httpOnly, one.secure, one.sameSite, one.path], [true, true, "Lax", "/"], one.name);
-  assert.match((await ask("/login", { headers: { cookie: "hertz-session.0=old" } })).headers.get("set-cookie"), /hertz-session\.0=;/);
+  assert.match((await ask("/login", { headers: { cookie: "__Host-hertz-session.0=old" } })).headers.get("set-cookie"), /__Host-hertz-session\.0=;/);
   // Without the token, a sign-out from elsewhere changes nothing.
   await alice.evaluate(() => fetch("/auth/logout", { method: "POST", body: new URLSearchParams({ token: "wrong" }), redirect: "manual" }));
   await alice.reload();
@@ -644,6 +721,9 @@ await test("the gates: headers, origin, form token, private files and cookies", 
   await page.getByLabel("Password").fill("aaaaaaaaaaaa");
   await page.getByRole("button", { name: "Create my account" }).click();
   await page.getByText("This password is too easy to guess.").waitFor();
+  await page.getByLabel("Password").fill("password123456"); // known by the stand-in for haveibeenpwned.com
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await page.getByText("This password was found in a data leak.").waitFor();
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-invalid")), "true");
   assert.equal(await page.getByLabel("Your name").getAttribute("aria-invalid"), "false");
   // An address that has an account gets the same answer as a new one.
@@ -675,7 +755,7 @@ await test("guessing a password is stopped, and a false address does not help", 
 await test("the in-depth security page computes for real", async () => {
   const page = await blank("reader");
   await page.goto(`${SITE}/security`);
-  await page.getByRole("link", { name: "Go deeper" }).click();
+  await page.getByRole("link", { name: "Go deeper" }).first().click(); // at the top of the page
   await page.getByRole("heading", { name: "Inside the encryption" }).waitFor();
   await page.getByRole("button", { name: "Next step" }).click();
   await page.locator('[aria-current="step"]').getByText("The envelope travels").waitFor();
@@ -792,6 +872,8 @@ await test("profile: name, picture and password", async () => {
   await alice.getByRole("button", { name: "Change the password" }).click();
   await alice.getByText("Password changed.").waitFor();
   ALICE.password = "another long one";
+  await bob.waitForTimeout(500);
+  assert.notEqual(new URL(bob.url()).pathname, "/login", "only the other devices of Alice are signed out");
 });
 
 await test("two-factor sign-in is optional, and protects the data once on", async () => {
@@ -800,7 +882,8 @@ await test("two-factor sign-in is optional, and protects the data once on", asyn
   await alice.getByLabel("Code of your authenticator app").fill("000000");
   await alice.getByRole("button", { name: "Verify" }).click();
   await alice.getByText("This code is not correct.").waitFor();
-  await alice.getByLabel("Code of your authenticator app").fill(totp(secret));
+  const used = totp(secret);
+  await alice.getByLabel("Code of your authenticator app").fill(used);
   await alice.getByRole("button", { name: "Verify" }).click();
   await alice.getByText("On. After your password").waitFor();
 
@@ -811,9 +894,17 @@ await test("two-factor sign-in is optional, and protects the data once on", asyn
   await page.waitForURL(`${SITE}/verify`);
   expected++;
   assert.equal(await page.evaluate(() => fetch("/api/messages").then((answer) => answer.status)), 401);
-  await page.getByLabel("Code of your authenticator app").fill(totp(secret));
+  // The database refuses this session too, whatever the site asks.
+  const half = sql(`select s.id from auth.session s join auth.account a on a.id = s.id_account where a.email = '${ALICE.email}' and not s.second_step order by s.created_at desc limit 1`);
+  assert.equal(sql(`begin; set local role hertz_user; set local hertz.account = '${idOf("Alice L.")}'; set local hertz.session = '${half}'; select count(*) from message; commit`).split("\n").at(-2), "0");
+  // The code that turned it on does not work twice.
+  await page.getByLabel("Code of your authenticator app").fill(used);
+  await page.getByRole("button", { name: "Verify" }).click();
+  await page.getByText("This code is not correct.").waitFor();
+  await page.getByLabel("Code of your authenticator app").fill(totp(secret, 1));
   await page.getByRole("button", { name: "Verify" }).click();
   await page.getByRole("heading", { name: "Tune this device" }).waitFor();
+  assert.doesNotMatch(sql(`select totp_secret from auth.account where email = '${ALICE.email}'`), new RegExp(secret));
   await page.context().close();
   await alice.getByRole("button", { name: "Turn it off" }).click();
   await alice.getByRole("button", { name: "Turn it on" }).waitFor();
@@ -825,7 +916,7 @@ await test("a forgotten password", async () => {
   await page.getByLabel("Adresse e-mail").fill(ALICE.email);
   await page.getByRole("button", { name: "Envoyer le lien" }).click();
   await page.getByText("Regardez vos e-mails.").waitFor();
-  await page.goto(await mailLink(ALICE.email, "Choose a new password"));
+  await page.goto(await mailLink(ALICE.email, "Choisissez un nouveau mot de passe"));
   await page.getByLabel("Nouveau mot de passe").fill("a third long one");
   await page.getByRole("button", { name: "Enregistrer le mot de passe" }).click();
   await page.getByRole("heading", { name: "Réglez cet appareil" }).waitFor();
@@ -896,16 +987,24 @@ await test("a member leaves, the creator deletes, and an account is erased", asy
   await alice.getByLabel("Type your name to confirm: Alice L.").fill("Alice L.");
   await alice.getByRole("dialog").getByRole("button", { name: "Delete my account" }).click();
   await alice.waitForURL(`${SITE}/login`);
+  const keys = await alice.evaluate(() => new Promise((done) => {
+    const opening = indexedDB.open("hertz");
+    opening.onsuccess = () => {
+      const count = opening.result.transaction("identities").objectStore("identities").count();
+      count.onsuccess = () => done(count.result);
+    };
+  }));
+  assert.equal(keys, 0, "the private keys left this browser too");
   await row(bob, "Alice L.").waitFor({ state: "detached" });
-  assert.equal(sql("select count(*) from auth.users where email='alice@example.test'"), "0");
+  assert.equal(sql("select count(*) from auth.account where email = 'alice@example.test'"), "0");
   assert.equal(sql("select count(*) from message m left join users u on u.id = m.id_user where u.id is null"), "0");
 });
 
 await test("sign-in errors and redirects stay on the site", async () => {
   const page = await blank("stranger");
-  await page.goto(`${SITE}/auth/callback?code=wrong`);
+  await page.goto(`${SITE}/auth/v1/callback?code=wrong`);
   await page.getByText("The sign-in did not work").waitFor();
-  await page.goto(`${SITE}/auth/confirm?token_hash=wrong&type=email`);
+  await page.goto(`${SITE}/auth/confirm?token=wrong`);
   await page.getByText("The sign-in did not work").waitFor();
   await page.goto(`${SITE}/friends`);
   assert.equal(page.url(), `${SITE}/login`);

@@ -1,6 +1,6 @@
 /* Exchanges */
 .lanes { position: relative; padding: 0 0.5rem 0.75rem; }
-.lanes ol { position: relative; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--line) calc(10% - 1px) calc(10% + 1px), transparent calc(10% + 1px) 20%); }
+.lanes ol { position: relative; background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), var(--line) calc(12.5% - 1px) calc(12.5% + 1px), transparent calc(12.5% + 1px) 25%); }
 .exchange { position: relative; padding-top: 34px; }
 .exchange.is-later .arrow { opacity: 0.5; }
 .exchange.is-later button { color: var(--muted); }
@@ -21,13 +21,7 @@
 .is-now .arrow-self i { left: 100%; animation: rec 1.2s ease-in-out infinite; }
 @keyframes carry { from { left: 0; } 80%, to { left: 100%; } }
 
-/* Tables */
-.facts { width: 100%; min-width: 36rem; font-size: 0.9375rem; text-align: left; border-collapse: collapse; }
-.facts :is(th, td) { padding: 0.8rem 1rem; vertical-align: top; }
-.facts thead { background: var(--raised); font-size: 0.875rem; }
-.facts tbody tr { border-top: 1px solid var(--line); transition: background var(--quick); }
-.facts tbody tr:hover { background: var(--page); }
-.facts tbody th { font-weight: 600; }
+/* Who sees what */
 .sight { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
 .sight-locked { padding: 0 0.5rem; border-radius: var(--radius-control); background: var(--sky-bubble); font-weight: 600; }
 .sight-none { color: var(--muted); }

@@ -11,10 +11,10 @@ import Strength from "./Strength";
 import Threats from "./Threats";
 import Weight from "./Weight";
 
-export const generateMetadata = (): Metadata => ({ title: content[getLang()].title });
+export const generateMetadata = async (): Promise<Metadata> => ({ title: content[await getLang()].title });
 
-export default function SecurityPage() {
-  const c = content[getLang()];
+export default async function SecurityPage() {
+  const c = content[await getLang()];
   const sections = [
     { id: "journey", title: c.journey.title, body: <><p className="lead">{c.journey.intro}</p><Journey c={c.journey} /></> },
     { id: "keys", title: c.keys.title, body: <KeysPicture c={c.keys} /> },
@@ -34,10 +34,10 @@ export default function SecurityPage() {
   ];
 
   return (
-    <DocPage title={c.title} intro={c.intro} contents={c.contents} sections={sections}>
+    <DocPage page="/security" title={c.title} intro={c.intro} contents={c.contents} sections={sections}
+      start={<Link href="/security/details" className="btn btn-home mt-6">{c.deeper.link}</Link>}>
       <p className="mb-5 max-w-prose">{c.deeper.text}</p>
-      <Link href="/security/details" className="btn btn-main">{c.deeper.link}</Link>
-      <p className="mt-8">{c.end} <a className="font-semibold underline underline-offset-4" href={CODE}>{c.code}</a></p>
+      <p>{c.end} <a className="font-semibold underline underline-offset-4" href={CODE}>{c.code}</a></p>
     </DocPage>
   );
 }

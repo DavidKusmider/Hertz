@@ -16,15 +16,16 @@ const anybody = localFont({
 });
 const martian = localFont({ src: "./fonts/martian-mono-latin.woff2", weight: "100 800", variable: "--font-martian", preload: false });
 
-const currentLook = () => toLook(cookies().get("look")?.value);
+const currentLook = async () => toLook((await cookies()).get("look")?.value);
 
-export const generateMetadata = (): Metadata => ({
+export const generateMetadata = async (): Promise<Metadata> => ({
   title: { default: "Hertz", template: "%s | Hertz" },
-  description: getT()("Encrypted messages, tuned to the people you choose."),
+  description: (await getT())("Encrypted messages, tuned to the people you choose."),
 });
 
-export function generateViewport(): Viewport {
-  const [light, dark] = looks.find(({ id }) => id === currentLook())!.chrome;
+export async function generateViewport(): Promise<Viewport> {
+  const look = await currentLook();
+  const [light, dark] = looks.find(({ id }) => id === look)!.chrome;
   return {
     themeColor: [
       { media: "(prefers-color-scheme: light)", color: light },
@@ -33,15 +34,17 @@ export function generateViewport(): Viewport {
   };
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const saved = cookies().get("theme")?.value;
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const saved = (await cookies()).get("theme")?.value;
   const theme = saved === "light" || saved === "dark" ? saved : undefined;
 
+  const lang = await getLang();
+
   return (
-    <html lang={getLang()} data-look={currentLook()} data-theme={theme} className={`${onest.variable} ${anybody.variable} ${martian.variable}`} suppressHydrationWarning>
+    <html lang={lang} data-look={await currentLook()} data-theme={theme} className={`${onest.variable} ${anybody.variable} ${martian.variable}`} suppressHydrationWarning>
       <body>
         {/* The styles of the toasts are written by a script: they need the nonce of this page. */}
-        <script nonce={headers().get("x-nonce") ?? undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "window.__nonce__=document.currentScript.nonce" }} />
+        <script nonce={(await headers()).get("x-nonce") ?? undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "window.__nonce__=document.currentScript.nonce" }} />
         <Toaster
           toastOptions={{
             style: {
@@ -52,7 +55,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             },
           }}
         />
-        <LangProvider lang={getLang()} french={getDictionary()}>{children}</LangProvider>
+        <LangProvider lang={lang} french={await getDictionary()}>{children}</LangProvider>
       </body>
     </html>
   );
