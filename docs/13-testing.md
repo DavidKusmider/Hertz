@@ -28,7 +28,8 @@ npm test
 
 ![Chromium plays several people on a stack of its own, and a stand-in replaces GitHub](assets/diagrams/test-stack.svg)
 
-The same stack in Mermaid:
+<details>
+<summary>The same stack in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -42,6 +43,8 @@ flowchart LR
     S --> M
     S --> F["Stand-in<br/>GitHub, 4000"]
 ```
+
+</details>
 
 The test stack is named `hertz-test`. It uses the programs that Supabase publishes. It has its own containers, volumes and ports, so your own Hertz can run at the same time. It is removed at the end.
 

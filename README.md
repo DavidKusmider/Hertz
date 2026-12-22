@@ -144,12 +144,14 @@ The demo follows a new person, Ada. Marco and Inès answer from their own browse
 
 You need **[Docker](https://www.docker.com/)** with Docker Compose, and [Node.js](https://nodejs.org/) to make the secrets.
 
+Do this in a folder that is **not** inside another copy of Hertz:
+
 ```bash
-git clone -b supabase https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e.git hertz
+git clone -b supabase https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e.git hertz-supabase
 ```
 
 ```bash
-cd hertz
+cd hertz-supabase
 ```
 
 This starts Supabase on your computer too: no account is needed. Make the keys. They go into `.env`, which Git ignores:
@@ -325,7 +327,7 @@ The folder [docs/](docs/README.md) explains everything in depth, with animated d
 
 | To know | Read |
 | --- | --- |
-| How each tool works, from socket.io to Docker | [Tech stack, tool by tool](docs/tech/README.md): 19 pages with charts, the real code and examples |
+| How each tool works, from Docker to Playwright | [Tech stack, tool by tool](docs/tech/README.md): 19 pages for security engineers, with protocols, the real code, attacks and commands to verify |
 | What it does and how it is built | [Overview](docs/01-overview.md), [Features](docs/02-features.md), [Architecture](docs/03-architecture.md), [Tech stack](docs/04-tech-stack.md), [Data model](docs/05-data-model.md) |
 | How Supabase is used, and how to set it up | [Hertz with Supabase](docs/supabase/README.md) |
 | How it protects | [Security](docs/06-security.md), [Encryption](docs/07-encryption.md) |

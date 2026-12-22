@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 258" width="1220" height="258" role="img" aria-label="ESLint turns the code into a tree. Each rule looks at the kinds of nodes it knows, and reports a line.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 258" width="1220" height="258" role="img" aria-label="The parser makes a syntax tree and its scopes. Each rule visits the types of nodes that it knows, and reports a line.">
 <style>
 .head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 .title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -24,10 +24,10 @@
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M578 155H642'); animation: go 1.6s linear 0.7s infinite backwards"/>
 <path d="M885 155H949" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M885 155H949'); animation: go 1.6s linear 1.0s infinite backwards"/>
-<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Rules that walk through a tree</text>
-<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The code is read, never run</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Visitors on a syntax tree</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">One file at a time: no data flow between files</text>
 <g class="part" style="animation: turn0 6.4s linear infinite backwards"><rect x="28" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">useEffect(…, [])</text><text x="46" y="161" class="text" fill="#b8a5cf">one line of code</text></g>
-<g class="part" style="animation: turn1 6.4s linear infinite backwards"><rect x="335" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="353" y="136" class="title" fill="#f3ebfc">A tree</text><text x="353" y="161" class="text" fill="#b8a5cf">a call, its name,</text><text x="353" y="181" class="text" fill="#b8a5cf">its two arguments</text></g>
-<g class="part" style="animation: turn2 6.4s linear infinite backwards"><rect x="642" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="660" y="136" class="title" fill="#f3ebfc">The rules</text><text x="660" y="161" class="text" fill="#b8a5cf">exhaustive-deps: is a</text><text x="660" y="181" class="text" fill="#b8a5cf">value missing in the list?</text></g>
-<g class="part" style="animation: turn3 6.4s linear infinite backwards"><rect x="949" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="967" y="136" class="title" fill="#f3ebfc">A report</text><text x="967" y="161" class="text" fill="#b8a5cf">file, line, and why</text></g>
+<g class="part" style="animation: turn1 6.4s linear infinite backwards"><rect x="335" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="353" y="136" class="title" fill="#f3ebfc">Tree and scopes</text><text x="353" y="161" class="text" fill="#b8a5cf">CallExpression,</text><text x="353" y="181" class="text" fill="#b8a5cf">references</text></g>
+<g class="part" style="animation: turn2 6.4s linear infinite backwards"><rect x="642" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="660" y="136" class="title" fill="#f3ebfc">Visitors</text><text x="660" y="161" class="text" fill="#b8a5cf">exhaustive-deps: a</text><text x="660" y="181" class="text" fill="#b8a5cf">reference not listed?</text></g>
+<g class="part" style="animation: turn3 6.4s linear infinite backwards"><rect x="949" y="104" width="243" height="102" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="967" y="136" class="title" fill="#f3ebfc">A report</text><text x="967" y="161" class="text" fill="#b8a5cf">file, line, rule</text></g>
 </svg>

@@ -33,7 +33,8 @@ There is one key, the **secret key**. It gives every right, and never leaves the
 
 ![Supabase checks the password and signs a token. For each page, Hertz checks the signature, then asks the database whether the session still exists](../assets/diagrams/supabase/session.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -52,6 +53,8 @@ sequenceDiagram
     H->>D: read_session: does the session still exist?
     D-->>H: the person
 ```
+
+</details>
 
 A JWT alone has a known weakness: it works until it expires, even after a sign-out. So Hertz reads the token to know **which** session it is, and asks the database whether that session still exists. A sign-out from another device works at once. From `src/server/core/sessions.ts`:
 
@@ -106,4 +109,4 @@ Realtime becomes interesting when Hertz has to run on several machines. It would
 | `authenticated` | The site, for one person and one transaction | What the rules of each table allow |
 | `anon`, `service_role` | Nobody in Hertz | Nothing on the tables of Hertz: the first migration takes back what Supabase gives by default |
 
-Related: [The Supabase side](02-supabase-side.md) · [Security](../06-security.md) · [socket.io](../tech/socket-io.md) · [Supabase, the tool](../tech/supabase.md)
+Related: [The Supabase side](02-supabase-side.md) · [Security](../06-security.md) · [socket.io](../tech/06-socket-io.md) · [Supabase, the tool](../tech/09-supabase.md)

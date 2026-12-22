@@ -42,6 +42,7 @@ The messages of the first installation with supabase.com are on [the project sid
 | `port is already allocated`, `address already in use` | Another program uses 80, 443 or 8025 | Set `HTTP_PORT`, `HTTPS_PORT` and `SITE_URL`, or `MAIL_PORT`. See [Configuration](12-configuration.md#address-and-https) |
 | `service "migrate" didn't complete successfully: exit 2` (Windows) | Git changed the line endings of the scripts | `git pull`, then `git rm --cached -r -q .` and `git reset --hard`. The second one throws away your changes that are not committed |
 | `password authentication failed for user "postgres"` | `SUPABASE_DB_PASSWORD` is not the one of the database | On supabase.com, set a new one in *Database › Settings*. On your computer, put the old value back, or start from zero with `docker compose down -v` |
+| `Failed to type check`, and the path starts with another folder, `hertz/src/…` | A second copy of the project is inside this one. Versions before 22 December 2026 compiled it too | Move the copy out: `mv hertz ..`, then `git pull` |
 | `APP_SECRET is missing or too short` | Fewer than 32 characters | Make a new one with `tools/generate-secrets.mjs` |
 | `run node tools/generate-secrets.mjs --local` | `.env` starts Supabase on your computer, without its keys | Run this command, with `>> .env` at the end |
 | `Cannot connect to the Docker daemon` | Docker is not running | Start Docker Desktop, or `sudo systemctl start docker` |

@@ -13,7 +13,8 @@ There are two versions of Hertz. They look the same, and encrypt in the same way
 
 ![The browsers speak to Hertz only. Hertz asks Supabase for the accounts, the tables and the files](../assets/diagrams/supabase/architecture.svg)
 
-The same architecture in Mermaid:
+<details>
+<summary>The same architecture in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -30,6 +31,8 @@ flowchart LR
     N -->|"role hertz_app, TLS"| D
     N -->|"secret key"| F
 ```
+
+</details>
 
 ## The two versions
 
@@ -61,4 +64,4 @@ flowchart LR
 > [!TIP]
 > In a hurry? Page 4 needs one command and no account. Start there.
 
-Related: [Documentation](../README.md) · [Supabase, the tool](../tech/supabase.md) · [Architecture](../03-architecture.md)
+Related: [Documentation](../README.md) · [Supabase, the tool](../tech/09-supabase.md) · [Architecture](../03-architecture.md)

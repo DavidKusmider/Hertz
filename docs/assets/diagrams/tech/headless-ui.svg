@@ -23,11 +23,11 @@
 <path d="M440 240H308" fill="none" stroke="#5b3f80" stroke-width="3"/>
 <circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M440 240H308'); animation: go 2s linear 0.0s infinite backwards"/>
 <rect x="343" y="211" width="62" height="22" rx="11" fill="#140922"/><text x="374" y="227" text-anchor="middle" class="small" fill="#ff7dab">Escape</text>
-<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">What a dialog has to do</text>
-<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">Headless UI brings the behaviour. Hertz brings the look</text>
-<g><rect x="28" y="150" width="280" height="120" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="182" class="title" fill="#f3ebfc">The page behind</text><text x="46" y="207" class="text" fill="#b8a5cf">cannot be clicked</text><text x="46" y="227" class="text" fill="#b8a5cf">nor read by a screen reader</text></g>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">The contract of a modal dialog</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">role=dialog, aria-modal, aria-labelledby, and the focus</text>
+<g><rect x="28" y="150" width="280" height="120" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="182" class="title" fill="#f3ebfc">Siblings of the portal</text><text x="46" y="207" class="text" fill="#b8a5cf">inert: no click, no focus,</text><text x="46" y="227" class="text" fill="#b8a5cf">no screen reader</text></g>
 <g class="part" style="animation: turn0 4.2s linear infinite backwards"><rect x="490" y="128" width="320" height="56" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="508" y="160" class="title" fill="#f3ebfc">Close</text><text x="792" y="159" text-anchor="end" class="code" fill="#cdf24e">Tab</text></g>
 <g class="part" style="animation: turn1 4.2s linear infinite backwards"><rect x="490" y="208" width="320" height="56" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="508" y="240" class="title" fill="#f3ebfc">Group name</text><text x="792" y="239" text-anchor="end" class="code" fill="#cdf24e">Tab</text></g>
 <g class="part" style="animation: turn2 4.2s linear infinite backwards"><rect x="490" y="288" width="320" height="56" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="508" y="320" class="title" fill="#f3ebfc">Save</text><text x="792" y="319" text-anchor="end" class="code" fill="#cdf24e">Tab</text></g>
-<g><rect x="950" y="150" width="242" height="120" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="968" y="182" class="title" fill="#f3ebfc">For free</text><text x="968" y="207" class="text" fill="#b8a5cf">focus kept inside,</text><text x="968" y="227" class="text" fill="#b8a5cf">then given back</text></g>
+<g><rect x="950" y="150" width="242" height="120" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="968" y="182" class="title" fill="#f3ebfc">Sentinels</text><text x="968" y="207" class="text" fill="#b8a5cf">at both ends: they</text><text x="968" y="227" class="text" fill="#b8a5cf">send the focus back</text></g>
 </svg>

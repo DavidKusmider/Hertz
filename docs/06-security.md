@@ -26,7 +26,8 @@ flowchart LR
 
 ![Supabase checks the password, then the server gives the browser a cookie that scripts cannot read](assets/diagrams/sign-in-sequence.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -46,6 +47,8 @@ sequenceDiagram
         A-->>S: new tokens, level aal2
     end
 ```
+
+</details>
 
 ### Passwords
 
@@ -79,7 +82,8 @@ An unknown address gets the same message as a wrong password: "The email address
 
 ![Hertz sends the browser to Supabase, which speaks to the service, and sends the browser back with a code](assets/diagrams/oauth-sequence.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 sequenceDiagram
@@ -102,6 +106,8 @@ sequenceDiagram
     A-->>H: tokens
     H-->>B: session cookie
 ```
+
+</details>
 
 - The secrets of the services are in Supabase, and not in Hertz.
 - The code that comes back to Hertz only works with the verifier in the cookie of the **same** browser. A code that somebody else sends you opens nothing.
@@ -142,7 +148,8 @@ sequenceDiagram
 
 ![The site signs in as hertz_app, and becomes authenticated for one person and one transaction](assets/diagrams/row-level-security.svg)
 
-The same idea in Mermaid:
+<details>
+<summary>The same idea in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -153,6 +160,8 @@ flowchart LR
     R -->|"your rows"| P[("schema public")]
     R -.->|"other rows"| X["do not exist"]
 ```
+
+</details>
 
 - `hertz_app` is the role of the connection. Alone, it can call a few functions, and cannot read one table.
 - `asPerson()` in `src/server/core/db.ts` opens a transaction and takes the role `authenticated` for one person. It is the role of Supabase, so `auth.uid()` works in the rules.

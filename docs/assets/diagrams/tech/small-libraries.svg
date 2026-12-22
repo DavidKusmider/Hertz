@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 258" width="1220" height="258" role="img" aria-label="clsx joins class names, react-icons draws, react-hot-toast tells.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 258" width="1220" height="258" role="img" aria-label="clsx and react-icons are pure functions. react-hot-toast writes styles at run time and needs the nonce of the page.">
 <style>
 .head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
 .title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -17,8 +17,9 @@
 @media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
 </style>
 <rect width="1220" height="258" rx="24" fill="#140922"/>
-<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Three helpers, one job each</text>
-<g class="part" style="animation: turn0 4.800000000000001s linear infinite backwards"><rect x="28" y="104" width="345" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">clsx</text><text x="46" y="161" class="text" fill="#b8a5cf">joins class names</text><text x="46" y="181" class="text" fill="#b8a5cf">with conditions</text></g>
-<g class="part" style="animation: turn1 4.800000000000001s linear infinite backwards"><rect x="437" y="104" width="345" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="455" y="136" class="title" fill="#f3ebfc">react-icons</text><text x="455" y="161" class="text" fill="#b8a5cf">icons as components,</text><text x="455" y="181" class="text" fill="#b8a5cf">only those imported</text></g>
-<g class="part" style="animation: turn2 4.800000000000001s linear infinite backwards"><rect x="847" y="104" width="345" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="865" y="136" class="title" fill="#f3ebfc">react-hot-toast</text><text x="865" y="161" class="text" fill="#b8a5cf">one short message</text><text x="865" y="181" class="text" fill="#b8a5cf">that goes away</text></g>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Three dependencies, and what they can touch</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">In the browser, each one runs in the origin that holds the keys</text>
+<g class="part" style="animation: turn0 4.800000000000001s linear infinite backwards"><rect x="28" y="104" width="345" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="136" class="title" fill="#f3ebfc">clsx</text><text x="46" y="161" class="text" fill="#b8a5cf">strings in,</text><text x="46" y="181" class="text" fill="#b8a5cf">a string out</text></g>
+<g class="part" style="animation: turn1 4.800000000000001s linear infinite backwards"><rect x="437" y="104" width="345" height="102" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="455" y="136" class="title" fill="#f3ebfc">react-icons</text><text x="455" y="161" class="text" fill="#b8a5cf">inline SVG,</text><text x="455" y="181" class="text" fill="#b8a5cf">no request</text></g>
+<g class="part" style="animation: turn2 4.800000000000001s linear infinite backwards"><rect x="847" y="104" width="345" height="102" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="865" y="136" class="title" fill="#f3ebfc">react-hot-toast</text><text x="865" y="161" class="text" fill="#b8a5cf">writes a &lt;style&gt;:</text><text x="865" y="181" class="text" fill="#b8a5cf">needs the nonce</text></g>
 </svg>

@@ -12,7 +12,8 @@ Everything runs with one command. Docker builds the site, prepares the tables an
 
 ![Three build stages, then the containers one after the other](assets/deploy-pipeline.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 flowchart LR
@@ -28,18 +29,22 @@ flowchart LR
     P --> R(["https://localhost"])
 ```
 
+</details>
+
 ## Quick start
 
 This starts Supabase on your computer too, so it needs no account. For a project on supabase.com, follow [the guide](supabase/README.md) instead.
 
 You need [Docker](https://www.docker.com/) with Docker Compose, and [Node.js](https://nodejs.org/) for the secrets.
 
+Do this in a folder that is **not** inside another copy of Hertz:
+
 ```bash
-git clone -b supabase https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e.git hertz
+git clone -b supabase https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e.git hertz-supabase
 ```
 
 ```bash
-cd hertz
+cd hertz-supabase
 ```
 
 ```bash

@@ -13,6 +13,8 @@ certificates/hertz-root.crt is ready. Add it to the trusted authorities:
     certutil -addstore -f Root certificates\hertz-root.crt
   macOS
     sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain certificates/hertz-root.crt
+  Arch, Fedora
+    sudo trust anchor certificates/hertz-root.crt
   Debian, Ubuntu
     sudo cp certificates/hertz-root.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates
 

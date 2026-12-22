@@ -21,12 +21,14 @@ flowchart LR
 
 You need [Docker](https://www.docker.com/) with Docker Compose, and [Node.js](https://nodejs.org/) for the secret.
 
+Do this in a folder that is **not** inside another copy of Hertz:
+
 ```bash
-git clone -b supabase https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e.git hertz
+git clone -b supabase https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e.git hertz-supabase
 ```
 
 ```bash
-cd hertz
+cd hertz-supabase
 ```
 
 ```bash

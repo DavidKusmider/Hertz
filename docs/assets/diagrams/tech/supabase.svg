@@ -34,7 +34,7 @@
 <circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M700 235H860'); animation: go 2s linear 0.9s infinite backwards"/>
 <circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M700 235H860'); animation: back 2s linear 1.9s infinite backwards"/>
 <text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Several services, one database</text>
-<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">A query can join an account, a message and a file</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The secret key ignores every policy. The role hertz_app has no table</text>
 <g><rect x="28" y="170" width="220" height="130" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="202" class="title" fill="#f3ebfc">Hertz</text><text x="46" y="227" class="text" fill="#b8a5cf">the server only:</text><text x="46" y="247" class="text" fill="#b8a5cf">the browser has</text><text x="46" y="267" class="text" fill="#b8a5cf">no key</text></g>
 <g><rect x="420" y="105" width="280" height="84" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="438" y="137" class="title" fill="#f3ebfc">Auth</text><text x="438" y="162" class="text" fill="#b8a5cf">accounts, sessions, emails</text></g>
 <g><rect x="420" y="200" width="280" height="84" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="438" y="232" class="title" fill="#f3ebfc">Storage</text><text x="438" y="257" class="text" fill="#b8a5cf">the bytes of the files</text></g>

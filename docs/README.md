@@ -57,7 +57,7 @@ flowchart LR
 **How it is built**
 - [Architecture](03-architecture.md): the containers, the path of one request, and the live updates.
 - [Tech stack](04-tech-stack.md): each tool, its version, why it is there, and what you need to provide.
-- [Tech stack, tool by tool](tech/README.md): 19 pages, from socket.io to Docker, with charts, the real code and examples to run.
+- [Tech stack, tool by tool](tech/README.md): 19 pages, from Docker to Playwright, with protocols, the real code, attacks and commands to verify.
 - [Data model](05-data-model.md): the tables, the rules, and what the server can read.
 - [Security](06-security.md): passwords, sessions, limits, sign-in services, database roles and HTTP headers.
 - [Encryption](07-encryption.md): the keys, the 12 words, and the life of a message.
@@ -78,7 +78,7 @@ flowchart LR
 | Diagram | Explains | Page |
 |---|---|---|
 | [Architecture](assets/architecture.svg) | Who holds the keys, and what is in between | [Architecture](03-architecture.md) |
-| [Rooms of socket.io](assets/diagrams/tech/socket-io-rooms.svg) | Who hears what, and who does not | [socket.io](tech/socket-io.md#rooms) |
+| [Rooms of socket.io](assets/diagrams/tech/socket-io-rooms.svg) | Who hears what, and who does not | [socket.io](tech/06-socket-io.md#rooms) |
 | [One request](assets/request-flow.svg) | From a click to the database, and to the other browsers | [Architecture](03-architecture.md#one-request) |
 | [Hertz with Supabase](assets/diagrams/supabase/architecture.svg) | What is on your server, and what is at Supabase | [Hertz with Supabase](supabase/README.md) |
 | [Sessions](assets/diagrams/supabase/session.svg) | Tokens, and a database that decides | [How it works](supabase/01-how-it-works.md#a-sign-in-and-the-sessions) |

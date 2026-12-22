@@ -53,13 +53,16 @@ One file goes with them: `certificates/supabase.crt`, the certificate of the dat
 
 ![APP_SECRET becomes one key for each use](assets/diagrams/one-secret.svg)
 
-The same idea in Mermaid:
+<details>
+<summary>The same idea in Mermaid</summary>
 
 ```mermaid
 flowchart LR
     S["APP_SECRET"] -->|"SHA-256, database:"| D["Password of the role hertz_app"]
     S -->|"HMAC-SHA-256, demo:…"| X["Passwords and words<br/>of the demo accounts"]
 ```
+
+</details>
 
 The code is `derive()` in `src/server/core/secrets.ts`. The password of the database role is made in the same way by `database/migrate.sh` and `src/server/core/db.ts`, so it is written nowhere.
 

@@ -13,12 +13,15 @@ Everything that you do on <https://supabase.com/dashboard>. Count half an hour. 
 
 ![Six steps: project, values, certificate, sign-in settings, emails, and services](../assets/diagrams/supabase/setup.svg)
 
-The same steps in Mermaid:
+<details>
+<summary>The same steps in Mermaid</summary>
 
 ```mermaid
 flowchart LR
     A["① Project"] --> B["② Four values<br/>for .env"] --> C["③ Certificate"] --> D["④ Sign-in<br/>settings"] --> E["⑤ Emails"] --> F["⑥ Google, GitHub…<br/>optional"]
 ```
+
+</details>
 
 > [!WARNING]
 > This page follows the documentation of Supabase of December 2026. It has not been done on a real project yet: the tests use the same programs on a computer. Supabase sometimes renames its menus.
