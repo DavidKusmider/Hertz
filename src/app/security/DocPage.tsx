@@ -8,7 +8,7 @@ import DocTabs from "./DocTabs";
 import { PAGES } from "./pages";
 import "./security.css";
 
-export const CODE = "https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e";
+export const CODE = "https://github.com/DavidKusmider/Hertz";
 
 export interface DocSection { id: string; title: string; body: React.ReactNode }
 interface DocPageProps {

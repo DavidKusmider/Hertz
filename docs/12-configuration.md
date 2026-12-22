@@ -8,7 +8,7 @@ tags: [hertz, configuration, environment]
 
 # Configuration
 
-Every setting is in the file `.env`, next to `docker-compose.yml`. Git ignores it. [`.env.example`](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/blob/supabase/.env.example) lists them all.
+Every setting is in the file `.env`, next to `docker-compose.yml`. Git ignores it. [`.env.example`](https://github.com/DavidKusmider/Hertz/blob/supabase/.env.example) lists them all.
 
 After a change:
 

@@ -40,7 +40,7 @@ You need [Docker](https://www.docker.com/) with Docker Compose, and [Node.js](ht
 Do this in a folder that is **not** inside another copy of Hertz:
 
 ```bash
-git clone -b supabase https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e.git hertz-supabase
+git clone -b supabase https://github.com/DavidKusmider/Hertz.git hertz-supabase
 ```
 
 ```bash

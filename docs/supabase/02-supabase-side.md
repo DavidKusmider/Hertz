@@ -66,7 +66,7 @@ There are two ways. **The first one is shorter**, and leaves a trace in Git. The
 
 ### With the command line
 
-The file [`supabase/config.toml`](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/blob/supabase/supabase/config.toml) holds the settings. First fill in `SITE_URL` and the four `SMTP_…` lines of `.env`. Then:
+The file [`supabase/config.toml`](https://github.com/DavidKusmider/Hertz/blob/supabase/supabase/config.toml) holds the settings. First fill in `SITE_URL` and the four `SMTP_…` lines of `.env`. Then:
 
 ```bash
 npx supabase login
@@ -114,8 +114,8 @@ The mail service that is built into Supabase only writes to the members of your 
 
 | Template | Subject | Content |
 |---|---|---|
-| Confirm signup | `{{ if eq .Data.locale "fr" }}Confirmez votre adresse e-mail{{ else }}Confirm your email address{{ end }}` | [`supabase/templates/confirm.html`](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/blob/supabase/supabase/templates/confirm.html) |
-| Reset password | `{{ if eq .Data.locale "fr" }}Choisissez un nouveau mot de passe{{ else }}Choose a new password{{ end }}` | [`supabase/templates/reset.html`](https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e/blob/supabase/supabase/templates/reset.html) |
+| Confirm signup | `{{ if eq .Data.locale "fr" }}Confirmez votre adresse e-mail{{ else }}Confirm your email address{{ end }}` | [`supabase/templates/confirm.html`](https://github.com/DavidKusmider/Hertz/blob/supabase/supabase/templates/confirm.html) |
+| Reset password | `{{ if eq .Data.locale "fr" }}Choisissez un nouveau mot de passe{{ else }}Choose a new password{{ end }}` | [`supabase/templates/reset.html`](https://github.com/DavidKusmider/Hertz/blob/supabase/supabase/templates/reset.html) |
 
 > [!WARNING]
 > Do not keep the templates of Supabase. Their link brings the session back in the address of the page. The link of Hertz carries a code that works once, and that the server exchanges.

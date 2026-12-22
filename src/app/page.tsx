@@ -104,7 +104,7 @@ export default async function Home() {
         </section>
       </main>
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-6 text-sm md:px-10">
-        <p>{t("A project by CY Tech students.")} <a className="underline underline-offset-4" href="https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e">{t("Read the code")}</a></p>
+        <p>{t("A project by CY Tech students.")} <a className="underline underline-offset-4" href="https://github.com/DavidKusmider/Hertz">{t("Read the code")}</a></p>
         <LookPicker />
       </footer>
     </div>
