@@ -9,15 +9,7 @@ aliases: [WebSocket, Realtime, Live updates, Engine.IO]
 
 # socket.io
 
-[socket.io](https://socket.io/) 4.8 is a protocol of events on top of a transport. Three layers are at work, and each has its own packets:
-
-| Layer | Role | Package |
-|---|---|---|
-| **WebSocket** (RFC 6455) | A full-duplex stream of messages on one TCP connection | `ws` |
-| **Engine.IO** v4 | Handshake, choice of the transport, heartbeat | `engine.io` |
-| **Socket.IO** v5 | Namespaces, named events, acknowledgements, rooms | `socket.io` |
-
-A plain WebSocket client cannot talk to a socket.io server without speaking the two upper layers.
+[socket.io](https://socket.io/) keeps a connection open between each browser and the server. This is how a message, the three dots of "is typing" and the green dot arrive without reloading the page.
 
 ## Polling or a connection that stays open
 
@@ -47,6 +39,73 @@ sequenceDiagram
 
 </details>
 
+With ordinary HTTP, the browser has to ask again and again, and mostly hears "nothing new". With a **WebSocket**, the connection stays open and the server speaks when it has something to say. socket.io adds what a WebSocket does not have:
+
+- **events** with a name, such as `message` or `typing`;
+- **rooms**, to speak to a group of connections;
+- an automatic **reconnection**, and a way through networks that block WebSockets.
+
+The connection opens in four steps: the browser asks with its cookie, the server checks where the request comes from, then who it is, and finally the connection becomes a WebSocket.
+
+## Rooms
+
+![Ada and Bob are in the room of the conversation Lab, Carol is not and receives nothing](../assets/diagrams/tech/socket-io-rooms.svg)
+
+<details>
+<summary>The same rooms in Mermaid</summary>
+
+```mermaid
+flowchart LR
+    A["Ada"] -->|sendMessage| S["server"]
+    S -->|"io.to('g:lab').emit('message')"| R(["room g:lab"])
+    R --> A2["Ada, other tab"]
+    R --> B["Bob"]
+    C["Carol"] --- F(["room g:family"])
+```
+
+</details>
+
+A room is an entry in two maps in memory: `Map<room, Set<socketId>>` and its inverse. `io.to(room).emit()` encodes the packet once, then writes it to each socket.
+
+| Room | Members | Used for |
+|---|---|---|
+| `u:<person>` | Every tab of one person | "Load your lists again" |
+| `s:<session>` | Every tab of one device | Revocation of that session |
+| `g:<group>` | The members who are connected | A new message |
+
+Two events are sent to **everybody** who is connected: `person` and `person_gone`. They carry the public profile, which any signed-in person can already read.
+
+## From an action to the browsers
+
+A message does not travel **to** the server on the socket. It goes through a [server action](05-nextjs.md#server-actions-are-endpoints), which has the origin check, the limits and the transaction. The socket only spreads the result. From `src/server/actions.ts`:
+
+```ts
+db.after(() => live.message(groupId, row, true));
+```
+
+And from `src/server/live.ts`:
+
+```ts
+/** A message is new, edited, deleted, or has other reactions. */
+message: (groupId: string, row: MessageRow, isNew = false) => shared.hertzIo?.to(`g:${groupId}`).emit("message", row, isNew),
+```
+
+`db.after` runs after the `COMMIT`. Before it, a client told too early would read the old state, or a message that is then rolled back.
+
+## More technical
+
+[socket.io](https://socket.io/) 4.8 is a protocol of events on top of a transport. Three layers are at work, and each has its own packets:
+
+| Layer | Role | Package |
+|---|---|---|
+| **WebSocket** (RFC 6455) | A full-duplex stream of messages on one TCP connection | `ws` |
+| **Engine.IO** v4 | Handshake, choice of the transport, heartbeat | `engine.io` |
+| **Socket.IO** v5 | Namespaces, named events, acknowledgements, rooms | `socket.io` |
+
+A plain WebSocket client cannot talk to a socket.io server without speaking the two upper layers.
+
+### Compared
+
 | | Short polling, 2 s | WebSocket alone | socket.io |
 |---|---|---|---|
 | Latency | Half the period on average | One-way network time | The same |
@@ -55,7 +114,7 @@ sequenceDiagram
 | Rooms, events | To write | To write | Built in |
 | When a middlebox blocks the upgrade | Works | Fails | Stays on HTTP long-polling |
 
-## The handshake
+### The handshake
 
 ![A GET with the cookie, the check of the origin, the session, then the upgrade to a WebSocket](../assets/diagrams/tech/socket-io-handshake.svg)
 
@@ -106,7 +165,7 @@ The upgrade itself is a normal HTTP/1.1 exchange. `Sec-WebSocket-Accept` is `bas
 
 A dead connection is noticed after `pingInterval + pingTimeout`, 45 seconds at most. Until then, the person still looks online.
 
-## Who may connect
+### Who may connect
 
 Browsers do **not** apply the same-origin policy to WebSockets. Any page may open one towards Hertz, and the browser may add the cookies: this is *cross-site WebSocket hijacking*. The server has to check `Origin` itself. From `socket.js`:
 
@@ -140,52 +199,7 @@ io.use(async (socket, done) => {
 
 Without a session, the client receives `44{"message":"session"}`. The error is the same for every cause.
 
-## Rooms
-
-![Ada and Bob are in the room of the conversation Lab, Carol is not and receives nothing](../assets/diagrams/tech/socket-io-rooms.svg)
-
-<details>
-<summary>The same rooms in Mermaid</summary>
-
-```mermaid
-flowchart LR
-    A["Ada"] -->|sendMessage| S["server"]
-    S -->|"io.to('g:lab').emit('message')"| R(["room g:lab"])
-    R --> A2["Ada, other tab"]
-    R --> B["Bob"]
-    C["Carol"] --- F(["room g:family"])
-```
-
-</details>
-
-A room is an entry in two maps in memory: `Map<room, Set<socketId>>` and its inverse. `io.to(room).emit()` encodes the packet once, then writes it to each socket.
-
-| Room | Members | Used for |
-|---|---|---|
-| `u:<person>` | Every tab of one person | "Load your lists again" |
-| `s:<session>` | Every tab of one device | Revocation of that session |
-| `g:<group>` | The members who are connected | A new message |
-
-Two events are sent to **everybody** who is connected: `person` and `person_gone`. They carry the public profile, which any signed-in person can already read.
-
-## From an action to the browsers
-
-A message does not travel **to** the server on the socket. It goes through a [server action](05-nextjs.md#server-actions-are-endpoints), which has the origin check, the limits and the transaction. The socket only spreads the result. From `src/server/actions.ts`:
-
-```ts
-db.after(() => live.message(groupId, row, true));
-```
-
-And from `src/server/live.ts`:
-
-```ts
-/** A message is new, edited, deleted, or has other reactions. */
-message: (groupId: string, row: MessageRow, isNew = false) => shared.hertzIo?.to(`g:${groupId}`).emit("message", row, isNew),
-```
-
-`db.after` runs after the `COMMIT`. Before it, a client told too early would read the old state, or a message that is then rolled back.
-
-## The only event of the browser
+### The only event of the browser
 
 ```mermaid
 sequenceDiagram
@@ -213,7 +227,7 @@ socket.on("typing", (groupId) => {
 - `socket.rooms.has` is the authorisation, in constant time and without a query.
 - `volatile` drops the packet when the socket is not writable, instead of queueing it.
 
-## In the browser
+### In the browser
 
 From `src/app/components/shell/HertzProvider.tsx`:
 
@@ -224,7 +238,7 @@ connection.on("changed", reloadSoon);
 
 The delivery is **at most once**: what is sent during a cut is lost. The database holds the truth, so each `connect`, the first one or after a cut, loads the lists again. `reloadSoon` groups the calls of 150 ms into one.
 
-## What an attacker looks for
+### What an attacker looks for
 
 | Attack | State in Hertz |
 |---|---|
@@ -238,14 +252,14 @@ The delivery is **at most once**: what is sent during a cut is lost. The databas
 > [!WARNING]
 > `io.to([]).emit(…)` with an **empty list** targets *everybody*. In `src/server/live.ts`, the function `some` exists for this case.
 
-## More than one process
+### More than one process
 
 The rooms are in the memory of one process. Two instances need two things:
 
 1. an **adapter** (Redis, or PostgreSQL with `LISTEN`/`NOTIFY`) that relays each broadcast;
 2. **sticky sessions** while polling is allowed: the `sid` is known by one instance only, and another one answers `Session ID unknown`.
 
-## Verify
+### Verify
 
 The handshake by hand, without a browser:
 

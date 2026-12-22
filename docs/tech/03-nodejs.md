@@ -9,7 +9,7 @@ aliases: [Event loop, libuv, V8]
 
 # Node.js
 
-[Node.js](https://nodejs.org/) 26 embeds V8 and `libuv`. One thread runs the JavaScript. The network uses the readiness interface of the kernel (`epoll` on Linux), and a pool of four threads takes the work that would block. Hertz is **one process** that serves the pages, the actions and the WebSockets.
+[Node.js](https://nodejs.org/) runs JavaScript outside of the browser. The whole site is one Node.js process: it renders the pages, runs the actions and keeps the live connections open.
 
 ## The event loop
 
@@ -28,13 +28,40 @@ flowchart LR
 
 </details>
 
+One thread runs all the JavaScript. This works for many people because the thread **never waits**:
+
+1. A request arrives, and its code starts.
+2. It needs the database. Node.js sends the query, then immediately takes the next request.
+3. The answer arrives. The rest of the code joins a queue, and runs when the thread is free.
+
+The other side: a long calculation blocks **everybody**. This is why slow hashes belong to another thread, or to another service. In this version, Supabase computes them.
+
+## In Hertz
+
+`socket.js` starts the server and gives it to both parts, [Next.js](05-nextjs.md) for the pages and [socket.io](06-socket-io.md) for the live updates:
+
+```js
+const app = next({ dev: process.env.NODE_ENV !== "production" });
+const handle = app.getRequestHandler();
+```
+
+As they share one process, an action can tell the browsers about a new message without another service in between. The price: the list of the people online and the counters of the limits are in memory, so a restart forgets them.
+
+Node.js also reads TypeScript by itself: it removes the types and runs the rest. `socket.js` needs no build.
+
+## More technical
+
+[Node.js](https://nodejs.org/) 26 embeds V8 and `libuv`. One thread runs the JavaScript. The network uses the readiness interface of the kernel (`epoll` on Linux), and a pool of four threads takes the work that would block. Hertz is **one process** that serves the pages, the actions and the WebSockets.
+
+### Phases and threads
+
 - Between two callbacks, the queue of **microtasks** is emptied completely. A promise that always creates another one starves the loop.
 - PostgreSQL, the requests to Supabase and WebSockets are sockets: they need no thread. `fs`, `dns.lookup` and the asynchronous functions of `node:crypto` share the pool, `UV_THREADPOOL_SIZE` (4 by default).
 - A synchronous calculation blocks everybody. This makes a slow regular expression or a synchronous hash a **denial of service**, not a detail of speed.
 
 In this version, Supabase Auth computes the slow hashes. If a server of yours does it, use the asynchronous form, `promisify(argon2)`. Measured on 4 cores with 64 MB and 3 passes: one hash takes about 100 ms. Eight at once take about 500 ms, and the loop is never blocked for more than 15 ms. At most four run together, so the memory stays bounded: 4 × 64 MB, whatever the number of sign-ins.
 
-## One process, one trust domain
+### One process, one trust domain
 
 `socket.js` creates the HTTP server, then gives it to [Next.js](05-nextjs.md) and to [socket.io](06-socket-io.md):
 
@@ -51,7 +78,7 @@ const handle = app.getRequestHandler();
 
 The last line gives the threat model: a compromised server cannot decrypt the messages that it stores. It can serve a modified page, which then can.
 
-## TypeScript without a compiler
+### TypeScript without a compiler
 
 Node.js removes the types when it loads a `.ts` file: they are replaced by spaces, so line numbers stay right.
 
@@ -65,7 +92,7 @@ import { readSession } from "./src/server/core/sessions.ts";
 - Only *erasable* syntax works: no `enum`, no parameter property.
 - The extension is required, and the alias `@/` of `tsconfig.json` does not exist. The files of `src/server/core/` follow both rules, because `socket.js` and `tools/seed-demo.ts` load them outside of Next.js.
 
-## The HTTP server
+### The HTTP server
 
 `llhttp` parses the requests, in strict mode. The defaults of Node.js 26 apply:
 
@@ -78,7 +105,7 @@ import { readSession } from "./src/server/core/sessions.ts";
 
 Caddy stands in front, so a client never talks to this parser directly. Bodies are bounded by the application: `readBody` in `src/server/request.ts` counts the bytes **while** it reads, because `Content-Length` can lie or be absent.
 
-## Supply chain
+### Supply chain
 
 | Point | State |
 |---|---|
@@ -88,7 +115,7 @@ Caddy stands in front, so a client never talks to this parser directly. Bodies a
 | Known flaws | `npm audit`, 0 at the date of this page. It knows published flaws only |
 | Install scripts | **Allowed.** A malicious `postinstall` runs in the build container, with network access but without the secrets of `.env` |
 
-## Verify
+### Verify
 
 Timers, promises and the loop, in the order that surprises:
 
@@ -129,7 +156,7 @@ await measure("argon2Sync", () => { argon2Sync("argon2id", options); });
 await measure("argon2    ", () => promisify(argon2)("argon2id", options));
 ```
 
-## Details that matter
+### Details that matter
 
 - **An unhandled rejection ends the process.** Docker restarts it (`restart: unless-stopped`), every WebSocket reconnects, and the counters start from zero. A crash that a visitor can trigger is therefore also a way around the limits.
 - **`process.env` is read through a variable** in `src/utils/env.ts`. Otherwise Next.js can inline the value at build time, and a secret or an address ends up in the image.

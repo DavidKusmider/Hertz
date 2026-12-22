@@ -9,7 +9,7 @@ aliases: [App Router, Server actions, React Server Components]
 
 # Next.js
 
-[Next.js](https://nextjs.org/) 16.5 runs [React](13-react.md) on both sides of the network. With the *App Router*, a component is a **server component** unless its file says `'use client'`, and a function marked `"use server"` becomes an HTTP endpoint. For a security review, the question is always the same: what crosses the boundary, and who checks it.
+[Next.js](https://nextjs.org/) is the framework of the site. It uses [React](13-react.md) on both sides: the server prepares the pages, and the browser makes them interactive.
 
 ## From a request to a click
 
@@ -39,6 +39,40 @@ sequenceDiagram
 
 </details>
 
+How to read it:
+
+1. The browser asks for a page. `src/proxy.ts` runs first and adds the security headers.
+2. **Server components** run on the server. They read the database and send finished HTML.
+3. **Client components**, marked `'use client'`, become interactive in the browser. This step is called *hydration*.
+4. A click calls a **server action**: a function of the server that the browser can call as if it were local.
+
+| Kind | Runs | Example in Hertz |
+|---|---|---|
+| Server component | On the server | `layout.tsx` reads the conversations |
+| Client component | In the browser, after a first drawing on the server | `Recorder.tsx` uses the microphone |
+| Server action | On the server | `sendMessage`, `markRead` |
+
+## In Hertz
+
+> [!IMPORTANT]
+> A server action looks like a function, but it is an address on the internet. Anybody can call it, with any arguments, without using the page.
+
+So every action begins with checks. From `src/server/actions.ts`:
+
+```ts
+if (!isId(groupId) || !Number.isSafeInteger(messageId)) return FAILED;
+```
+
+Then come the session, the limit on the number of calls, and the rules of [PostgreSQL](07-postgresql.md).
+
+The header **Content Security Policy** is the second line of defence. Each page gets a random number, the *nonce*, and only the scripts that carry it may run. A script that an attacker manages to insert does not have it.
+
+## More technical
+
+[Next.js](https://nextjs.org/) 16.5 runs [React](13-react.md) on both sides of the network. With the *App Router*, a component is a **server component** unless its file says `'use client'`, and a function marked `"use server"` becomes an HTTP endpoint. For a security review, the question is always the same: what crosses the boundary, and who checks it.
+
+### What is reachable
+
 | Kind | Runs | Reachable from outside |
 |---|---|---|
 | Server component | On the server, for each request | Through the page |
@@ -47,14 +81,14 @@ sequenceDiagram
 | Route handler, `route.ts` | On the server | Yes |
 | `src/proxy.ts` | On the server, before the pages | It sees every request of its `matcher` |
 
-## The RSC payload
+### The RSC payload
 
 The server does not only send HTML. It also sends the tree of the components in the *Flight* format, inside `<script>` elements, and React uses it to hydrate.
 
 > [!IMPORTANT]
 > **Every property given to a client component is in this payload**, displayed or not. A row passed whole leaks its columns. This is why `src/server/data.ts` names its columns, and why the accounts stay in the schema `auth` of Supabase, which the role of these queries cannot read.
 
-## Server actions are endpoints
+### Server actions are endpoints
 
 The build gives each action an identifier. The browser sends it in the header `Next-Action`, with the serialised arguments in the body. Anybody can replay this request with other arguments, in another order, without the page.
 
@@ -68,7 +102,7 @@ export async function markRead(groupId: string, messageId: number): Promise<Resu
 
 Each action follows the same order: format, session (`run`), limit (`isAllowed`), then authorisation in PostgreSQL. The type annotations take no part in it: see [the trust boundary](04-typescript.md#the-trust-boundary).
 
-## Before every page
+### Before every page
 
 From `src/proxy.ts`:
 
@@ -94,7 +128,7 @@ The same file builds the Content Security Policy:
 > [!CAUTION]
 > `src/proxy.ts` does **not** decide who is signed in. CVE-2025-29927 showed why: one header made older versions of Next.js skip this layer entirely. In Hertz the session is checked where the data is read, in `getAccount()` and `asPerson()`, and once more by PostgreSQL.
 
-## The page of the application
+### The page of the application
 
 From `src/app/(app)/layout.tsx`:
 
@@ -108,7 +142,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
 A layout is **not** run again when the browser moves between its pages. Its `redirect` is a convenience for the person, never the protection of the data.
 
-## What an attacker looks for
+### What an attacker looks for
 
 | Attack | State in Hertz |
 |---|---|
@@ -119,7 +153,7 @@ A layout is **not** run again when the browser moves between its pages. Its `red
 | Secret in the bundle of the browser | No variable starts with `NEXT_PUBLIC_`. This is also why the browser never receives a key of Supabase |
 | Code of the server imported by a client component | The build fails on `node:crypto` and `pg`, which do not exist for the browser |
 
-## Verify
+### Verify
 
 The nonce changes, and the policy is there:
 
@@ -135,7 +169,7 @@ curl -sk -o /dev/null -w "%{http_code}\n" -X POST -H "origin: https://evil.examp
 
 What a page really sends: open `/conversations`, look at the source, and search for `self.__next_f`. This is the payload.
 
-## Details that matter
+### Details that matter
 
 - **Standalone.** `output: 'standalone'` traces the files that run. `tools/pack.mjs` adds those of `socket.js`. See [Docker](01-docker.md#the-build-three-stages).
 - **`process.env` can be inlined** during the build. `src/utils/env.ts` reads it through an object, so one image runs with any `.env`.

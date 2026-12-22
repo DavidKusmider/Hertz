@@ -9,7 +9,7 @@ aliases: [SubtleCrypto, AES-GCM, RSA-OAEP, ECDSA, HKDF]
 
 # Web Crypto
 
-[Web Crypto](https://www.w3.org/TR/webcrypto-2/) is the cryptographic interface of the browser: `crypto.subtle` for the operations, `crypto.getRandomValues` for the random numbers. The primitives are the native ones of the browser (BoringSSL in Chromium, NSS in Firefox, CoreCrypto in Safari). It gives **primitives, not a protocol**: the way they are combined is in `src/crypto/`, about 170 lines, and this is the part to review.
+[Web Crypto](https://developer.mozilla.org/docs/Web/API/Web_Crypto_API) is the cryptography that every browser already contains. Hertz uses it for all the messages: they are encrypted **before** they leave the device, and the server never has a key.
 
 ## A handle, not the bytes
 
@@ -27,6 +27,36 @@ flowchart LR
 
 </details>
 
+Hertz combines three tools, and each one does what it is good at:
+
+| Tool | Role | Image |
+|---|---|---|
+| **AES-256-GCM** | Encrypts the text. Fast, one key to close and to open. It also detects any change | A box with one key |
+| **RSA-OAEP 3072** | Encrypts the small AES key for each member. The public key closes, only the private key opens | A letter box: everybody can put something in, one person opens |
+| **ECDSA P-256** | Signs. Proves who wrote the message | A signature |
+
+To send a message to three people, the text is encrypted **once**, with a new AES key. This key is then encrypted three times, once for each person.
+
+The picture shows how the private key is protected: the page receives a handle. It can say "decrypt this", but never "give me the key".
+
+## In Hertz
+
+The code is short, in `src/crypto/envelope.ts`. A new key and a random number for each message:
+
+```ts
+const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
+```
+
+The name of the conversation and of the author are part of the calculation. A message that the server copies into another conversation no longer opens.
+
+Two limits to know. If somebody steals the private key, they can read the old messages too: there is no [forward secrecy](../07-encryption.md#compared-with-signal). And the code of the page comes from the server, so a malicious server could change it.
+
+## More technical
+
+[Web Crypto](https://www.w3.org/TR/webcrypto-2/) is the cryptographic interface of the browser: `crypto.subtle` for the operations, `crypto.getRandomValues` for the random numbers. The primitives are the native ones of the browser (BoringSSL in Chromium, NSS in Firefox, CoreCrypto in Safari). It gives **primitives, not a protocol**: the way they are combined is in `src/crypto/`, about 170 lines, and this is the part to review.
+
+### What extractable: false covers
+
 `extractable: false` means that no JavaScript can obtain the bytes. Its limits are exact:
 
 | Threat | Covered |
@@ -36,7 +66,7 @@ flowchart LR
 | Malware or a copy of the browser profile | **No.** See [IndexedDB](12-indexeddb.md#at-rest) |
 | Injected script during the creation of the key | **No.** The keys are extractable for a moment, to make the backup |
 
-## The parameters
+### The parameters
 
 | Primitive | Parameters | Security | Sizes |
 |---|---|---|---|
@@ -47,7 +77,7 @@ flowchart LR
 
 The scheme is hybrid. RSA-OAEP only wraps a key of 32 bytes, once for each member, and AES-GCM encrypts the content once.
 
-## In Hertz: `seal`
+### The code: `seal`
 
 From `src/crypto/envelope.ts`:
 
@@ -69,7 +99,7 @@ const sig = toBase64(await crypto.subtle.sign(ECDSA, identity.signKey, signedPar
 
 GCM alone would not identify the author: every member of the group holds the message key, and could forge a message of another member. ECDSA closes this gap.
 
-## What the construction does not give
+### What the construction does not give
 
 This list matters more than the choice of the primitives:
 
@@ -83,11 +113,11 @@ This list matters more than the choice of the primitives:
 > [!CAUTION]
 > The code comes from the server, at each visit. A malicious server sends another `seal`, and no primitive protects against that. See [Known limits](../06-security.md#known-limits).
 
-## The order of the checks
+### The order of the checks
 
 `open()` unwraps the key, decrypts, then verifies the signature. An invalid signature does not hide the text: the function returns `verified: false`, and the interface shows "Signature not verified". The reason is the legitimate case where the author has made a new key since. A reaction, less important, is dropped.
 
-## Verify
+### Verify
 
 The four properties that Hertz relies on. Node.js has the same interface. Save this as `try-crypto.mjs`:
 
@@ -128,7 +158,7 @@ console.log("nonce reused:", new TextDecoder().decode(new Uint8Array(b).slice(0,
 
 The last line prints a text that was never decrypted.
 
-## Details that matter
+### Details that matter
 
 - `crypto.subtle` exists only in a **secure context**: HTTPS or `localhost`. Over HTTP it is `undefined`.
 - Every failure of `decrypt` is the same `OperationError`, without a reason. This is on purpose: a detailed error is an oracle.

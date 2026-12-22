@@ -8,7 +8,7 @@ tags: [hertz, tech-stack]
 
 # Tech stack
 
-Each tool has its own page, with its protocol, the real code, what an attacker looks for and commands to verify it: see [Tech stack, tool by tool](tech/README.md).
+Each tool has its own page, with a readable part, then a more technical one: see [Tech stack, tool by tool](tech/README.md).
 
 ```mermaid
 flowchart TB

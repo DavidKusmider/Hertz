@@ -9,7 +9,7 @@ aliases: [Linter, Code quality, SAST]
 
 # ESLint
 
-[ESLint](https://eslint.org/) 9 is a static analyser that works on the syntax tree of one file at a time. It finds patterns. It has no model of the data flow between files, so it is **not** a security scanner: this page says what it covers here, and what it does not.
+[ESLint](https://eslint.org/) reads the code and reports suspicious patterns, without running it. TypeScript finds wrong types, ESLint finds bad habits.
 
 ## From the source to a report
 
@@ -26,9 +26,29 @@ flowchart LR
 
 </details>
 
-A rule is an object of *visitors*: `CallExpression(node) { … }` runs for each call of the file. The scope analysis tells which declaration a name refers to.
+1. The code becomes a **tree**: a call, its name, its arguments.
+2. Each rule looks at the parts that it knows.
+3. When something is wrong, it reports the file, the line and the reason.
 
 ## In Hertz
+
+The configuration is short: the rules made for Next.js and React, in `eslint.config.mjs`. The most useful one checks the *effects* of React. It finds a component that keeps using an **old** value, for example an old list of members when it encrypts a message.
+
+```bash
+npm run lint
+```
+
+No output means that everything is fine. ESLint is not a security scanner: it looks at one file at a time and does not follow a value from one file to another.
+
+## More technical
+
+[ESLint](https://eslint.org/) 9 is a static analyser that works on the syntax tree of one file at a time. It finds patterns. It has no model of the data flow between files, so it is **not** a security scanner: this page says what it covers here, and what it does not.
+
+### Visitors and scopes
+
+A rule is an object of *visitors*: `CallExpression(node) { … }` runs for each call of the file. The scope analysis tells which declaration a name refers to.
+
+### In Hertz
 
 The whole configuration is `eslint.config.mjs`, in the flat format:
 
@@ -50,7 +70,7 @@ The folders are an allow list: a build or a second copy of the project inside th
 
 `exhaustive-deps` is the most useful rule for a security review. An effect that forgets a dependency keeps an **old** closure: an old key, an old list of members. A message could then be encrypted for a member who has just left.
 
-## What each tool finds
+### What each tool finds
 
 | Flaw | [TypeScript](04-typescript.md) | ESLint | Tests | Needs something else |
 |---|---|---|---|---|
@@ -64,7 +84,7 @@ The folders are an allow list: a build or a second copy of the project inside th
 > [!NOTE]
 > None of the tools of the last column runs in this repository today. GitHub offers CodeQL and secret scanning for public repositories, without a cost.
 
-## Verify
+### Verify
 
 ```bash
 npm run lint
@@ -92,7 +112,7 @@ found.forEach(({ line, column, message }) => console.log(`${line}:${column} ${me
 
 It also shows the limit: `const text = "…" + id; pool.query(text)` passes. To see it, a tool must follow the value.
 
-## Details that matter
+### Details that matter
 
 - **A disabled rule needs its reason** next to it, as in `eslint.config.mjs`. Otherwise nobody dares to enable it again.
 - **The lint does not run in the build of the image.** `next build` checks the types only.

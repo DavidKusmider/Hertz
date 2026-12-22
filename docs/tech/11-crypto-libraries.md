@@ -9,13 +9,7 @@ aliases: [noble, scure, BIP-39, Argon2id, bcrypt, node:crypto, HMAC, TOTP]
 
 # Crypto libraries
 
-[Web Crypto](10-web-crypto.md) covers the messages. The rest needs a key that a person can write down, a synchronous hash, and the keys of the server. [Supabase Auth](09-supabase.md) computes the password hashes and the TOTP codes.
-
-| Tool | Runs in | Used for |
-|---|---|---|
-| `@scure/bip39` 2.5 | Browser | 128 bits of entropy as 12 words, with a checksum |
-| `@noble/hashes` 2.5 | Browser | SHA-256 without a promise. No dependency |
-| `node:crypto` | Server | HMAC-SHA-256, SHA-256, constant-time comparison |
+[Web Crypto](10-web-crypto.md) does the heavy work in the browser. Two small packages and the module `node:crypto` do the rest: the 12 words and the keys of the server. [Supabase](09-supabase.md) takes care of the passwords and of the two-factor codes.
 
 ## The 12 words
 
@@ -32,6 +26,39 @@ flowchart LR
 
 </details>
 
+The 12 words are a **random number written for humans**. The browser draws 128 bits, adds a small checksum, cuts the result in 12, and each part chooses a word in a public list of 2048.
+
+They encrypt a copy of your private key, which the server keeps. On a new device, the words open this copy. The server never sees the words. Nobody can guess them: there are 2^128 possibilities.
+
+## In Hertz
+
+**A password needs a slow hash.** The server must not store a password, only a fingerprint that cannot be turned back. But people choose weak passwords, and an attacker who steals the fingerprints can try billions of them. So each try has to be expensive.
+
+| | Fast hash, SHA-256 | Slow hash, bcrypt |
+|---|---|---|
+| Time for one try | One or two microseconds | About a tenth of a second |
+| Good for | A long random token | A password chosen by a person |
+
+**One secret gives several keys.** `APP_SECRET` is never used directly. It is mixed with the name of each use, so one key does not reveal another. From `src/server/core/secrets.ts`:
+
+```ts
+return createHmac("sha256", secret).update(use).digest();
+```
+
+**A two-factor code can be used once.** It changes every 30 seconds, and Hertz refuses one that was already accepted.
+
+## More technical
+
+[Web Crypto](10-web-crypto.md) covers the messages. The rest needs a key that a person can write down, a synchronous hash, and the keys of the server. [Supabase Auth](09-supabase.md) computes the password hashes and the TOTP codes.
+
+| Tool | Runs in | Used for |
+|---|---|---|
+| `@scure/bip39` 2.5 | Browser | 128 bits of entropy as 12 words, with a checksum |
+| `@noble/hashes` 2.5 | Browser | SHA-256 without a promise. No dependency |
+| `node:crypto` | Server | HMAC-SHA-256, SHA-256, constant-time comparison |
+
+### From the bits to the words
+
 From `src/crypto/identity.ts`:
 
 ```ts
@@ -43,7 +70,7 @@ export const newPhrase = (entropy: Uint8Array = crypto.getRandomValues(new Uint8
 - **Why HKDF and not Argon2id?** The input is uniform, not chosen by a person. A slow hash compensates for a small space. At 2^128, it adds nothing. The backup can therefore sit on the server: an offline attack has to search 128 bits.
 - The salt is the identifier of the person, so one computation cannot be tested against several backups.
 
-## The hash of the passwords
+### The hash of the passwords
 
 A password has a small space, often below 2^40. The cost of each guess is the only defence after a leak. Supabase Auth uses **bcrypt**. The version of Hertz without Supabase uses **Argon2id**:
 
@@ -56,7 +83,7 @@ A password has a small space, often below 2^40. The cost of each guess is the on
 
 The choice is made by Supabase and cannot be changed in the project. Long passwords, and the check of leaked passwords in the settings, compensate for it.
 
-## Why a token has a fast hash
+### Why a token has a fast hash
 
 | | Password | Random token |
 |---|---|---|
@@ -66,7 +93,7 @@ The choice is made by Supabase and cannot be changed in the project. Long passwo
 
 The access token of Supabase is another case: a **JWT**, signed and not stored. The signature proves who it is for, until it expires. So Hertz also asks the database whether its session still exists: see [Supabase](09-supabase.md#a-session-in-cookies).
 
-## One secret, several keys
+### One secret, several keys
 
 From `src/server/core/secrets.ts`:
 
@@ -79,14 +106,14 @@ This is a derivation with **domain separation**: HMAC is a pseudo-random functio
 > [!CAUTION]
 > There is no rotation. Changing `APP_SECRET` changes the password of the role `hertz_app`: run `migrate` again. The sessions stay, because they belong to Supabase.
 
-## TOTP
+### TOTP
 
 Supabase Auth implements RFC 6238: HMAC-SHA-1 of the time step, dynamic truncation, 6 digits. SHA-1 is broken for collisions, not as an HMAC. After the code, the session gets the level `aal2`, and `session_ok()` asks for it in every policy.
 
 - `isNewCode` in `src/server/limits.ts` refuses a code that was already accepted: Supabase alone would take it twice in its window.
 - TOTP is not resistant to phishing: a false site can relay the code. WebAuthn would be.
 
-## Verify
+### Verify
 
 ```js run
 import { createHash, createHmac, argon2Sync, randomBytes, timingSafeEqual } from "node:crypto";
@@ -118,7 +145,7 @@ const derive = (use) => createHmac("sha256", "a secret of the server").update(us
 console.log(derive("demo:password:nova").toString("hex").slice(0, 16), derive("demo:words:nova").toString("hex").slice(0, 16), timingSafeEqual(derive("a"), derive("a")));
 ```
 
-## Details that matter
+### Details that matter
 
 - **`timingSafeEqual`** throws when the lengths differ. Compare the lengths first: a length is not a secret here.
 - **`Math.random()`** is xorshift128+ in V8. A few outputs give the state, and every value that follows. It appears in Hertz only where nothing depends on it.

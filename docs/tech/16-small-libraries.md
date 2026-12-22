@@ -9,7 +9,9 @@ aliases: [clsx, react-icons, react-hot-toast, Supply chain]
 
 # Small libraries
 
-Three packages with one function each. Their code runs in the origin of Hertz, with the same power as ours: in the browser, any of them could use the keys. Their size is a security argument, because they can be read.
+Three packages do one small thing each. They are short, so they can be read in a few minutes and replaced easily.
+
+## What each one does
 
 ![clsx joins class names, react-icons draws, react-hot-toast tells](../assets/diagrams/tech/small-libraries.svg)
 
@@ -25,7 +27,21 @@ flowchart TB
 
 </details>
 
-## clsx
+| Package | What it does | Where |
+|---|---|---|
+| `clsx` | Joins class names, with conditions | Browser and server |
+| `react-icons` | The icons, as components | Browser and server |
+| `react-hot-toast` | The short messages at the edge of the screen | Browser |
+
+Why care about such small packages? In the browser, their code runs **in the same page as your keys**. A malicious update of any of them could read your messages. Fewer packages means fewer people to trust.
+
+The versions are fixed in `package-lock.json`, with a fingerprint for each package. `npm audit` lists the known flaws.
+
+## More technical
+
+Three packages with one function each. Their code runs in the origin of Hertz, with the same power as ours: in the browser, any of them could use the keys. Their size is a security argument, because they can be read.
+
+### clsx
 
 Joins class names and drops the false values. No dependency, one function:
 
@@ -35,7 +51,7 @@ const isMine = true, isDeleted = false;
 console.log(clsx("bubble", isMine && "bg-sky-bubble", isDeleted && "italic"));
 ```
 
-## react-icons
+### react-icons
 
 Each icon is a function that returns an inline `<svg>`. The build keeps the ones that are imported (*tree shaking*). Inline SVG needs no request and no exception in the CSP. Hertz uses `react-icons/hi2` for the interface and `react-icons/fa6` for the logos of the sign-in services.
 
@@ -43,7 +59,7 @@ Each icon is a function that returns an inline `<svg>`. The build keeps the ones
 <HiXMark size={24} aria-hidden="true" />
 ```
 
-## react-hot-toast
+### react-hot-toast
 
 Short messages in a live region (`aria-live`), so a screen reader announces them. From `src/app/components/shell/HertzProvider.tsx`:
 
@@ -62,11 +78,11 @@ This library inserts a `<style>` element at run time, which `style-src` refuses.
 > [!NOTE]
 > This makes the nonce readable by a script, while browsers hide the attribute `nonce` on purpose. A script that already runs gains nothing. An injection **without** script, by CSS for example, still cannot read a JavaScript variable.
 
-## The QR code
+### The QR code
 
 There is no package for it in this version: Supabase Auth returns the drawing of the TOTP secret with the secret. The answer crosses the server of Hertz and goes to its owner only.
 
-## Reviewing a dependency
+### Reviewing a dependency
 
 | Question | Command |
 |---|---|
