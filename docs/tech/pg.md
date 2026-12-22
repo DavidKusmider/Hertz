@@ -15,20 +15,30 @@ aliases: [node-postgres]
 
 To open a connection takes several exchanges, and one process of the database. A **pool** opens a few, and lends them.
 
-![Requests borrow one of twenty connections for the time of a transaction, then give it back](../assets/diagrams/tech/pg.svg)
+![Requests borrow one of ten connections for the time of a transaction, then give it back](../assets/diagrams/tech/pg.svg)
 
 The same idea in Mermaid:
 
 ```mermaid
 flowchart LR
-    A["Requests"] <-->|"borrow, give back"| P["Pool<br/>20 connections at most"] <--> D[("PostgreSQL")]
+    A["Requests"] <-->|"borrow, give back"| P["Pool<br/>10 connections at most"] <--> D[("PostgreSQL")]
 ```
 
 From `src/server/core/db.ts`:
 
 ```ts
-const pool = new pg.Pool({ connectionString: address.href, max: 20, connectionTimeoutMillis: 5000, statement_timeout: 15_000 });
+const pool = new pg.Pool({
+  host, port: 5432, database: "postgres",
+  // The pooler is shared by many projects: it wants to know which one.
+  user: host.endsWith(".pooler.supabase.com") ? `hertz_app.${project}` : "hertz_app",
+  password: createHash("sha256").update(`database:${APP_SECRET}`).digest("hex"), // given to the role by database/migrate.sh
+  ssl: /\.supabase\.com?$/.test(host) ? { ca: readFileSync(/*turbopackIgnore: true*/ ca, "utf8") } : false,
+  max: 10, // the smallest project accepts 15 for each role
+  connectionTimeoutMillis: 5000, statement_timeout: 15_000,
+});
 ```
+
+Supabase puts a **pooler** in front of the database too, shared by many projects. It wants the name of the project in the name of the user.
 
 ## In Hertz: `asPerson`
 
@@ -36,12 +46,13 @@ Everything that touches a message goes through one function. It opens a transact
 
 ```ts
 await client.query("begin");
-await client.query("select set_config('role', 'hertz_user', true), set_config('hertz.account', $1, true), set_config('hertz.session', $2, true)", [who.id, who.session]);
+await client.query("select set_config('role', 'authenticated', true), set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: who.id, session_id: who.session, role: "authenticated" })]);
 const result = await work({ rows, one: async <R>(sql: string, values?: unknown[]) => (await rows<R>(sql, values))[0] ?? null, after: (task) => tasks.push(task) });
 await client.query("commit");
 tasks.forEach((task) => task());
 ```
 
+- The role `authenticated` and the setting `request.jwt.claims` are those of Supabase: `auth.uid()` reads them.
 - The last value, `true`, means *for this transaction only*. The next person who borrows the connection starts from nothing.
 - `after` keeps a task for later: [socket.io](socket-io.md) speaks only once the data is saved.
 - An error leads to `rollback`: nothing is half done.

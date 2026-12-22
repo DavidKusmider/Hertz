@@ -21,6 +21,6 @@ export async function POST(request: Request) {
   const made = await read((db) => db.one<{ id: string }>("insert into attachment (id_group, size) values ($1, $2) returning id", [group, body.length])).catch(() => null);
   if (!made) return NextResponse.json(null, { status: 403 });
   await saveFile("shared", made.id, body);
-  await cleanFiles(async (ids) => (await read((db) => db.rows<{ id: string }>("select unused_files($1) as id", [ids])))?.map(({ id }) => id) ?? []);
+  await cleanFiles();
   return NextResponse.json({ id: made.id });
 }

@@ -3,7 +3,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { siteUrl } from "@/utils/env";
-import { formCookie } from "./core/sessions.ts";
+import { formCookie } from "./core/cookies.ts";
 
 export const formToken = async () => {
   const secret = (await cookies()).get(formCookie(siteUrl()).name)?.value;

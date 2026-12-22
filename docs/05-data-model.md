@@ -8,14 +8,15 @@ tags: [hertz, database, postgresql]
 
 # Data model
 
-One PostgreSQL database, two schemas: `auth` for the accounts, `public` for the application.
+One PostgreSQL database. Supabase looks after the schemas `auth` (accounts) and `storage` (files). Hertz has `public` for the application, and `hertz_internal` for its own functions.
 
 ```mermaid
 erDiagram
-    ACCOUNT ||--|| USERS : "public profile"
-    ACCOUNT ||--o{ SESSION : "devices"
-    ACCOUNT ||--o{ IDENTITY : "Google, GitHub…"
-    ACCOUNT ||--o{ MAIL_LINK : "links of emails"
+    AUTH_USERS ||--|| USERS : "public profile"
+    AUTH_USERS ||--o{ SESSIONS : "devices"
+    AUTH_USERS ||--o{ IDENTITIES : "Google, GitHub…"
+    AUTH_USERS ||--o{ MFA_FACTORS : "authenticator app"
+    SESSIONS ||--o{ REFRESH_TOKENS : "renewed"
     USERS ||--o| USER_BACKUP : "closed private keys"
     USERS ||--o{ USER_GROUP : "is in"
     GROUP ||--o{ USER_GROUP : "members"
@@ -31,10 +32,17 @@ erDiagram
 
 | Table | Content |
 |---|---|
-| `account` | Email address, password hash, date of the confirmation, sealed two-factor secret |
-| `identity` | The number of the person at Google, GitHub, LinkedIn or Facebook |
-| `session` | One line for each signed-in device: SHA-256 of its token, dates, name of the browser |
-| `mail_link` | SHA-256 of the token of an email, its kind (`confirm` or `reset`) and its end |
+| `users` | Email address, bcrypt hash of the password, date of the confirmation, hash of the links of the emails |
+| `identities` | The account of the person at Google, GitHub, LinkedIn or Facebook |
+| `sessions` | One line for each signed-in device: dates, name of the browser, IP address, and whether the second step is done (`aal2`) |
+| `refresh_tokens` | The tokens that renew a session |
+| `mfa_factors` | The secret of the authenticator app |
+
+> [!NOTE]
+> These tables belong to Supabase, and an update can change them. Hertz reads them in one place only: the functions of `20261224000000_accounts.sql`.
+
+> [!WARNING]
+> Supabase keeps the refresh tokens and the secrets of the authenticator apps as they are. Whoever copies the database can use them. They still cannot read a message.
 
 ## Application: schema `public`
 
@@ -47,7 +55,7 @@ erDiagram
 | `user_group` | Members, co-admins, last message read | No |
 | `message` | The envelope in `content`, or nothing once deleted. Author, dates | **Content only** |
 | `reaction` | One for each person and message | **Content only** |
-| `attachment` | Size, author and message of a file. The bytes are in the volume `files` | **Bytes only** |
+| `attachment` | Size, author and message of a file. The bytes are in the bucket `hertz` of Storage | **Bytes only** |
 | `notification` | Kind, author, group, message, dates | No |
 
 > [!NOTE]
@@ -87,12 +95,12 @@ The files of `database/migrations/` run in the order of their names, each one on
 
 | File | What it brings |
 |---|---|
-| `20261220000000_base.sql` | What the next files expect, on an empty database |
+| `20261220000000_base.sql` | Takes back the rights that Supabase gives by default |
 | `20261221000000_init.sql` | The tables of the first version, completed |
 | `20261222000000_messenger.sql` | Friends, direct chats, files, reactions, notifications, rules |
 | `20261222100000_admins.sql` | Co-admins |
 | `20261223000000_interactions.sql` | Look of the groups, replies and reactions in the notifications |
-| `20261224000000_accounts.sql` | The accounts of Hertz, in place of Supabase, and the two roles |
+| `20261224000000_accounts.sql` | Ties the accounts, sessions and files of Supabase to the tables, and creates the role `hertz_app` |
 | `20261224100000_history.sql` | History of the notifications |
 
 > [!TIP]

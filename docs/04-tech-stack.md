@@ -16,12 +16,12 @@ flowchart TB
         R["React 19"] --- W["Web Crypto"] --- I["IndexedDB"]
     end
     subgraph app["app: Node.js 26"]
-        N["Next.js 16"] --- S["socket.io 4"] --- C["node:crypto"]
+        N["Next.js 16"] --- S["socket.io 4"] --- C["supabase-js"]
     end
-    subgraph data["Data"]
-        P[("PostgreSQL 17")] --- F[("Files")]
+    subgraph data["Supabase"]
+        U["Auth"] --- P[("PostgreSQL 17")] --- F[("Storage")]
     end
-    browser <-->|"Caddy 2: HTTPS"| app <-->|"pg"| data
+    browser <-->|"Caddy 2: HTTPS"| app <-->|"pg, HTTPS"| data
 ```
 
 ## Site
@@ -45,21 +45,21 @@ flowchart TB
 | [Web Crypto](tech/web-crypto.md) | In the browser | AES-256-GCM, RSA-OAEP, ECDSA, HKDF and random numbers |
 | [@noble/hashes](tech/crypto-libraries.md) | 2.5 | SHA-256 of a public key, to draw its signal at once |
 | [@scure/bip39](tech/crypto-libraries.md) | 2.5 | The 12 words |
-| [node:crypto](tech/crypto-libraries.md) | In Node.js | Argon2id, HMAC, AES-256-GCM on the server |
-| [bcryptjs](tech/crypto-libraries.md) | 3.0 | Only reads the passwords of accounts from the first versions |
-| [uqr](tech/small-libraries.md) | 0.1 | QR code of the two-factor sign-in, drawn on the server |
+| [node:crypto](tech/crypto-libraries.md) | In Node.js | HMAC on the server |
+| [@supabase/supabase-js](tech/supabase.md) | 2.121 | Speaks to Auth and Storage |
+| [@supabase/ssr](tech/supabase.md) | 0.12 | Keeps the session in cookies |
 
-There is no library for the accounts, the OAuth sign-in or the codes: the code is in `src/server/`, and is short enough to read.
+Supabase Auth takes care of the passwords, the OAuth sign-in and the codes. `src/server/` decides who may ask for what.
 
 ## Data and services
 
 | Tool | Version | Why it is there |
 |---|---|---|
+| [Supabase](tech/supabase.md) | Auth 2.199, Storage 1.112 on your computer | Accounts, tables and files |
 | [PostgreSQL](tech/postgresql.md) | 17 | Tables, functions and row level security |
 | [pg](tech/pg.md) | 8.23 | Speaks to PostgreSQL. There is no ORM: the queries are plain SQL |
 | [Caddy](tech/caddy.md) | 2 | HTTPS, with certificates that renew themselves |
-| [Nodemailer](tech/nodemailer.md) | 11 | Sends the emails |
-| [Mailpit](tech/nodemailer.md) | 1.27 | Keeps the emails on this computer |
+| [Mailpit](10-emails.md#on-your-computer-mailpit) | 1.27 | Keeps the emails on this computer |
 | [Docker Compose](tech/docker.md) | 2 or newer | Starts everything |
 
 ## For the developer
@@ -75,9 +75,10 @@ There is no library for the accounts, the OAuth sign-in or the codes: the code i
 | What | Required | How |
 |---|---|---|
 | Docker with Docker Compose | Yes | [docker.com](https://www.docker.com/) |
-| Two secrets | Yes | `node tools/generate-secrets.mjs >> .env` makes both |
+| `APP_SECRET` | Yes | `node tools/generate-secrets.mjs >> .env` makes it |
+| A project on supabase.com, with 4 values and a certificate | Yes, or Supabase on your computer | [The Supabase side](supabase/02-supabase-side.md), or [on your computer](supabase/04-local-supabase.md) |
 | A domain, ports 80 and 443 | On a server | See [Deployment](11-deployment.md#on-a-server) |
-| An SMTP server | On a server | See [Emails](10-emails.md#a-real-mail-server) |
+| An SMTP server | With supabase.com | See [Emails](10-emails.md#with-supabasecom) |
 | Client IDs of Google, GitHub, LinkedIn, Facebook | No | See [Configuration](12-configuration.md#sign-in-with-other-services) |
 
 Related: [Tool by tool](tech/README.md) · [Architecture](03-architecture.md) · [Configuration](12-configuration.md) · [Testing](13-testing.md)

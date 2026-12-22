@@ -3,12 +3,12 @@ import { getT } from "@/i18n/server";
 import { formToken } from "@/server/formToken";
 import { activeServices } from "@/server/oauth";
 
-const icons = { google: FaGoogle, github: FaGithub, linkedin: FaLinkedin, facebook: FaFacebook };
+const icons = { google: FaGoogle, github: FaGithub, linkedin_oidc: FaLinkedin, facebook: FaFacebook };
 
 /** Only the services whose keys are set. */
 const Providers = async () => {
   const t = await getT();
-  const providers = activeServices();
+  const providers = await activeServices();
   const token = await formToken();
   if (!providers.length) return null;
   return (

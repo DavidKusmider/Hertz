@@ -60,76 +60,59 @@ docker compose logs -f app
 List of the accounts:
 
 ```bash
-docker compose exec db psql -U postgres hertz -c "select a.email, u.user_pseudo, a.confirmed_at, a.totp_since is not null as two_factor from auth.account a join public.users u using (id) order by a.created_at"
+docker compose run --rm migrate psql -c "select a.email, u.user_pseudo, a.email_confirmed_at, exists (select 1 from auth.mfa_factors f where f.user_id = a.id and f.status = 'verified') as two_factor from auth.users a join public.users u using (id) order by a.created_at"
 ```
 
 ## Save everything
 
-The database and the files belong together. Save both, and your `.env`: without its `APP_SECRET`, the two-factor sign-ins of the copy no longer work.
+On a paid plan, Supabase saves the **database** each day. It does not save the files, and the free plan saves nothing. This makes a copy of the accounts and of the tables:
 
 ```bash
-docker compose exec db pg_dump -U postgres -Fc -f /tmp/hertz.dump hertz
+docker compose run --rm -T migrate pg_dump --data-only -t auth.users -t auth.identities -t auth.mfa_factors -t 'public.*' > hertz.sql
 ```
 
-```bash
-docker compose cp db:/tmp/hertz.dump hertz.dump
-```
+And this copies the files, from supabase.com:
 
 ```bash
-docker compose cp app:/data/files hertz-files
+npx supabase storage cp -r --remote ss:///hertz hertz-files
 ```
 
 > [!WARNING]
-> The copy holds names, email addresses and who writes to whom. The messages in it stay encrypted. Keep it in a safe place, and never in Git.
+> The copy holds names, email addresses, password hashes, the secrets of the authenticator apps, and who writes to whom. The messages in it stay encrypted. Keep it in a safe place, and never in Git.
 
 ## Bring a copy back
 
-Start Hertz once with the same `.env`, so that the two roles of the database exist. Then:
+Into a **new, empty** project: follow [the project side](supabase/03-project-side.md) with it, so that the tables exist. Then:
 
 ```bash
-docker compose stop app
+docker compose run --rm -T migrate psql -q -v ON_ERROR_STOP=1 --single-transaction -c "set session_replication_role = replica" -f - < hertz.sql
 ```
 
 ```bash
-docker compose cp hertz.dump db:/tmp/hertz.dump
+npx supabase storage cp -r --remote hertz-files ss:///
 ```
 
-```bash
-docker compose exec db pg_restore -U postgres -d hertz --clean --if-exists --single-transaction /tmp/hertz.dump
-```
+The people keep their password and their second step. They sign in again once.
 
-```bash
-docker compose start app
-```
-
-```bash
-docker compose cp hertz-files/. app:/data/files
-```
-
-```bash
-docker compose exec -u root app chown -R node:node /data/files
-```
-
-Is the copy older than the code? Finish with this command, which applies the missing files of `database/migrations/`:
-
-```bash
-docker compose up -d --build --wait
-```
+> [!NOTE]
+> The copy of the tables has been tested between two empty stacks on a computer. The two commands `supabase storage cp` have not been tested: look at the result before you trust it.
 
 ## Help somebody
 
 Replace `ada@example.com` in these commands. First be sure that the person who asks is really the owner of the account.
 
+The same SQL works in *SQL Editor*, in the dashboard of Supabase.
+
 ### Remove the two-factor sign-in of somebody
 
 ```bash
-docker compose exec db psql -U postgres hertz -c "update auth.account set totp_since = null, totp_secret = null where email = 'ada@example.com'"
+docker compose run --rm migrate psql -c "delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'ada@example.com')"
 ```
 
 ### Sign somebody out everywhere
 
 ```bash
-docker compose exec db psql -U postgres hertz -c "delete from auth.session where id_account = (select id from auth.account where email = 'ada@example.com')"
+docker compose run --rm migrate psql -c "delete from auth.sessions where user_id = (select id from auth.users where email = 'ada@example.com')"
 ```
 
 ### Confirm an address by hand
@@ -137,11 +120,11 @@ docker compose exec db psql -U postgres hertz -c "delete from auth.session where
 When the email does not arrive:
 
 ```bash
-docker compose exec db psql -U postgres hertz -c "update auth.account set confirmed_at = now() where email = 'ada@example.com'"
+docker compose run --rm migrate psql -c "update auth.users set email_confirmed_at = now() where email = 'ada@example.com'"
 ```
 
 > [!CAUTION]
-> Do not delete an account with SQL: the groups of that person would disappear for everybody. The person deletes the account in the profile, and the groups go to somebody else.
+> Do not delete an account with SQL, or in *Authentication › Users*: the groups of that person would disappear for everybody. The person deletes the account in the profile, and the groups go to somebody else.
 
 ## What nobody can do
 

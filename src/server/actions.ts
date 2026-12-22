@@ -1,17 +1,13 @@
 "use server";
 
-import { renderSVG } from "uqr";
 import type { Text } from "@/i18n";
 import type { DeviceSession, MessageRow, Notification } from "@/types";
-import { forgetCookie, getAccount } from "./account";
-import { accounts, asPerson, refusedBy, type Db } from "./core/db.ts";
-import { checkPassword, hashPassword, isLeaked, MAX_LENGTH, MIN_LENGTH } from "./core/passwords.ts";
-import { seal, unseal } from "./core/secrets.ts";
-import { closeOtherSessions, type Account } from "./core/sessions.ts";
-import { newSecret, secretAddress, stepOf } from "./core/totp.ts";
+import { browserAuth, closeOtherSessions, forgetCookie, getAccount } from "./account";
+import { asPerson, refusedBy, type Db } from "./core/db.ts";
+import type { Account } from "./core/sessions.ts";
 import { announce, MESSAGE, NOTIFICATION } from "./data";
 import { isId } from "./files";
-import { isAllowed } from "./limits";
+import { isAllowed, isNewCode } from "./limits";
 import { live } from "./live";
 
 // Every function goes through run(): signed in, second step included. Then the
@@ -23,6 +19,10 @@ const EXPIRED = { error: "Your session has expired. Sign in again." } as const;
 const FAILED = { error: "Something went wrong. Try again." } as const;
 const TOO_MANY = { error: "Too many attempts. Wait a few minutes and try again." } as const;
 const DONE = { error: null } as const;
+function failed(label: string, error: { message: string }) {
+  console.error(`${label}:`, error.message);
+  return FAILED;
+}
 const MAX_CONTENT = 200_000;
 
 /** One transaction. What the database refuses becomes a message for the person. */
@@ -34,8 +34,7 @@ async function run<T extends { error: Text | null }>(label: string, work: (db: D
   } catch (error) {
     const text = refused?.(error);
     if (text) return { error: text };
-    console.error(`${label}:`, (error as Error).message);
-    return FAILED;
+    return failed(label, error as Error);
   }
 }
 const membersOf = async (db: Db, groupId: string) =>
@@ -308,15 +307,18 @@ export async function changePassword(current: string, next: string): Promise<Res
   const { account: me, status } = await getAccount();
   if (!me || status !== "ok") return EXPIRED;
   const [before, after] = [String(current ?? ""), String(next ?? "")];
-  if (after.length < MIN_LENGTH) return { error: "The password needs at least 10 characters." };
-  if (after.length > MAX_LENGTH || before.length > MAX_LENGTH) return { error: "The password is too long." };
+  if (after.length < 10) return { error: "The password needs at least 10 characters." };
+  if (Buffer.byteLength(after) > 72) return { error: "The password is too long." }; // the limit of bcrypt
   if (!isAllowed([`password:${me.id}`, 8, 15])) return TOO_MANY;
-  const [{ password_hash: hash }] = await accounts<{ password_hash: string | null }>("select password_hash from auth.account where id = $1", [me.id]);
-  if (!(await checkPassword(before, hash)).isRight) return { error: "The current password is not correct." };
-  if (before === after) return { error: "Choose a password that is different from the current one." };
-  if (await isLeaked(after)) return { error: "This password was found in a data leak. Choose another one." };
-  await accounts("update auth.account set password_hash = $2 where id = $1", [me.id, await hashPassword(after)]);
-  live.signOut((await closeOtherSessions(me)).map(({ id }) => `s:${id}`));
+  // Checked in the database: a sign-in would open one more session.
+  const answer = await asPerson(me, (db) => db.one<{ isRight: boolean }>(`select check_my_password($1) as "isRight"`, [before]));
+  if (!answer?.isRight) return { error: "The current password is not correct." };
+  const auth = await browserAuth();
+  const { error } = await auth.updateUser({ password: after });
+  if (error?.code === "same_password") return { error: "Choose a password that is different from the current one." };
+  if (error?.code === "weak_password") return { error: "This password was found in a data leak. Choose another one." };
+  if (error) return failed("changePassword", error);
+  await closeOtherSessions(me, auth);
   return DONE;
 }
 
@@ -351,27 +353,29 @@ export async function deleteAccount(): Promise<Result> {
 
 // -------------------------------------------------- two-factor sign-in (optional)
 
-/** The secret waits in the account until a first code proves that the app has it. */
+/** The secret waits in Supabase until a first code proves that the app has it. */
 export async function startSecondFactor(): Promise<Result<{ qr: string; secret: string }>> {
   const { account: me, status } = await getAccount();
   if (!me || status !== "ok") return EXPIRED;
   if (me.hasSecondFactor) return FAILED;
-  const secret = newSecret();
-  await accounts("update auth.account set totp_secret = $2 where id = $1 and totp_since is null", [me.id, seal(secret)]);
-  const drawing = renderSVG(secretAddress(secret, me.email ?? "Hertz"), { border: 1 });
-  return { error: null, qr: `data:image/svg+xml;base64,${Buffer.from(drawing).toString("base64")}`, secret };
+  const { mfa } = await browserAuth();
+  // An abandoned attempt would block a new one.
+  for (const { id } of (await mfa.listFactors()).data?.all ?? []) await mfa.unenroll({ factorId: id });
+  const { data, error } = await mfa.enroll({ factorType: "totp", issuer: "Hertz", friendlyName: "Hertz" });
+  if (error) return failed("startSecondFactor", error);
+  return { error: null, qr: data.totp.qr_code, secret: data.totp.secret };
 }
 
 export async function confirmSecondFactor(code: string): Promise<Result> {
   const { account: me, status } = await getAccount();
   if (!me || status !== "ok") return EXPIRED;
   if (!isAllowed([`code:${me.id}`, 8, 15])) return TOO_MANY;
-  const [{ totp_secret: secret }] = await accounts<{ totp_secret: string | null }>("select totp_secret from auth.account where id = $1 and totp_since is null", [me.id]).then((rows) => (rows.length ? rows : [{ totp_secret: null }]));
-  const step = secret && stepOf(unseal(secret), String(code ?? "").replace(/\s/g, ""));
-  if (!step) return { error: "This code is not correct. Wait for the next one and try again." };
+  const { mfa } = await browserAuth();
+  const factor = (await mfa.listFactors()).data?.all.find((one) => one.factor_type === "totp");
+  const digits = String(code ?? "").replace(/\s/g, "");
+  const { error } = factor && isNewCode(me.id, digits) ? await mfa.challengeAndVerify({ factorId: factor.id, code: digits }) : { error: true };
+  if (error) return { error: "This code is not correct. Wait for the next one and try again." };
   // This device has just shown a code. The others are asked for one.
-  await accounts("update auth.session set second_step = true where id = $1", [me.session]);
-  await accounts("update auth.account set totp_since = now(), totp_last = $2 where id = $1", [me.id, step]);
   live.changed([me.id]);
   return DONE;
 }
@@ -379,7 +383,11 @@ export async function confirmSecondFactor(code: string): Promise<Result> {
 export async function stopSecondFactor(): Promise<Result> {
   const { account: me, status } = await getAccount();
   if (!me || status !== "ok" || !me.hasSecondFactor) return FAILED;
-  await accounts("update auth.account set totp_secret = null, totp_since = null, totp_last = 0 where id = $1", [me.id]);
+  const { mfa } = await browserAuth();
+  for (const { id } of (await mfa.listFactors()).data?.all ?? []) {
+    const { error } = await mfa.unenroll({ factorId: id });
+    if (error) return failed("stopSecondFactor", error);
+  }
   live.changed([me.id]);
   return DONE;
 }

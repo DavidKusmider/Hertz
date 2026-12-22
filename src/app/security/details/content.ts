@@ -16,7 +16,7 @@ const en = {
     list: [
       { name: "Create an account", steps: [
         ["browser", "server", "Name, email address, password", "In a form with a secret token, over HTTPS."],
-        ["server", "database", "The password is hashed", "Argon2id turns it into a fingerprint with a random salt. The password itself is stored nowhere."],
+        ["server", "database", "The password is hashed", "Supabase Auth turns it into a fingerprint with bcrypt and a random salt. The password itself is stored nowhere."],
         ["server", "browser", "An email with a link", "It proves that the address is yours."],
         ["browser", "browser", "Two key pairs and 12 words", "RSA-OAEP 3072 to receive, ECDSA P-256 to sign. The words come from 128 random bits."],
         ["browser", "database", "Public key and closed backup", "The private keys are encrypted with the words first. The words never leave this device."],
@@ -68,7 +68,7 @@ const en = {
       ["Turn 12 words into a key", "HKDF-SHA-256", "The words are already random, so no slow function is needed."],
       ["Make and check the words", "BIP-39, 2048 words", "128 random bits and a checksum that catches most typing mistakes."],
       ["Draw the signal of a person", "SHA-256 of the public key", "Another key gives another wave."],
-      ["Store passwords", "Argon2id, 64 MB, 3 passes, random salt", "Slow and hungry on purpose: each guess needs that memory, so graphics cards do not help much."],
+      ["Store passwords", "bcrypt, cost 10, random salt", "The choice of Supabase Auth. Slow on purpose: 1024 rounds for each guess."],
       ["Two-factor codes", "TOTP, HMAC-SHA-1, 30 seconds", "The standard of authenticator apps."],
       ["Protect the connection", "TLS 1.3 or 1.2, with ECDHE", "Here, Diffie-Hellman does make a new key for each connection."],
     ],
@@ -162,7 +162,7 @@ const fr: Details = {
     list: [
       { name: "Créer un compte", steps: [
         ["browser", "server", "Nom, adresse e-mail, mot de passe", "Dans un formulaire avec un jeton secret, en HTTPS."],
-        ["server", "database", "Le mot de passe est haché", "Argon2id le transforme en empreinte, avec un sel aléatoire. Le mot de passe lui-même n’est gardé nulle part."],
+        ["server", "database", "Le mot de passe est haché", "Supabase Auth le transforme en empreinte avec bcrypt et un sel aléatoire. Le mot de passe lui-même n’est gardé nulle part."],
         ["server", "browser", "Un e-mail avec un lien", "Il prouve que l’adresse est la vôtre."],
         ["browser", "browser", "Deux paires de clés et 12 mots", "RSA-OAEP 3072 pour recevoir, ECDSA P-256 pour signer. Les mots viennent de 128 bits aléatoires."],
         ["browser", "database", "Clé publique et sauvegarde fermée", "Les clés privées sont d’abord chiffrées avec les mots. Les mots ne quittent jamais cet appareil."],
@@ -214,7 +214,7 @@ const fr: Details = {
       ["Changer 12 mots en clé", "HKDF-SHA-256", "Les mots sont déjà aléatoires : pas besoin d’une fonction lente."],
       ["Créer et vérifier les mots", "BIP-39, 2048 mots", "128 bits aléatoires et une somme de contrôle qui repère la plupart des fautes de frappe."],
       ["Dessiner le signal d’une personne", "SHA-256 de la clé publique", "Une autre clé donne une autre onde."],
-      ["Garder les mots de passe", "Argon2id, 64 Mo, 3 passes, sel aléatoire", "Lent et gourmand exprès : chaque essai a besoin de cette mémoire, les cartes graphiques n’aident donc pas beaucoup."],
+      ["Garder les mots de passe", "bcrypt, coût 10, sel aléatoire", "Le choix de Supabase Auth. Lent exprès : 1024 tours pour chaque essai."],
       ["Codes en deux étapes", "TOTP, HMAC-SHA-1, 30 secondes", "Le standard des applications d’authentification."],
       ["Protéger la connexion", "TLS 1.3 ou 1.2, avec ECDHE", "Ici, Diffie-Hellman crée bien une nouvelle clé à chaque connexion."],
     ],

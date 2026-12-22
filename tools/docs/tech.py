@@ -65,7 +65,7 @@ p = Picture(1220, 430, "One thread runs the JavaScript. Slow work is given away 
             "One thread that never waits", "A slow database does not stop the other people")
 p.box(28, 130, 250, 220, "Queue", ["Ada: send a message", "Bob: open a page", "Carol: “typing”", "database answered Ada"], LILAC)
 p.box(440, 130, 300, 220, "The event loop", ["takes one task,", "runs its JavaScript,", "starts the slow part,", "takes the next one"], LIME)
-p.box(902, 130, 290, 220, "The system", ["PostgreSQL answers", "a file is read", "a socket receives data", "Argon2id, on a thread"], PINK)
+p.box(902, 130, 290, 220, "The system", ["PostgreSQL answers", "a file is read", "a socket receives data", "Supabase answers"], PINK)
 p.wire("M278 200H440", colour=LIME, seconds=1.4)
 p.wire("M740 200H902", "slow work", (821, 186), PINK, 1.8, 0.4)
 p.wire("M1040 350V394H150V350", "done: a callback joins the queue", (600, 392), LILAC, 4, 0.8)
@@ -99,9 +99,9 @@ p.wire("M810 320C905 320 905 156 810 156", colour=LIME, seconds=2.2)
 p.wire("M440 240H308", "Escape", (374, 226), PINK, 2)
 p.box(950, 150, 242, 120, "For free", ["focus kept inside,", "then given back"], LILAC)
 p.save("diagrams/tech/headless-ui.svg")
-flow("small-libraries", "clsx joins class names, react-icons draws, react-hot-toast tells, uqr draws a QR code.",
-     "Four helpers, one job each", "", [[("clsx", ["joins class names", "with conditions"], LILAC), ("react-icons", ["icons as components,", "only those imported"], LILAC),
-                                         ("react-hot-toast", ["one short message", "that goes away"], LILAC), ("uqr", ["text to QR code,", "as an SVG"], LILAC)]], linked=False)
+flow("small-libraries", "clsx joins class names, react-icons draws, react-hot-toast tells.",
+     "Three helpers, one job each", "", [[("clsx", ["joins class names", "with conditions"], LILAC), ("react-icons", ["icons as components,", "only those imported"], LILAC),
+                                         ("react-hot-toast", ["one short message", "that goes away"], LILAC)]], linked=False)
 
 # ---------------------------------------------------------------- cryptography
 p = Picture(1220, 430, "The page holds a handle to the key. It can ask the browser to use the key, but nothing gives the bytes back.",
@@ -139,16 +139,16 @@ p.wire("M932 159H1012", colour=PINK, seconds=1.6, delay=1.2)
 p.save("diagrams/tech/web-audio.svg")
 
 # ---------------------------------------------------------------- data
-sequence("diagrams/tech/postgresql.svg", "The site opens a transaction, takes the role hertz_user and says who asks. Every rule then applies. The commit saves everything at once.",
+sequence("diagrams/tech/postgresql.svg", "The site opens a transaction, takes the role authenticated and says who asks. Every rule then applies. The commit saves everything at once.",
          "One transaction, in the name of Ada", [("Hertz", "asPerson()", LIME), ("PostgreSQL", "roles and rules", LILAC), ("Table message", "one rule per action", PINK)],
-         [("a", 0, 1, "begin"), ("a", 0, 1, "role = hertz_user, account = Ada"), ("a", 0, 1, "select … from message"), ("n", 1, "for each row: is Ada a member?"),
+         [("a", 0, 1, "begin"), ("a", 0, 1, "role = authenticated, claims = Ada"), ("a", 0, 1, "select … from message"), ("n", 1, "for each row: is Ada a member?"),
           ("a", 1, 2, "read the rows that pass"), ("a", 1, 0, "her messages, nothing else"), ("a", 0, 1, "commit: the role is forgotten")])
-p = Picture(1220, 430, "Fifty requests share twenty connections. Each takes one for the time of a transaction, then gives it back.",
+p = Picture(1220, 430, "Fifty requests share ten connections. Each takes one for the time of a transaction, then gives it back.",
             "A pool of connections", "Opening a connection is slow. Sharing is fast")
 p.box(28, 130, 260, 220, "Requests", ["Ada: send", "Bob: open a page", "Carol: react", "…", "the others wait a moment"], LIME)
-p.frame(410, 118, 400, 244, "pool, 20 at most", LILAC)
+p.frame(410, 118, 400, 244, "pool, 10 at most", LILAC)
 for i in range(4):
-    p.box(440, 138 + 54 * i, 340, 46, f"connection {i + 1}" if i < 3 else "… 20", [], LILAC, "busy" if i < 3 else "free", p.turn(i * 1.1, (i + 1) * 1.1 + 0.9, 5.4, 0.45))
+    p.box(440, 138 + 54 * i, 340, 46, f"connection {i + 1}" if i < 3 else "… 10", [], LILAC, "busy" if i < 3 else "free", p.turn(i * 1.1, (i + 1) * 1.1 + 0.9, 5.4, 0.45))
 p.box(932, 130, 260, 220, "PostgreSQL", ["one process for", "each connection:", "too many would", "eat the memory"], PINK)
 for i in range(3):
     p.wire(f"M288 {161 + 54 * i}H440", colour=LIME, seconds=1.8, delay=0.5 * i, both=True)
@@ -171,9 +171,19 @@ sequence("diagrams/tech/caddy.svg", "Caddy asks Let’s Encrypt for a certificat
          "A certificate, without doing anything", [("Browser", "https://…", LIME), ("Caddy", "ports 80 and 443", LILAC), ("Let’s Encrypt", "free authority", PINK), ("Hertz", "app:3000", LIME)],
          [("f", "once, and again before it expires"), ("a", 1, 2, "a certificate for my domain?"), ("a", 2, 1, "prove it: answer on port 443"), ("a", 1, 2, "proof"), ("a", 2, 1, "certificate, 90 days"),
           ("f", "each visit"), ("a", 0, 1, "HTTPS"), ("a", 1, 3, "HTTP, inside Docker only")])
-sequence("diagrams/tech/nodemailer.svg", "Nodemailer speaks SMTP: it says hello, switches to TLS, gives the sender and the receiver, then the text. Mailpit accepts everything and shows it on a page.",
-         "How an email leaves", [("Hertz", "Nodemailer", LIME), ("SMTP server", "Mailpit, or yours", LILAC), ("Mailbox", "or localhost:8025", PINK)],
-         [("a", 0, 1, "EHLO"), ("a", 0, 1, "STARTTLS, with a real server"), ("a", 0, 1, "MAIL FROM, RCPT TO"), ("a", 0, 1, "DATA: subject, text, HTML"), ("a", 1, 0, "250 OK"), ("a", 1, 2, "delivers")])
+p = Picture(1220, 430, "Hertz uses Auth and Storage through supabase-js, and PostgreSQL through pg. Auth and Storage keep their data in the same PostgreSQL. The Data API and Realtime are not used.",
+            "Several services, one database", "A query can join an account, a message and a file")
+p.box(28, 170, 220, 130, "Hertz", ["the server only:", "the browser has", "no key"], LIME)
+p.wire("M248 200C330 200 330 150 420 150", "supabase-js", (336, 150), LIME, 2.2, both=True)
+p.wire("M248 235H420", "supabase-js", (336, 240), LIME, 2.2, 0.4, True)
+p.wire("M248 275C330 275 300 372 420 372H870V330", "pg, plain SQL", (560, 378), LIME, 3.2, 0.8, True)
+p.wire("M700 150C790 150 790 190 860 190", colour=PINK, seconds=2, delay=0.6, both=True)
+p.wire("M700 235H860", colour=PINK, seconds=2, delay=0.9, both=True)
+p.box(420, 105, 280, 84, "Auth", ["accounts, sessions, emails"], PINK)
+p.box(420, 200, 280, 84, "Storage", ["the bytes of the files"], PINK)
+p.box(860, 105, 332, 225, "PostgreSQL", ["auth: accounts, sessions", "storage: list of the files", "public: messages, groups", "", "one rule per table:", "you see only your rows"], LILAC)
+p.text(28, 412, "Data API and Realtime stand next to them. Hertz does not use them.", "text", MUTED)
+p.save("diagrams/tech/supabase.svg")
 flow("eslint", "ESLint turns the code into a tree. Each rule looks at the kinds of nodes it knows, and reports a line.",
      "Rules that walk through a tree", "The code is read, never run", [[
          ("useEffect(…, [])", ["one line of code"], LIME), ("A tree", ["a call, its name,", "its two arguments"], LILAC),

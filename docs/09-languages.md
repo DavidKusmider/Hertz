@@ -26,7 +26,7 @@ flowchart LR
     H -->|no| E["English"]
 ```
 
-`getLang()` in `src/i18n/server.ts` decides on the server. The button writes the cookie `lang`, for one year. The emails use the same choice.
+`getLang()` in `src/i18n/server.ts` decides on the server. The button writes the cookie `lang`, for one year. The emails use the language of the sign-up.
 
 ## The English text is the key
 
@@ -65,7 +65,7 @@ The home page and the security docs keep their texts in files named `content.ts`
 
 1. Add its code to `Lang` in `src/i18n/index.ts`.
 2. Copy `src/i18n/fr.ts` and translate the right side.
-3. Choose it in `getLang()` and `getDictionary()` in `src/i18n/server.ts`, and in `sendLink()` in `src/server/mail.ts`.
+3. Choose it in `getLang()` and `getDictionary()` in `src/i18n/server.ts`. For the emails, change both files of `supabase/templates/`.
 4. Give `src/app/components/ui/LangButton.tsx` more than two choices.
 5. Add the language to each `content.ts`. TypeScript shows what is missing.
 

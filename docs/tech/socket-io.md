@@ -107,7 +107,7 @@ Then comes the check of the person, and the choice of the rooms:
 ```js
 io.use(async (socket, done) => {
   try {
-    const account = await readSession(readToken(socket.handshake.headers.cookie));
+    const account = await readSession(COOKIE, readCookies(socket.handshake.headers.cookie));
     if (account?.status !== "ok" || (online.get(account.id) ?? 0) >= MAX_TABS) throw new Error("refused");
     const { id, session } = account;
     …

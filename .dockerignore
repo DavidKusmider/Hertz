@@ -9,6 +9,7 @@ certificates
 data
 database
 docker*
+supabase
 Dockerfile
 tests
 test-results

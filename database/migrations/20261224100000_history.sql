@@ -2,7 +2,7 @@
 alter table public.notification add column archived_at timestamptz;
 drop index if exists public.notification_user_idx;
 create index notification_user_idx on public.notification (id_user, (archived_at is not null), id desc);
-grant update (archived_at) on public.notification to hertz_user;
+grant update (archived_at) on public.notification to authenticated;
 
 create or replace function public.tidy_notifications() returns void
   language sql volatile security definer set search_path = '' as $$

@@ -9,7 +9,7 @@ aliases: [Docs home, Hertz docs]
 
 # Hertz documentation
 
-This is the technical documentation of **Hertz**, a chat application where the server carries everything and can read nothing.
+This is the technical documentation of **Hertz**, in its version **with Supabase**, a chat application where the server carries everything and can read nothing.
 It explains what the application does, how it is built, and how to run it.
 
 > [!TIP]
@@ -33,6 +33,7 @@ flowchart LR
     FE --> AD["Administration"]
     FE --> LA["Languages"]
     FE --> EM["Emails"]
+    IDX --> SU["Hertz with Supabase"] --> DE
     IDX --> DE["Deployment"] --> CF["Configuration"]
     DE --> TE["Testing"]
     DE --> TR["Troubleshooting"]
@@ -46,6 +47,13 @@ flowchart LR
 - [Overview](01-overview.md): what Hertz is, who uses it, and the numbers on one page.
 - [Features](02-features.md): everything you can do, with screenshots.
 
+**Hertz with Supabase**
+- [The guide](supabase/README.md): the two versions of Hertz, and which one to choose.
+- [How it works](supabase/01-how-it-works.md): sign-in, messages and files, and why socket.io stays.
+- [The Supabase side](supabase/02-supabase-side.md): create the project, and each setting to change.
+- [The project side](supabase/03-project-side.md): `.env`, the certificate, and the start.
+- [Supabase on your computer](supabase/04-local-supabase.md): everything without an account.
+
 **How it is built**
 - [Architecture](03-architecture.md): the containers, the path of one request, and the live updates.
 - [Tech stack](04-tech-stack.md): each tool, its version, why it is there, and what you need to provide.
@@ -57,7 +65,7 @@ flowchart LR
 **The other subjects**
 - [Administration](08-administration.md): the roles in a group, backups, and help for somebody who is locked out.
 - [Languages](09-languages.md): English and French, and how to add a text or a language.
-- [Emails](10-emails.md): the two emails, Mailpit, and a real mail server.
+- [Emails](10-emails.md): the two emails, Mailpit, and your mail server.
 
 **Run it**
 - [Deployment](11-deployment.md): on your computer, on a server, updates, and certificates.
@@ -72,8 +80,11 @@ flowchart LR
 | [Architecture](assets/architecture.svg) | Who holds the keys, and what is in between | [Architecture](03-architecture.md) |
 | [Rooms of socket.io](assets/diagrams/tech/socket-io-rooms.svg) | Who hears what, and who does not | [socket.io](tech/socket-io.md#rooms) |
 | [One request](assets/request-flow.svg) | From a click to the database, and to the other browsers | [Architecture](03-architecture.md#one-request) |
-| [Sign-in](assets/diagrams/sign-in-sequence.svg) | Password, session and second step | [Security](06-security.md#signing-in) |
-| [Sign-in services](assets/diagrams/oauth-sequence.svg) | OAuth with `state` and PKCE | [Security](06-security.md#google-github-linkedin-and-facebook) |
+| [Hertz with Supabase](assets/diagrams/supabase/architecture.svg) | What is on your server, and what is at Supabase | [Hertz with Supabase](supabase/README.md) |
+| [Sessions](assets/diagrams/supabase/session.svg) | Tokens, and a database that decides | [How it works](supabase/01-how-it-works.md#a-sign-in-and-the-sessions) |
+| [Six steps](assets/diagrams/supabase/setup.svg) | What to do on supabase.com | [The Supabase side](supabase/02-supabase-side.md) |
+| [Sign-in](assets/diagrams/sign-in-sequence.svg) | Password, tokens and second step | [Security](06-security.md#signing-in) |
+| [Sign-in services](assets/diagrams/oauth-sequence.svg) | OAuth through Supabase, with PKCE | [Security](06-security.md#google-github-linkedin-and-facebook) |
 | [Attempts](assets/diagrams/attempts.svg) | Why guessing a password stops | [Security](06-security.md#limits) |
 | [Row level security](assets/diagrams/row-level-security.svg) | Two roles of the database | [Security](06-security.md#row-level-security) |
 | [Keys and words](assets/diagrams/identity.svg) | Where the keys are, and what 12 words can do | [Encryption](07-encryption.md#the-keys-of-a-person) |
@@ -81,17 +92,17 @@ flowchart LR
 | [Life of a message](assets/diagrams/message-sequence.svg) | From Ada to Bob | [Encryption](07-encryption.md#the-life-of-a-message) |
 | [Roles in a group](assets/diagrams/group-roles.svg) | Member, co-admin, owner | [Administration](08-administration.md#roles-in-a-group) |
 | [Language](assets/diagrams/language.svg) | From the button to the French text | [Languages](09-languages.md#how-the-language-is-chosen) |
-| [Link of an email](assets/diagrams/email-sequence.svg) | One use, one hour, four attempts | [Emails](10-emails.md#from-the-click-to-the-link) |
 | [Deployment](assets/deploy-pipeline.svg) | What `docker compose up --build` does | [Deployment](11-deployment.md) |
-| [One secret](assets/diagrams/one-secret.svg) | The keys that come from `APP_SECRET` | [Configuration](12-configuration.md#one-secret-several-keys) |
+| [One secret](assets/diagrams/one-secret.svg) | What comes from `APP_SECRET` | [Configuration](12-configuration.md#one-secret-several-keys) |
 | [Test stack](assets/diagrams/test-stack.svg) | Several people, on containers of their own | [Testing](13-testing.md) |
 
 ## Files in this folder
 
 | Folder | Content |
 |---|---|
+| [`supabase/`](supabase/README.md) | The guide of Supabase, in four pages |
 | [`tech/`](tech/README.md) | One page for each tool |
-| `assets/` | Animated SVGs: the main banner, `banners/` (one for each page) and `diagrams/`. The folder `tech/` in each belongs to the pages of the tools. Drawn by the scripts of `tools/docs/` |
+| `assets/` | Animated SVGs: the main banner, `banners/` (one for each page) and `diagrams/`. The folders `tech/` and `supabase/` in each belong to the pages of the tools. Drawn by the scripts of `tools/docs/` |
 | `media/` | The demo video (`demo.mp4`) and GIF (`demo.gif`) |
 | `screenshots/` | Screenshots of the main README and of [Features](02-features.md) |
 

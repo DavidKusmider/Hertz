@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 470" width="1220" height="470" role="img" aria-label="The browsers only speak to Hertz, on your server. Hertz speaks to Supabase: Auth and Storage with the secret key, PostgreSQL with a role of its own.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="470" rx="24" fill="#140922"/>
+<rect x="300" y="112" width="330" height="320" rx="20" fill="none" stroke="#cbb0f7" stroke-width="2" stroke-dasharray="8 8"/><rect x="322" y="100" width="108" height="24" rx="12" fill="#140922"/><text x="332" y="117" class="code" fill="#b8a5cf">your server</text>
+<rect x="790" y="112" width="402" height="320" rx="20" fill="none" stroke="#cdf24e" stroke-width="2" stroke-dasharray="8 8"/><rect x="812" y="100" width="244" height="24" rx="12" fill="#140922"/><text x="822" y="117" class="code" fill="#b8a5cf">your project on supabase.com</text>
+<path d="M218 205H340" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M218 205H340'); animation: go 2s linear 0.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M218 205H340'); animation: back 2s linear 1.0s infinite backwards"/>
+<path d="M218 355C290 355 290 225 340 225" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M218 355C290 355 290 225 340 225'); animation: go 2.4s linear 0.6s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M218 355C290 355 290 225 340 225'); animation: back 2.4s linear 1.8s infinite backwards"/>
+<path d="M465 250V300" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M465 250V300'); animation: go 1.6s linear 0.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M465 250V300'); animation: back 1.6s linear 0.8s infinite backwards"/>
+<path d="M590 335C700 335 700 180 820 180" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M590 335C700 335 700 180 820 180'); animation: go 2.6s linear 0.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M590 335C700 335 700 180 820 180'); animation: back 2.6s linear 1.3s infinite backwards"/>
+<rect x="661" y="247" width="90" height="22" rx="11" fill="#140922"/><text x="706" y="263" text-anchor="middle" class="small" fill="#ff7dab">secret key</text>
+<path d="M590 350C700 350 720 280 820 280" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M590 350C700 350 720 280 820 280'); animation: go 2.4s linear 0.5s infinite backwards"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M590 350C700 350 720 280 820 280'); animation: back 2.4s linear 1.7s infinite backwards"/>
+<path d="M590 370C700 370 720 380 820 380" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M590 370C700 370 720 380 820 380'); animation: go 2.6s linear 1.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M590 370C700 370 720 380 820 380'); animation: back 2.6s linear 2.3s infinite backwards"/>
+<rect x="661" y="389" width="90" height="22" rx="11" fill="#140922"/><text x="706" y="405" text-anchor="middle" class="small" fill="#ff7dab">secret key</text>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">What is yours, and what is at Supabase</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The browsers have no key of Supabase, and never call it</text>
+<g><rect x="28" y="150" width="190" height="100" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="182" class="title" fill="#f3ebfc">Ada</text><text x="46" y="207" class="text" fill="#b8a5cf">her browser holds</text><text x="46" y="227" class="text" fill="#b8a5cf">her private key</text></g>
+<g><rect x="28" y="305" width="190" height="100" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="46" y="337" class="title" fill="#f3ebfc">Bob</text><text x="46" y="362" class="text" fill="#b8a5cf">his browser holds</text><text x="46" y="382" class="text" fill="#b8a5cf">his private key</text></g>
+<g><rect x="340" y="150" width="250" height="100" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="358" y="182" class="title" fill="#f3ebfc">Caddy</text><text x="572" y="181" text-anchor="end" class="code" fill="#cbb0f7">proxy</text><text x="358" y="207" class="text" fill="#b8a5cf">HTTPS</text></g>
+<g><rect x="340" y="300" width="250" height="110" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="358" y="332" class="title" fill="#f3ebfc">Next.js, socket.io</text><text x="572" y="331" text-anchor="end" class="code" fill="#cbb0f7">app</text><text x="358" y="357" class="text" fill="#b8a5cf">checks who asks,</text><text x="358" y="377" class="text" fill="#b8a5cf">tells who is online</text></g>
+<g><rect x="820" y="140" width="342" height="80" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="838" y="172" class="title" fill="#f3ebfc">Auth</text><text x="838" y="197" class="text" fill="#b8a5cf">accounts, sessions, emails</text></g>
+<g><rect x="820" y="240" width="342" height="80" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="838" y="272" class="title" fill="#f3ebfc">PostgreSQL</text><text x="838" y="297" class="text" fill="#b8a5cf">closed envelopes, a rule on each row</text></g>
+<g><rect x="820" y="340" width="342" height="80" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="838" y="372" class="title" fill="#f3ebfc">Storage</text><text x="838" y="397" class="text" fill="#b8a5cf">encrypted photos, files and voices</text></g>
+</svg>

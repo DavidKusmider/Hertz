@@ -23,8 +23,13 @@ flowchart TB
         C["Caddy"] --> N["Node.js"]
         N --- X["Next.js"]
         N --- S["socket.io"]
-        N --> G["pg"] --> P[("PostgreSQL")]
-        N --> M["Nodemailer"]
+        N --> G["pg"]
+        N --> J["supabase-js"]
+    end
+    subgraph supabase["Supabase"]
+        G --> P[("PostgreSQL")]
+        J --> U["Auth and Storage"]
+        U --> P
     end
     browser <-->|"HTTPS and WebSocket"| C
 ```
@@ -37,6 +42,7 @@ flowchart TB
 | How a message stays secret | [Web Crypto](web-crypto.md), [Crypto libraries](crypto-libraries.md), [IndexedDB](indexeddb.md) |
 | How a page is made | [React](react.md), then [Next.js](nextjs.md) |
 | Why nobody reads the data of somebody else | [PostgreSQL](postgresql.md), then [pg](pg.md) |
+| Who keeps the accounts and the files | [Supabase](supabase.md), then [How Hertz uses it](../supabase/01-how-it-works.md) |
 | How to put it on a server | [Docker](docker.md), then [Caddy](caddy.md) |
 
 ## The site
@@ -47,23 +53,23 @@ flowchart TB
 - [TypeScript](typescript.md): mistakes found before anybody clicks.
 - [Tailwind CSS](tailwind-css.md): small classes, and colours that are variables.
 - [Headless UI](headless-ui.md): dialogs that keep the keyboard inside.
-- [Small libraries](small-libraries.md): clsx, react-icons, react-hot-toast and uqr.
+- [Small libraries](small-libraries.md): clsx, react-icons and react-hot-toast.
 - [socket.io](socket-io.md): one open line, and rooms on it.
 
 ## The browser and its secrets
 
 - [Web Crypto](web-crypto.md): AES, RSA and signatures, already in the browser.
-- [Crypto libraries](crypto-libraries.md): the 12 words, fingerprints, and Argon2id.
+- [Crypto libraries](crypto-libraries.md): the 12 words, fingerprints, and slow hashes.
 - [IndexedDB](indexeddb.md): where the private keys sleep.
 - [Audio and canvas](web-audio.md): voice messages, and the drawn wave.
 
 ## Data and services
 
+- [Supabase](supabase.md): accounts, tables and files, ready to use.
 - [PostgreSQL](postgresql.md): the database that also checks who asks.
-- [pg](pg.md): twenty connections, shared by everybody.
+- [pg](pg.md): ten connections, shared by everybody.
 - [Docker](docker.md): the same machine everywhere.
 - [Caddy](caddy.md): HTTPS that renews itself.
-- [Nodemailer and Mailpit](nodemailer.md): an email, and a place to read it.
 
 ## For the developer
 

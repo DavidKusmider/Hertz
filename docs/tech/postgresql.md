@@ -9,7 +9,7 @@ aliases: [Database, Row level security, RLS]
 
 # PostgreSQL
 
-[PostgreSQL](https://www.postgresql.org/) keeps the accounts, the conversations and the closed envelopes. Hertz uses version 17, and asks it to do more than to store: **the database checks who asks**.
+[PostgreSQL](https://www.postgresql.org/) keeps the accounts, the conversations and the closed envelopes. [Supabase](supabase.md) runs it. Hertz uses version 17, and asks it to do more than to store: **the database checks who asks**.
 
 ## The idea: rules on each row
 
@@ -24,7 +24,7 @@ sequenceDiagram
     participant H as Hertz
     participant P as PostgreSQL
     H->>P: begin
-    H->>P: role = hertz_user, account = Ada
+    H->>P: role = authenticated, claims = Ada
     H->>P: select … from message
     P->>P: for each row: is Ada a member?
     P-->>H: only the messages of Ada
@@ -39,14 +39,14 @@ From `database/migrations/20261221000000_init.sql`:
 create policy message_read on public.message for select to authenticated using (public.is_group_member(id_group));
 ```
 
-Read it like a sentence: *on the table `message`, to read, a signed-in person needs to be a member of the group*. The role `authenticated` was renamed `hertz_user` later.
+Read it like a sentence: *on the table `message`, to read, a signed-in person needs to be a member of the group*. `authenticated` is a role of Supabase.
 
 ## In Hertz: two roles
 
 | Role | Can do | When |
 |---|---|---|
-| `hertz_app` | Read the accounts and the sessions. No message | The site signs in with it |
-| `hertz_user` | What the rules allow to **one** person | For the time of one transaction |
+| `hertz_app` | Call a few functions for the accounts. No table | The site signs in with it |
+| `authenticated` | What the rules allow to **one** person | For the time of one transaction |
 
 See [Security](../06-security.md#row-level-security) for the complete chart.
 
@@ -72,10 +72,10 @@ if not public.is_group_member(gid) or body is null then raise exception 'not_all
 
 ## Try it yourself
 
-With Hertz running, open the database:
+With Hertz running, open the database. This works with supabase.com and on your computer:
 
 ```bash
-docker compose exec db psql -U postgres -d hertz
+docker compose run --rm migrate psql
 ```
 
 First as the administrator, then as nobody:
@@ -83,7 +83,7 @@ First as the administrator, then as nobody:
 ```sql
 select count(*) from message;
 begin;
-set local role hertz_user;
+set local role authenticated;
 select count(*) from message;
 rollback;
 ```

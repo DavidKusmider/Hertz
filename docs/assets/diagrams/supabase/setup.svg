@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 330" width="1220" height="330" role="img" aria-label="Six steps on supabase.com: create the project, copy four values, download the certificate, change the settings of the sign-in, add a mail server, and turn on other services if you want.">
+<style>
+.head { font: 800 22px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@keyframes turn0 { 0%, 0.0% { opacity: 0.35; } 0.1%, 95.2% { opacity: 1; } 96.7%, 100% { opacity: 0.35; } }
+@keyframes turn1 { 0%, 11.8% { opacity: 0.35; } 13.3%, 95.2% { opacity: 1; } 96.7%, 100% { opacity: 0.35; } }
+@keyframes turn2 { 0%, 25.2% { opacity: 0.35; } 26.7%, 95.2% { opacity: 1; } 96.7%, 100% { opacity: 0.35; } }
+@keyframes turn3 { 0%, 38.5% { opacity: 0.35; } 40.0%, 95.2% { opacity: 1; } 96.7%, 100% { opacity: 0.35; } }
+@keyframes turn4 { 0%, 51.8% { opacity: 0.35; } 53.3%, 95.2% { opacity: 1; } 96.7%, 100% { opacity: 0.35; } }
+@keyframes turn5 { 0%, 65.2% { opacity: 0.35; } 66.7%, 95.2% { opacity: 1; } 96.7%, 100% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave, .part { animation: none !important; opacity: 1; } }
+</style>
+<rect width="1220" height="330" rx="24" fill="#140922"/>
+<path d="M205 190H225" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M205 190H225'); animation: go 1.4s linear 0.3s infinite backwards"/>
+<path d="M402 190H422" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M402 190H422'); animation: go 1.4s linear 0.6s infinite backwards"/>
+<path d="M599 190H619" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M599 190H619'); animation: go 1.4s linear 0.9s infinite backwards"/>
+<path d="M796 190H816" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M796 190H816'); animation: go 1.4s linear 1.2s infinite backwards"/>
+<path d="M993 190H1013" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M993 190H1013'); animation: go 1.4s linear 1.5s infinite backwards"/>
+<text x="28" y="42" class="head" fill="#f3ebfc" text-anchor="start">Six steps on supabase.com</text>
+<text x="28" y="66" class="text" fill="#b8a5cf" text-anchor="start">The last one is optional</text>
+<g class="part" style="animation: turn0 10.5s linear infinite backwards"><rect x="28" y="115" width="177" height="150" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="46" y="147" class="title" fill="#f3ebfc">Project</text><text x="187" y="146" text-anchor="end" class="code" fill="#cbb0f7">1</text><text x="46" y="172" class="text" fill="#b8a5cf">name, region,</text><text x="46" y="192" class="text" fill="#b8a5cf">password of</text><text x="46" y="212" class="text" fill="#b8a5cf">the database</text></g>
+<g class="part" style="animation: turn1 10.5s linear infinite backwards"><rect x="225" y="115" width="177" height="150" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="243" y="147" class="title" fill="#f3ebfc">Values</text><text x="384" y="146" text-anchor="end" class="code" fill="#cbb0f7">2</text><text x="243" y="172" class="text" fill="#b8a5cf">address, secret</text><text x="243" y="192" class="text" fill="#b8a5cf">key, host,</text><text x="243" y="212" class="text" fill="#b8a5cf">password</text></g>
+<g class="part" style="animation: turn2 10.5s linear infinite backwards"><rect x="422" y="115" width="177" height="150" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="440" y="147" class="title" fill="#f3ebfc">Certificate</text><text x="581" y="146" text-anchor="end" class="code" fill="#cbb0f7">3</text><text x="440" y="172" class="text" fill="#b8a5cf">one file, into</text><text x="440" y="192" class="text" fill="#b8a5cf">certificates/</text><text x="440" y="212" class="text" fill="#b8a5cf"></text></g>
+<g class="part" style="animation: turn3 10.5s linear infinite backwards"><rect x="619" y="115" width="177" height="150" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="637" y="147" class="title" fill="#f3ebfc">Sign-in</text><text x="778" y="146" text-anchor="end" class="code" fill="#cbb0f7">4</text><text x="637" y="172" class="text" fill="#b8a5cf">Site URL,</text><text x="637" y="192" class="text" fill="#b8a5cf">10 characters,</text><text x="637" y="212" class="text" fill="#b8a5cf">IP forwarding</text></g>
+<g class="part" style="animation: turn4 10.5s linear infinite backwards"><rect x="816" y="115" width="177" height="150" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="834" y="147" class="title" fill="#f3ebfc">Emails</text><text x="975" y="146" text-anchor="end" class="code" fill="#cbb0f7">5</text><text x="834" y="172" class="text" fill="#b8a5cf">your SMTP</text><text x="834" y="192" class="text" fill="#b8a5cf">server, two</text><text x="834" y="212" class="text" fill="#b8a5cf">templates</text></g>
+<g class="part" style="animation: turn5 10.5s linear infinite backwards"><rect x="1013" y="115" width="177" height="150" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="1031" y="147" class="title" fill="#f3ebfc">Services</text><text x="1172" y="146" text-anchor="end" class="code" fill="#ff7dab">6</text><text x="1031" y="172" class="text" fill="#b8a5cf">Google,</text><text x="1031" y="192" class="text" fill="#b8a5cf">GitHub…</text><text x="1031" y="212" class="text" fill="#b8a5cf">optional</text></g>
+</svg>

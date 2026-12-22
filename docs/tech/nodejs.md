@@ -44,7 +44,8 @@ Node.js removes the types of a `.ts` file by itself. So `socket.js` imports Type
 
 ```js
 import { asPerson } from "./src/server/core/db.ts";
-import { readSession, sessionCookie } from "./src/server/core/sessions.ts";
+import { sessionCookie } from "./src/server/core/cookies.ts";
+import { readSession } from "./src/server/core/sessions.ts";
 ```
 
 Two consequences:
@@ -56,11 +57,9 @@ Two consequences:
 
 | Module | Used for |
 |---|---|
-| `node:crypto` | Argon2id, HMAC, AES-256-GCM. See [Crypto libraries](crypto-libraries.md) |
+| `node:crypto` | HMAC, SHA-256. See [Crypto libraries](crypto-libraries.md) |
 | `node:http` | The server that Next.js and socket.io share |
-| `node:fs/promises` | The encrypted files, in the volume `files` |
-
-Before Node.js 24.7, Argon2 needed a package with native code. It is now included, and the image is smaller.
+| `node:fs` | The certificate of the database |
 
 ## Try it yourself
 
@@ -76,7 +75,7 @@ The order may surprise you: the code always finishes before anything that waits.
 ## Traps
 
 > [!WARNING]
-> A long calculation stops **everybody**. This is why Hertz runs Argon2id with the version that uses another thread: `promisify(argon2)`, and not `argon2Sync`.
+> A long calculation stops **everybody**. This is why slow hashes run on another thread: `promisify(argon2)`, and not `argon2Sync`. In this version, Supabase computes them.
 
 - The counters of `src/server/limits.ts` and the list of people online are in memory. A restart sets them back to zero.
 

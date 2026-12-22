@@ -49,3 +49,7 @@ __pycache__/
 
 # Examples of docs/tech
 /try-*.mjs
+
+# Written by the command line tool of Supabase
+/supabase/.temp
+/supabase/.branches

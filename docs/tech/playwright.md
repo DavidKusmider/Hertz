@@ -55,7 +55,7 @@ There is no "wait two seconds". Playwright tries again until it is true, or unti
 | What | How |
 |---|---|
 | The microphone | Chromium plays a false one: `--use-fake-device-for-media-stream` |
-| The emails | The test reads them in [Mailpit](nodemailer.md) |
+| The emails | The test reads them in [Mailpit](../10-emails.md#on-your-computer-mailpit) |
 | Nothing in clear | The test searches the database and the files for the texts |
 | Hidden errors | Any warning in the console of the browser fails the test |
 

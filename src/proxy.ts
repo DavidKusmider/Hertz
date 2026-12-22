@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { siteUrl } from "@/utils/env";
-import { formCookie, sessionCookie } from "./server/core/sessions.ts";
+import { formCookie, sessionCookie } from "./server/core/cookies.ts";
+import { authOf } from "./server/core/supabase.ts";
 
 const isProduction = process.env.NODE_ENV === "production";
 
@@ -21,8 +22,8 @@ const contentRules = (nonce: string, isSecure: boolean) => [
   ...(isSecure ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
-/** Runs before every page: origin of the forms, and security headers. */
-export function proxy(request: NextRequest) {
+/** Runs before every page: origin of the forms, session, and security headers. */
+export async function proxy(request: NextRequest) {
   const site = new URL(siteUrl());
   const isSecure = site.protocol === "https:";
   if (!["GET", "HEAD"].includes(request.method) && request.headers.get("origin") !== site.origin) {
@@ -35,14 +36,25 @@ export function proxy(request: NextRequest) {
   const newSecret = request.cookies.has(secretName) ? null : `${crypto.randomUUID()}${crypto.randomUUID()}`;
   if (newSecret) request.cookies.set(secretName, newSecret);
 
+  // Renews the session when it is about to expire. Most of the time, nothing leaves this server.
+  const written: Parameters<NextResponse["cookies"]["set"]>[] = [];
+  if (request.cookies.getAll().some(({ name }) => name.startsWith(sessionCookie(site.origin).name))) {
+    await authOf({
+      getAll: () => request.cookies.getAll(),
+      setAll: (list) => list.forEach(({ name, value, options }) => {
+        request.cookies.set(name, value);
+        written.push([name, value, options]);
+      }),
+    }, { address: request.headers.get("x-real-ip"), userAgent: request.headers.get("user-agent") }).getSession();
+  }
+
   const headers = new Headers(request.headers);
   headers.set("x-nonce", nonce);
   if (isProduction) headers.set("content-security-policy", rules); // Next.js reads the nonce here
   const response = NextResponse.next({ request: { headers } });
 
   if (newSecret) response.cookies.set(secretName, newSecret, options);
-  // Left by earlier versions: the session was longer, and cut into parts.
-  request.cookies.getAll().forEach(({ name }) => name.startsWith(`${sessionCookie(site.origin).name}.`) && response.cookies.set(name, "", { ...options, maxAge: 0 }));
+  written.forEach((cookie) => response.cookies.set(...cookie));
   if (isProduction) response.headers.set("content-security-policy", rules);
   // Not on localhost: every other project of this computer would be forced to HTTPS.
   if (isSecure && site.hostname !== "localhost") response.headers.set("strict-transport-security", "max-age=31536000");

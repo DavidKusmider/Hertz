@@ -1,0 +1,80 @@
+# The settings of the Supabase project, sent with:
+#   npx supabase link
+#   npx supabase config push
+# The values "env(...)" come from .env. Every other setting keeps the default of
+# Supabase. docker-compose.local.yml makes the same choices for the local stack.
+project_id = "hertz"
+
+[api]
+# The Data API. The site reads the tables through PostgreSQL itself, so this door stays closed.
+enabled = false
+
+[auth]
+site_url = "env(SITE_URL)"
+# The addresses of the site itself are always accepted
+additional_redirect_urls = []
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 10
+
+[auth.rate_limit]
+# For each visitor, once "IP address forwarding" is on. src/server/limits.ts is stricter.
+sign_in_sign_ups = 60
+token_verifications = 60
+token_refresh = 300
+# For the whole site, in one hour
+email_sent = 100
+
+[auth.email]
+enabled = true
+enable_confirmations = true
+double_confirm_changes = true
+max_frequency = "10s"
+otp_expiry = 3600
+
+# Required: the built-in emails of Supabase only reach the members of your organisation.
+[auth.email.smtp]
+enabled = true
+host = "env(SMTP_HOST)"
+port = 587
+user = "env(SMTP_USER)"
+pass = "env(SMTP_PASSWORD)"
+admin_email = "env(SMTP_FROM)"
+sender_name = "Hertz"
+
+[auth.email.template.confirmation]
+subject = '{{ if eq .Data.locale "fr" }}Confirmez votre adresse e-mail{{ else }}Confirm your email address{{ end }}'
+content_path = "./supabase/templates/confirm.html"
+
+[auth.email.template.recovery]
+subject = '{{ if eq .Data.locale "fr" }}Choisissez un nouveau mot de passe{{ else }}Choose a new password{{ end }}'
+content_path = "./supabase/templates/reset.html"
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+# Sign-in with other services: remove the # of the ones that you use, and write
+# their two values in .env.
+#[auth.external.google]
+#enabled = true
+#client_id = "env(GOOGLE_CLIENT_ID)"
+#secret = "env(GOOGLE_CLIENT_SECRET)"
+
+#[auth.external.github]
+#enabled = true
+#client_id = "env(GITHUB_CLIENT_ID)"
+#secret = "env(GITHUB_CLIENT_SECRET)"
+
+#[auth.external.linkedin_oidc]
+#enabled = true
+#client_id = "env(LINKEDIN_CLIENT_ID)"
+#secret = "env(LINKEDIN_CLIENT_SECRET)"
+
+#[auth.external.facebook]
+#enabled = true
+#client_id = "env(FACEBOOK_CLIENT_ID)"
+#secret = "env(FACEBOOK_CLIENT_SECRET)"

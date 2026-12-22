@@ -17,66 +17,61 @@ Hertz sends two emails, in the language of the person:
 
 ## From the click to the link
 
-![The page answers at once, and the email leaves in the background with three more attempts](assets/diagrams/email-sequence.svg)
-
-The same steps in Mermaid:
-
 ```mermaid
 sequenceDiagram
     participant B as Browser
-    participant S as Server
-    participant D as auth.mail_link
+    participant H as Hertz
+    participant A as Supabase Auth
     participant M as Mail server
-    B->>S: email address
-    S->>D: SHA-256 of the token, one hour
-    S-->>B: "Check your inbox…", for every address
-    S->>M: attempt 1, in the background
-    M--xS: no answer
-    S->>M: again after 10 s, 1 min, 5 min
-    B->>S: click on the link
-    S->>D: delete the token: one use
-    S-->>B: choose a new password
+    B->>H: email address
+    H->>A: resetPasswordForEmail
+    A->>M: the email, in the language of the person
+    H-->>B: "Check your inbox…", for every address
+    B->>H: /auth/confirm, with the code of the link
+    H->>A: verifyOtp: one use
+    A-->>H: tokens
+    H-->>B: choose a new password
 ```
 
-- **The page never waits** for the mail server.
+- **Supabase writes the emails**, with the two files of `supabase/templates/`. Each holds both languages.
 - **The answer is the same for every address**: "Check your inbox. If this address can be used, a link is on its way." Nobody can find out who has an account.
-- The link holds 256 random bits. The database keeps their SHA-256.
 - "The link works once, for one hour. If you did not ask for this, ignore this email." A new link cancels the older one.
+- The link leads to Hertz (`/auth/confirm`), and not to Supabase. The code in it is exchanged by the server.
 - At most 4 emails in an hour for one address. See [Limits](06-security.md#limits).
 
-The code is in `src/server/mail.ts`.
+> [!NOTE]
+> The language is the one of the sign-up. It stays the same afterwards.
 
 > [!NOTE]
 > A new password does not open the old messages on a new device. Only the 12 words do.
 
 ## On your computer: Mailpit
 
-Without any setting, the emails stay on your computer. Read them on **<http://localhost:8025>**.
+With [Supabase on your computer](supabase/04-local-supabase.md), the emails stay there. Read them on **<http://localhost:8025>**.
 Nothing is sent to the internet, so any address works, for example `ada@example.com`.
 
-## A real mail server
+## With supabase.com
 
-Put these lines in `.env`, with the values of your provider:
+The built-in mail service of Supabase only writes to the members of your organisation. For everybody else, give Supabase an SMTP server:
+
+- in the dashboard: *Authentication › Emails › SMTP Settings*;
+- or with these lines in `.env`, then `npx supabase config push`:
 
 ```bash
 SMTP_HOST=smtp.example.com
-SMTP_PORT=587
 SMTP_USER=your-login
 SMTP_PASSWORD=your-password
 SMTP_FROM=hertz@example.com
 ```
 
-Then start again:
-
-```bash
-docker compose up -d
-```
-
-- Port **465** uses TLS from the first byte. The other ports switch to TLS when the server offers it.
-- With a login, TLS is **required**: the password never leaves in clear.
-- `SMTP_FROM` must be an address that your provider accepts.
+The port is in `supabase/config.toml`: 587. `SMTP_FROM` must be an address that your provider accepts. The complete steps: [the Supabase side](supabase/02-supabase-side.md#5-emails).
 
 > [!TIP]
 > Many providers want an "application password" instead of the password of your account. Look for this name in their settings.
+
+## Change a text
+
+1. Edit `supabase/templates/confirm.html` or `reset.html`. Both languages are in the file, between `{{ if eq .Data.locale "fr" }}`, `{{ else }}` and `{{ end }}`.
+2. Send it: `npx supabase config push`. On your computer: `docker compose restart auth`.
 
 Related: [Configuration](12-configuration.md) · [Security](06-security.md) · [Troubleshooting](14-troubleshooting.md)
