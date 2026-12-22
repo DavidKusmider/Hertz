@@ -49,3 +49,6 @@ __pycache__/
 
 # Examples of docs/tech
 /try-*.mjs
+
+# 12_words
+12_words.txt
