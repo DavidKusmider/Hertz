@@ -1,18 +1,13 @@
-# The image only needs the code of the site
-.git
-.next
-.env*
-.idea
-.vscode
-node_modules
-certificates
-data
-database
-docker*
-Dockerfile
-tests
-test-results
-*.md
-docs
-tools/demo
-tools/docs
+# The image only needs the code of the site. Everything else stays out,
+# secrets first, and so does any other folder that is left in this one.
+*
+!package.json
+!package-lock.json
+!next.config.mjs
+!postcss.config.mjs
+!tailwind.config.ts
+!tsconfig.json
+!socket.js
+!src
+!tools/pack.mjs
+!tools/seed-demo.ts
