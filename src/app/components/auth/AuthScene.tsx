@@ -1,7 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { textSignal, useWave } from "../home/useWave";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useWave } from "../home/useWave";
 
 const EASE = 260; // ms
 
@@ -39,7 +39,7 @@ const AuthScene = () => {
     }
     return state.now * 0.85;
   }, []);
-  useWave(ref, useMemo(() => textSignal(message, noiseAt), [message, noiseAt]));
+  useWave(ref, message, noiseAt);
 
   return <canvas ref={ref} aria-hidden="true" className="wave-canvas absolute inset-x-0 top-14 h-28 w-full lg:bottom-10 lg:top-auto lg:h-60" />;
 };

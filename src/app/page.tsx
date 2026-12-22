@@ -50,7 +50,7 @@ export default async function Home() {
           <ChatDemo c={c.chat} />
         </section>
 
-        <Edge signal="stations" className="bg-page fill-surface" />
+        <Edge className="bg-page fill-surface" />
         <section aria-labelledby="features-title" className="bg-surface">
           <div className="mx-auto max-w-6xl px-5 pb-14 pt-10 md:px-10">
             <h2 id="features-title" className="display mb-8 text-3xl">{c.features.title}</h2>
@@ -60,7 +60,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <Edge signal="halves" className="bg-surface fill-page" />
+        <Edge className="bg-surface fill-page" />
         <section aria-labelledby="knows-title">
           <div className="mx-auto max-w-6xl px-5 pb-14 pt-10 md:px-10">
             <h2 id="knows-title" className="display mb-8 text-3xl">{c.knows.title}</h2>
@@ -76,7 +76,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <Edge signal="echo" className="bg-page fill-surface" />
+        <Edge className="bg-page fill-surface" />
         <section aria-labelledby="questions-title" className="bg-surface">
           <div className="mx-auto max-w-6xl px-5 pb-14 pt-10 md:px-10">
             <h2 id="questions-title" className="display mb-6 text-3xl">{c.questions.title}</h2>
@@ -91,7 +91,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <Edge signal="tuned" className="bg-surface fill-sky" />
+        <Edge className="bg-surface fill-sky" />
         <section aria-labelledby="end-title" className="logo-stage bg-sky">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-6 px-5 py-14 md:px-10">
             <Logo className="h-28 w-28" />
