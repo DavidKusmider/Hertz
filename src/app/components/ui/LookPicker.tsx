@@ -15,7 +15,7 @@ const LookPicker: React.FC<{ detailed?: boolean }> = ({ detailed }) => {
   const choose = (event: React.MouseEvent, id: Look) => {
     setLook(id);
     reveal(event, () => { document.documentElement.dataset.look = id; });
-    document.cookie = `look=${id}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `look=${id}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
   };
 
   return (

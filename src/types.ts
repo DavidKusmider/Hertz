@@ -15,6 +15,11 @@ export type Relation = { id_user: string; id_other_user: string; state_relation:
 export type Conversation = {
   id: string;
   name: string;
+  about: string;
+  emoji: string;
+  /** Index of a tint: --key-0 to --key-5. */
+  tint: number | null;
+  picture: string;
   creator: string;
   is_direct: boolean;
   /** Seconds before a new message disappears. */
@@ -34,7 +39,10 @@ export type Notification = {
   id: number;
   id_actor: string;
   id_group: string | null;
-  kind: "friend_request" | "friend_accepted" | "group_added" | "admin_added";
+  id_message: number | null;
+  /** Name of a group that is out of reach. */
+  detail: string | null;
+  kind: "friend_request" | "friend_accepted" | "group_added" | "admin_added" | "reply" | "reaction" | "group_removed" | "group_deleted";
   created_at: string;
   read_at: string | null;
 };
@@ -47,6 +55,8 @@ export type Snapshot = {
   conversations: Conversation[];
   notifications: Notification[];
   online: string[];
+  /** Proves that a form comes from our own page. */
+  formToken: string;
 };
 
 /** As stored: the content is encrypted, or null once the message is deleted. */
@@ -61,9 +71,11 @@ export type MessageRow = {
   reaction: { id_user: string; content: string }[];
 };
 
-export type SharedFile = { id: string; name: string; type: string; size: number; key: string; iv: string };
+/** A recording: its length, and the heights (0 to 100) that draw its wave. */
+export type Voice = { seconds: number; peaks: number[] };
+export type SharedFile = { id: string; name: string; type: string; size: number; key: string; iv: string; voice?: Voice };
 /** What is inside the encrypted envelope. */
-export type MessageBody = { text: string; reply?: number; file?: SharedFile };
+export type MessageBody = { text: string; reply?: number; file?: SharedFile; forwarded?: true };
 
 export type ReadableMessage = Omit<MessageRow, "content" | "reaction"> & {
   state: "ok" | "deleted" | "unreadable";

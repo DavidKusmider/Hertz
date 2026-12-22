@@ -11,7 +11,7 @@ const ThemeButton: React.FC<{ className?: string, showLabel?: boolean }> = ({ cl
     const current = root.dataset.theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     const next = current === 'dark' ? 'light' : 'dark';
     reveal(event, () => { root.dataset.theme = next; });
-    document.cookie = `theme=${next}; path=/; max-age=31536000; samesite=lax`;
+    document.cookie = `theme=${next}; path=/; max-age=31536000; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
   };
 
   return (

@@ -96,19 +96,22 @@ const en = {
       { name: "Two-factor sign-in", text: "Optional. Once it is on, the database itself refuses every session that has not passed the second step." },
       { name: "Passwords", text: "At least 10 characters, stored as bcrypt hashes. Nobody can read them, including us." },
       { name: "Access rules", text: "They live in the database (row level security): each person only gets the rows of their own conversations." },
-      { name: "Files", text: "Each file has its own AES-256 key, which travels inside the encrypted message. The server stores the file without its name or type." },
+      { name: "Files and voice messages", text: "Each one has its own AES-256 key, which travels inside the encrypted message. The server stores the file without its name or type." },
       { name: "Search", text: "Your browser decrypts your latest messages and searches in them. The server never knows what you look for." },
+      { name: "Guessing", text: "After 8 wrong passwords, the next tries have to wait. Easy passwords are refused, and the answers never tell which addresses have an account." },
+      { name: "Notifications", text: "The server knows who replied or reacted to you, not what. Your browser decrypts the words before it shows them." },
     ] as Entry[],
   },
   limits: {
     title: "What Hertz does not do",
     items: [
-      "It does not hide who writes to whom, when, or the names of groups.",
+      "It does not hide who writes to whom and when, whose message you reply or react to, or the name, description and picture of a group.",
       "It has no forward secrecy: somebody who gets your private key can also read your earlier messages, if they have the envelopes. Signal changes its keys all the time to avoid this.",
       "It cannot give you back lost words. Your old messages would stay closed.",
       "It is a student project, and no independent expert has checked it. For a secret that puts somebody in danger, use Signal.",
     ],
   },
+  deeper: { text: "Do you want the details? The algorithms, the exchanges, the database, the gates against attacks and Diffie-Hellman have a page of their own.", link: "Go deeper" },
   end: "The code is public. You can check every sentence of this page.", code: "Read the code",
 };
 
@@ -207,19 +210,22 @@ const fr: Content = {
       { name: "Connexion en deux étapes", text: "Facultative. Une fois activée, la base de données elle-même refuse toute session qui n’a pas passé la deuxième étape." },
       { name: "Mots de passe", text: "10 caractères au moins, gardés sous forme d’empreintes bcrypt. Personne ne peut les lire, nous non plus." },
       { name: "Règles d’accès", text: "Elles sont dans la base de données (row level security) : chaque personne n’obtient que les lignes de ses propres conversations." },
-      { name: "Fichiers", text: "Chaque fichier a sa propre clé AES-256, qui voyage dans le message chiffré. Le serveur garde le fichier sans son nom ni son type." },
+      { name: "Fichiers et messages vocaux", text: "Chacun a sa propre clé AES-256, qui voyage dans le message chiffré. Le serveur garde le fichier sans son nom ni son type." },
       { name: "Recherche", text: "Votre navigateur déchiffre vos derniers messages et cherche dedans. Le serveur ne sait jamais ce que vous cherchez." },
+      { name: "Deviner", text: "Après 8 mauvais mots de passe, les essais suivants doivent attendre. Les mots de passe faciles sont refusés, et les réponses ne disent jamais quelles adresses ont un compte." },
+      { name: "Notifications", text: "Le serveur sait qui vous a répondu ou a réagi, pas avec quoi. Votre navigateur déchiffre les mots avant de les montrer." },
     ],
   },
   limits: {
     title: "Ce que Hertz ne fait pas",
     items: [
-      "Il ne cache pas qui écrit à qui, quand, ni les noms des groupes.",
+      "Il ne cache pas qui écrit à qui et quand, à qui vous répondez ou réagissez, ni le nom, la description et la photo d’un groupe.",
       "Il n’a pas de confidentialité persistante : si quelqu’un obtient votre clé privée, il peut aussi lire vos anciens messages, s’il a les enveloppes. Signal change ses clés en permanence pour éviter cela.",
       "Il ne peut pas vous rendre des mots perdus. Vos anciens messages resteraient fermés.",
       "C’est un projet d’étudiants, et aucun expert indépendant ne l’a vérifié. Pour un secret qui met quelqu’un en danger, utilisez Signal.",
     ],
   },
+  deeper: { text: "Vous voulez les détails ? Les algorithmes, les échanges, la base de données, les barrières contre les attaques et Diffie-Hellman ont leur propre page.", link: "Aller plus loin" },
   end: "Le code est public. Vous pouvez vérifier chaque phrase de cette page.", code: "Voir le code",
 };
 

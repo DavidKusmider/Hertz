@@ -2,36 +2,38 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { HiArrowDownTray } from "react-icons/hi2";
-import { openFile } from "@/crypto/envelope";
 import { useT } from "@/i18n/client";
 import type { SharedFile } from "@/types";
+import { download as decrypt } from "@/utils/files";
+import VoicePlayer from "./VoicePlayer";
 
 /** Shown in the page. Any other type, SVG included, is only offered as a download. */
 const IMAGES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 export const sizeOf = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
+const AUDIO = /^audio\/(mp4|webm|ogg)/;
+
 const FileView: React.FC<{ file: SharedFile }> = ({ file }) => {
   const t = useT();
   const [url, setUrl] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "failed">("idle");
   const isImage = IMAGES.includes(file.type);
-  const { id, key, iv, type } = file;
+  const { type, voice } = file;
 
   const load = useCallback(async () => {
     setState("loading");
     try {
-      const answer = await fetch(`/api/files/${id}`);
-      if (!answer.ok) throw new Error(String(answer.status));
-      const clear = await openFile(await answer.arrayBuffer(), key, iv);
-      const address = URL.createObjectURL(new Blob([clear], { type: isImage ? type : "application/octet-stream" }));
+      const address = URL.createObjectURL(new Blob([await decrypt(file)], { type: isImage || (voice && AUDIO.test(type)) ? type : "application/octet-stream" }));
       setState("idle");
       return address;
     } catch {
       setState("failed");
       return null;
     }
-  }, [id, key, iv, type, isImage]);
+    // The same file keeps the same identifier: a new object is not a new file.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [file.id, type, isImage]);
 
   useEffect(() => {
     if (!isImage) return;
@@ -58,6 +60,7 @@ const FileView: React.FC<{ file: SharedFile }> = ({ file }) => {
     if (!url) setTimeout(() => URL.revokeObjectURL(address), 10_000);
   };
 
+  if (voice) return <VoicePlayer voice={voice} load={load} />;
   return (
     <div className="my-1 max-w-full">
       {/* eslint-disable-next-line @next/next/no-img-element -- decrypted here, no server can resize it */}

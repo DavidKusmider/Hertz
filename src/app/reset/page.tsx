@@ -5,6 +5,7 @@ import AuthPage from "@/app/components/auth/AuthPage";
 import { getT } from "@/i18n/server";
 import { getAccount } from "@/server/account";
 import { resetPassword } from "@/server/authActions";
+import { formToken } from "@/server/formToken";
 
 export const generateMetadata = (): Metadata => ({ title: getT()("Choose a new password") });
 
@@ -15,7 +16,7 @@ export default async function Page() {
   const t = getT();
   return (
     <AuthPage title={t("Choose a new password")} intro={t("Your other devices are signed out.")}>
-      <AuthForm kind="reset" action={resetPassword} submit="Save the password" />
+      <AuthForm token={formToken()} kind="reset" action={resetPassword} submit="Save the password" />
     </AuthPage>
   );
 }

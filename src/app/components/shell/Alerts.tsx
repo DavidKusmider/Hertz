@@ -1,27 +1,31 @@
 'use client';
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { toast } from "react-hot-toast";
+import { HiBell } from "react-icons/hi2";
 import { useT } from "@/i18n/client";
 import type { MessageRow } from "@/types";
 import { useHertz } from "./HertzProvider";
+import { notificationTexts, placeOf } from "./notificationTexts";
 
 const KEY = "hertz-alerts";
 export const areAlertsOn = () => "Notification" in window && Notification.permission === "granted" && localStorage.getItem(KEY) === "on";
 export const setAlerts = (on: boolean) => localStorage.setItem(KEY, on ? "on" : "off");
 
-/** Shown by the system when the tab is hidden: who writes, never what. */
+/** Tells what happens elsewhere: in the page, or by the system when the tab is hidden. Who, never what. */
 const Alerts = () => {
   const t = useT();
   const router = useRouter();
-  const { me, socket, person, notifications } = useHertz();
+  const pathname = usePathname() ?? "";
+  const { me, socket, person, notifications, conversations } = useHertz();
   const newest = useRef(notifications[0]?.id ?? 0);
 
   useEffect(() => {
     const show = (text: string, path: string) => {
       if (!document.hidden || !areAlertsOn()) return;
       try {
-        const alert = new Notification("Hertz", { body: text, icon: "/icon.svg", tag: path });
+        const alert = new Notification("Hertz", { body: text, icon: "/icon.svg", tag: path.split("?")[0] });
         alert.onclick = () => {
           window.focus();
           router.push(path);
@@ -38,13 +42,27 @@ const Alerts = () => {
     if (latest && latest.id > newest.current) {
       newest.current = latest.id;
       const name = person(latest.id_actor)?.user_pseudo;
-      if (!latest.read_at && name) show(t("News from {name}", { name }), "/notifications");
+      const group = conversations.find(({ id }) => id === latest.id_group)?.name ?? latest.detail ?? "";
+      const place = placeOf(latest);
+      const text = t(notificationTexts[latest.kind], { name: name ?? t("Unknown person"), group });
+      if (!latest.read_at) {
+        show(text, place);
+        const isInView = pathname === "/notifications" || pathname === place.split("?")[0];
+        if (!document.hidden && !isInView) {
+          toast((shown) => (
+            <button type="button" className="text-left font-semibold" onClick={() => {
+              toast.dismiss(shown.id);
+              router.push(place);
+            }}>{text}</button>
+          ), { icon: <HiBell size={20} aria-hidden="true" />, duration: 6000 });
+        }
+      }
     }
     socket?.on("message", onMessage);
     return () => {
       socket?.off("message", onMessage);
     };
-  }, [me.id, socket, person, notifications, router, t]);
+  }, [me.id, socket, person, notifications, conversations, pathname, router, t]);
 
   return null;
 };

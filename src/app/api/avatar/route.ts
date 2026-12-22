@@ -1,13 +1,10 @@
 import { NextResponse } from "next/server";
 import { getAccount } from "@/server/account";
 import { readBody } from "@/server/request";
-import { isId, loadFile, saveFile } from "@/server/files";
+import { isId, isWebp, loadFile, saveFile } from "@/server/files";
 import { announce } from "@/server/data";
 import { live } from "@/server/live";
 import { createClient } from "@/utils/supabase/server";
-
-const isWebp = (data: Uint8Array) =>
-  Buffer.from(data.subarray(0, 4)).toString() === "RIFF" && Buffer.from(data.subarray(8, 12)).toString() === "WEBP";
 
 export async function GET(request: Request) {
   const id = new URL(request.url).searchParams.get("id");
@@ -15,7 +12,7 @@ export async function GET(request: Request) {
   const file = await loadFile("avatars", id);
   if (!file) return new NextResponse(null, { status: 404 });
   return new NextResponse(new Uint8Array(file), {
-    headers: { "content-type": "image/webp", "cache-control": "private, max-age=86400", "x-content-type-options": "nosniff" },
+    headers: { "content-type": "image/webp", "cache-control": "private, max-age=86400" },
   });
 }
 

@@ -17,7 +17,7 @@ const Navigation = () => {
   const t = useT();
   const pathname = usePathname() ?? '';
   const isOpen = !!useParams()?.conversationId;
-  const { me, conversations, relations, notifications } = useHertz();
+  const { me, conversations, relations, notifications, formToken } = useHertz();
 
   const pages = [
     { label: t('Chat'), href: '/conversations', icon: HiChatBubbleOvalLeft, count: conversations.reduce((sum, { unread }) => sum + unread, 0) },
@@ -51,6 +51,7 @@ const Navigation = () => {
         <Link href="/security" className={clsx(item, idle)}><HiShieldCheck size={24} aria-hidden="true" />{t("Security")}</Link>
         <ThemeButton showLabel className={clsx(item, idle)} />
         <form action="/auth/logout" method="post" className="w-full">
+          <input type="hidden" name="token" value={formToken} />
           <button type="submit" className={clsx(item, idle)}>
             <HiArrowRightOnRectangle size={24} aria-hidden="true" />
             {t("Logout")}

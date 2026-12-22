@@ -4,6 +4,7 @@ import AuthForm from "@/app/components/auth/AuthForm";
 import AuthPage from "@/app/components/auth/AuthPage";
 import { getT } from "@/i18n/server";
 import { askReset } from "@/server/authActions";
+import { formToken } from "@/server/formToken";
 
 export const generateMetadata = (): Metadata => ({ title: getT()("Forgot your password?") });
 
@@ -11,7 +12,7 @@ export default function Page() {
   const t = getT();
   return (
     <AuthPage title={t("Forgot your password?")} intro={t("We send you a link to choose a new one. Your messages stay safe: they depend on your 12 words, not on your password.")}>
-      <AuthForm kind="forgot" action={askReset} submit="Send the link" />
+      <AuthForm token={formToken()} kind="forgot" action={askReset} submit="Send the link" />
       <p className="mt-6 text-center text-sm"><Link href="/login" className="underline underline-offset-4">{t("Back to the sign-in page")}</Link></p>
     </AuthPage>
   );

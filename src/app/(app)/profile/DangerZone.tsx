@@ -11,7 +11,7 @@ import { deleteAccount } from "@/server/actions";
 const DangerZone = () => {
   const t = useT();
   const run = useAction();
-  const { me } = useHertz();
+  const { me, formToken } = useHertz();
   const logout = useRef<HTMLFormElement>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -21,6 +21,7 @@ const DangerZone = () => {
     <Section title="Leave">
       <p className="mb-3">{t("Your key stays in this browser after you log out. On a shared computer, remove it: your 12 words bring it back.")}</p>
       <form ref={logout} action="/auth/logout" method="post" className="mb-6 flex flex-wrap gap-2">
+        <input type="hidden" name="token" value={formToken} />
         <button type="submit" className="btn btn-main">{t("Logout")}</button>
         <button type="button" className="btn border border-muted" onClick={async () => {
           await forgetIdentity(me.id);

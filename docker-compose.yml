@@ -13,6 +13,7 @@ services:
       SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
       ACME_EMAIL: ${ACME_EMAIL:-nobody@example.com}
       TLS_DIRECTIVE: ${TLS_DIRECTIVE:-}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-127.0.0.1/32}
     volumes:
       - ./docker/proxy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./docker/proxy/mail:/srv/mail:ro
@@ -88,6 +89,12 @@ services:
       GOTRUE_JWT_ADMIN_ROLES: service_role
       # Passwords
       GOTRUE_PASSWORD_MIN_LENGTH: 10
+      # Optional: refuses passwords found in known leaks. Only 5 characters of a hash leave the server.
+      GOTRUE_PASSWORD_HIBP_ENABLED: ${CHECK_LEAKED_PASSWORDS:-false}
+      # A device that is not used for 30 days has to sign in again
+      GOTRUE_SESSIONS_INACTIVITY_TIMEOUT: 720h
+      # For the whole site. The limits per person are in src/server/limits.ts
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 300
       GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
       GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
       # Emails: Mailpit keeps them on this machine until a real server is set

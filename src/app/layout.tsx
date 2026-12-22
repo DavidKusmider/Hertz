@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import localFont from "next/font/local";
 import { Toaster } from "react-hot-toast";
 import { LangProvider } from "@/i18n/client";
@@ -40,6 +40,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang={getLang()} data-look={currentLook()} data-theme={theme} className={`${onest.variable} ${anybody.variable} ${martian.variable}`} suppressHydrationWarning>
       <body>
+        {/* The styles of the toasts are written by a script: they need the nonce of this page. */}
+        <script nonce={headers().get("x-nonce") ?? undefined} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "window.__nonce__=document.currentScript.nonce" }} />
         <Toaster
           toastOptions={{
             style: {

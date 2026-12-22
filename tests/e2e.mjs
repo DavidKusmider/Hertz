@@ -2,8 +2,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHmac } from "node:crypto";
+import { request } from "node:https";
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
+import { toBody } from "../src/utils/body.ts";
 
 const SITE = "https://localhost:8443";
 const MAIL = "http://localhost:8026";
@@ -15,7 +17,7 @@ const sql = (query) => docker("exec", "hertz-test-db-1", "psql", "-U", "postgres
 const files = () => docker("exec", "hertz-test-app-1", "sh", "-c", "ls /data/files/shared");
 
 // Mailpit has an address of its own: only the site needs the encrypted line.
-const browser = await chromium.launch({ args: ["--host-resolver-rules=MAP fake-github 127.0.0.1"] });
+const browser = await chromium.launch({ args: ["--host-resolver-rules=MAP fake-github 127.0.0.1", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
 const problems = [];
 let expected = 0; // refused answers that the tests can cause
 
@@ -442,6 +444,258 @@ await test("the security page encrypts for real, and refuses to be cheated", asy
   await page.context().close();
 });
 
+const voices = (page) => log(page).locator(".voice");
+await test("voice messages: record, listen, send, play, and nothing in clear on the server", async () => {
+  // Without a microphone, the app says so.
+  await bob.evaluate(() => {
+    window.realMic = navigator.mediaDevices.getUserMedia;
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("", "NotAllowedError"); };
+  });
+  await bob.getByRole("button", { name: "Record a voice message" }).click();
+  await bob.getByText("Your browser blocks the microphone").waitFor();
+  await box(bob).waitFor();
+  await bob.evaluate(() => { navigator.mediaDevices.getUserMedia = window.realMic; });
+
+  await openRow(alice, "Team");
+  await alice.getByRole("button", { name: "Record a voice message" }).click();
+  await alice.getByRole("timer").getByText("0:02").waitFor();
+  await alice.screenshot({ path: `${SHOTS}/recording.png` });
+  await alice.getByRole("button", { name: "Delete the recording" }).click();
+  await box(alice).waitFor();
+  assert.equal(await voices(alice).count(), 0);
+
+  await alice.getByRole("button", { name: "Record a voice message" }).click();
+  await alice.getByRole("timer").getByText("0:02").waitFor();
+  await alice.getByRole("button", { name: "Stop and listen" }).click();
+  await alice.getByRole("button", { name: "Play the voice message" }).click();
+  await alice.getByRole("button", { name: "Pause" }).waitFor();
+  await alice.getByRole("button", { name: "Send the voice message" }).click();
+  await voices(alice).waitFor();
+  await row(bob, /Team.*Voice message/).waitFor();
+  assert.ok(await voices(bob).locator(".voice-bars i").count() > 10);
+  await voices(bob).getByRole("button", { name: "Speed: 1×" }).click();
+  await voices(bob).getByRole("button", { name: "Play the voice message" }).click();
+  await bob.waitForFunction(() => Number(document.querySelector('[role="log"] .voice input').value) > 0.5);
+  await voices(bob).getByRole("button", { name: "Play the voice message" }).waitFor(); // it ends
+  await voices(bob).getByRole("slider").fill("1");
+  await voices(bob).getByText("0:01").waitFor();
+  assert.equal(docker("exec", "hertz-test-app-1", "sh", "-c", "grep -rlaE 'ftypisom|OpusHead|matroska' /data/files | wc -l"), "0");
+  // With the quotes: four letters alone can appear by chance in encrypted text.
+  assert.equal(sql("select count(*) from message where content ~ '\"voice\"|\"peaks\"|audio/webm'"), "0");
+});
+
+await test("forward a text and a voice message, encrypted again for the others", async () => {
+  await act(alice, "Welcome Carol", "Forward");
+  await alice.getByRole("checkbox", { name: "bob" }).check();
+  await alice.getByRole("checkbox", { name: "carol" }).check(); // a friend without a conversation yet
+  await alice.screenshot({ path: `${SHOTS}/forward.png` });
+  await alice.getByRole("button", { name: "Forward", exact: true }).last().click();
+  await alice.getByText("Message forwarded.").waitFor();
+  await alice.getByRole("dialog").waitFor({ state: "detached" });
+  await openRow(carol, "alice");
+  await log(carol).locator(".group").filter({ hasText: "Welcome Carol" }).getByText("Forwarded").waitFor();
+
+  const message = log(alice).locator(".group").filter({ has: alice.locator(".voice") });
+  await message.hover();
+  await message.getByRole("button", { name: "Message options" }).click();
+  assert.equal(await message.getByRole("button", { name: "Edit" }).count(), 0);
+  await message.getByRole("button", { name: "Forward" }).click();
+  await alice.getByLabel("Search conversations").last().fill("CAR");
+  await alice.getByRole("checkbox", { name: "carol" }).check();
+  await alice.getByRole("button", { name: "Forward", exact: true }).last().click();
+  await voices(carol).getByRole("button", { name: "Play the voice message" }).click();
+  await voices(carol).getByRole("button", { name: "Pause" }).waitFor();
+  await alice.getByRole("dialog").waitFor({ state: "detached" });
+});
+
+await test("a reply and a reaction are notified, with the words decrypted on the device", async () => {
+  await send(bob, "Lunch at noon?");
+  await log(alice).getByText("Lunch at noon?").waitFor();
+  await bob.getByRole("link", { name: "Friends" }).click();
+  await act(alice, "Lunch at noon?", "React with 🎉");
+  await bob.getByRole("button", { name: "alice reacted to your message." }).waitFor(); // in the page
+  await act(alice, "Lunch at noon?", "Reply");
+  await send(alice, "With pleasure");
+  await bob.getByRole("button", { name: "alice replied to your message." }).waitFor();
+  assert.equal(sql("select count(*) from notification where kind in ('reply', 'reaction') and detail ~* 'lunch|🎉|pleasure'"), "0");
+  await bob.getByRole("link", { name: "Notifications 2 new" }).click();
+  const list = bob.locator("main");
+  await list.getByText("“With pleasure”").waitFor();
+  await list.getByText("🎉").waitFor();
+  await bob.screenshot({ path: `${SHOTS}/interactions.png` });
+  await list.getByText("alice reacted to your message.").click();
+  await bob.waitForURL(/\?m=\d+$/);
+  await bob.locator(".ring-2").getByText("Lunch at noon?").waitFor();
+  await bob.getByRole("link", { name: "Notifications", exact: true }).waitFor(); // seen in the conversation
+});
+
+await test("a group has its own name, description, emoji, colour and picture", async () => {
+  const gid = sql("select id from \"group\" where group_name = 'Team'");
+  const change = `select customize_group('${gid}', 'Hacked', '', '', null)`;
+  assert.match(sqlAs("carol", change), /refused/);
+  await alice.getByRole("button", { name: "Conversation options" }).click();
+  await alice.getByRole("button", { name: "Customise the group" }).click();
+  await alice.getByLabel("Description").fill("Lunch every Friday");
+  await alice.getByRole("button", { name: "🎧" }).click();
+  await alice.getByRole("button", { name: "Colour 3" }).click();
+  await alice.screenshot({ path: `${SHOTS}/customise.png` });
+  await alice.getByRole("button", { name: "Save", exact: true }).click();
+  await alice.getByRole("dialog").waitFor({ state: "detached" });
+  await row(bob, "Team").getByText("🎧").waitFor();
+  await bob.getByRole("button", { name: "Conversation options" }).click(); // bob is a co-admin
+  await bob.getByText("Lunch every Friday").waitFor();
+  await bob.getByRole("button", { name: "Customise the group" }).click();
+  await bob.getByLabel("Picture of the group").setInputFiles(`${SHOTS}/customise.png`);
+  await alice.waitForFunction(() => document.querySelector('header img[src*="/api/groups/"]')?.naturalWidth === 256);
+  await bob.keyboard.press("Escape");
+  await bob.getByRole("dialog").waitFor({ state: "detached" });
+  const status = (page, method) => page.evaluate(([id, how]) => fetch(`/api/groups/${id}`, { method: how }).then((answer) => answer.status), [gid, method]);
+  assert.equal(await status(bob, "GET"), 200);
+  expected += 2;
+  assert.ok(await status(carol, "GET") >= 403);
+  assert.ok(await status(carol, "DELETE") >= 403);
+  // A simple member may look, not touch.
+  sql(`update user_group set is_admin = false where id_group = '${gid}'`);
+  assert.match(sqlAs("bob", change), /refused/);
+  assert.match(sqlAs("bob", `select set_group_picture('${gid}', false)`), /refused/);
+  sql(`update user_group set is_admin = true where id_group = '${gid}' and id_user = '${idOf("bob")}'`);
+});
+
+await test("people who are not friends can join a group, not a direct chat, and hear about a removal", async () => {
+  await bob.reload();
+  await bob.getByRole("button", { name: "Conversation options" }).click();
+  await bob.getByRole("button", { name: "Add a member" }).click();
+  await bob.getByRole("dialog").getByRole("listitem").filter({ hasText: "carol" }).getByText("Not a friend").waitFor();
+  await bob.getByRole("radio", { name: "carol" }).check();
+  await bob.getByRole("button", { name: "Add to the group" }).click();
+  await carol.getByRole("button", { name: "bob added you to “Team”." }).waitFor();
+  assert.match(sqlAs("bob", `select open_direct('${idOf("carol")}')`), /refused/);
+  await bob.reload();
+  await bob.getByRole("button", { name: "Conversation options" }).click();
+  await bob.getByRole("button", { name: "Remove carol" }).click();
+  await carol.getByRole("link", { name: /^Notifications/ }).click();
+  await carol.getByText("bob removed you from “Team”.").waitFor();
+  await bob.keyboard.press("Escape");
+  await bob.getByRole("dialog").waitFor({ state: "detached" });
+
+  await bob.getByRole("button", { name: "New conversation" }).click();
+  await bob.getByRole("checkbox", { name: "carol" }).check();
+  await bob.getByText("A group needs a name.").waitFor();
+  assert.ok(await bob.getByRole("button", { name: "Create group" }).isDisabled());
+  await bob.keyboard.press("Escape");
+});
+
+await test("a message made to break the page does not", async () => {
+  assert.equal(toBody("not json"), null);
+  assert.equal(toBody('{"text":{"a":1}}'), null);
+  assert.deepEqual(toBody('{"text":"a","reply":"x","file":{"id":1},"forwarded":"yes","html":"<b>"}'), { text: "a" });
+  assert.equal(toBody('{"text":"","file":{"id":"1","key":"k","iv":"i","type":"audio/webm","name":"v","size":1,"voice":{"seconds":1,"peaks":["<"]}}}').file.voice, undefined);
+  const gid = sql("select id from \"group\" where group_name = 'Team'");
+  for (const content of ['{"v":3', '{"v":3,"keys":null}', '{"v":3,"iv":1,"data":[],"keys":{},"sig":{}}']) {
+    sql(`insert into message (id_group, id_user, content) values ('${gid}', '${idOf("bob")}', '${content}')`);
+  }
+  await alice.reload();
+  await log(alice).getByText("With pleasure").waitFor();
+  sql("delete from message where content in ('{\"v\":3', '{\"v\":3,\"keys\":null}') or content like '{\"v\":3,\"iv\":1,%'");
+  await alice.reload();
+});
+
+await test("the gates: headers, origin, form token, private files and cookies", async () => {
+  // The path is sent as it is written: fetch() would correct "%2e".
+  const ask = (path, { method = "GET", headers = {}, body } = {}) => new Promise((resolve, reject) => {
+    const form = body && { "content-type": "application/x-www-form-urlencoded", "content-length": body.length };
+    request({ host: "localhost", port: 8443, path, method, ca: readFileSync(`${SHOTS}/root.crt`), headers: { ...form, ...headers } }, (answer) => {
+      answer.resume();
+      resolve({ status: answer.statusCode, headers: new Headers(Object.entries(answer.headers).map(([name, value]) => [name, String(value)])) });
+    }).on("error", reject).end(body);
+  });
+  const [first, second] = [await ask("/login"), await ask("/login")];
+  const rules = first.headers.get("content-security-policy");
+  assert.match(rules, /script-src 'self' 'nonce-[^']+' 'strict-dynamic';/);
+  assert.notEqual(rules, second.headers.get("content-security-policy"));
+  assert.match(rules, /frame-ancestors 'none'/);
+  assert.equal(first.headers.get("x-content-type-options"), "nosniff");
+  assert.match(first.headers.get("permissions-policy"), /microphone=\(self\)/);
+  assert.equal(first.headers.get("x-powered-by"), null);
+  assert.equal(first.headers.get("strict-transport-security"), null, "localhost must stay usable over HTTP");
+  for (const path of ["/.env", "/.git/config", "/supabase/migrations/20261221000000_init.sql", "/docs/README.md", "/package.json", "/docker-compose.yml", "/vendor/x", "/src/types.ts", "/%2eenv", "/.ENV"]) {
+    assert.equal((await ask(path)).status, 404, path);
+  }
+
+  // Forms: from our own pages only.
+  assert.equal((await ask("/auth/logout", { method: "POST" })).status, 403);
+  assert.equal((await ask("/auth/logout", { method: "POST", headers: { origin: "https://evil.example" } })).status, 403);
+  assert.ok((await ask("/auth/logout", { method: "POST", body: "token=wrong", headers: { origin: SITE } })).headers.get("location").endsWith("/error"));
+  const cookies = await alice.context().cookies();
+  const session = cookies.filter(({ name }) => name.startsWith("__Host-"));
+  assert.ok(session.length >= 2, cookies.map(({ name }) => name).join());
+  for (const one of session) assert.deepEqual([one.httpOnly, one.secure, one.sameSite, one.path], [true, true, "Lax", "/"], one.name);
+  assert.match((await ask("/login", { headers: { cookie: "hertz-session.0=old" } })).headers.get("set-cookie"), /hertz-session\.0=;/);
+  // Without the token, a sign-out from elsewhere changes nothing.
+  await alice.evaluate(() => fetch("/auth/logout", { method: "POST", body: new URLSearchParams({ token: "wrong" }), redirect: "manual" }));
+  await alice.reload();
+  await alice.getByRole("heading", { name: "Chat" }).waitFor();
+
+  // A field to correct is named, and selected.
+  const page = await blank("stranger");
+  await page.goto(`${SITE}/signup`);
+  await page.getByLabel("Your name").fill("Somebody");
+  await page.getByLabel("Email address").fill("somebody@example.test");
+  await page.getByLabel("Password").fill("aaaaaaaaaaaa");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await page.getByText("This password is too easy to guess.").waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-invalid")), "true");
+  assert.equal(await page.getByLabel("Your name").getAttribute("aria-invalid"), "false");
+  // An address that has an account gets the same answer as a new one.
+  await page.getByLabel("Email address").fill(ALICE.email);
+  await page.getByLabel("Password").fill("some long password");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await page.getByText("If this address can be used").waitFor();
+  await page.context().close();
+});
+
+await test("guessing a password is stopped, and a false address does not help", async () => {
+  const [, email, password] = process.env.HERTZ_DEMO.match(/Nova\s+email\s+(\S+)\s+password\s+(\S+)/);
+  const page = await blank("guesser", { extraHTTPHeaders: { "x-real-ip": "9.9.9.9", "x-forwarded-for": "9.9.9.9" } });
+  await page.goto(`${SITE}/login`);
+  await page.getByLabel("Email address").fill(email);
+  for (let i = 0; i < 8; i++) {
+    await page.setExtraHTTPHeaders({ "x-real-ip": `9.9.9.${i}`, "x-forwarded-for": `9.9.9.${i}` });
+    await page.getByLabel("Password").fill(`wrong password ${i}`);
+    await Promise.all([page.waitForResponse((answer) => answer.request().method() === "POST"), page.getByRole("button", { name: "Sign in", exact: true }).click()]);
+    await page.getByRole("button", { name: "Sign in", exact: true }).and(page.locator(":enabled")).waitFor();
+  }
+  await page.getByText("The email address or the password is not correct.").waitFor();
+  await page.getByLabel("Password").fill(password); // even the right one
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByText("Too many attempts. Wait a few minutes and try again.").waitFor();
+  await page.context().close();
+});
+
+await test("the in-depth security page computes for real", async () => {
+  const page = await blank("reader");
+  await page.goto(`${SITE}/security`);
+  await page.getByRole("link", { name: "Go deeper" }).click();
+  await page.getByRole("heading", { name: "Inside the encryption" }).waitFor();
+  await page.getByRole("button", { name: "Next step" }).click();
+  await page.locator('[aria-current="step"]').getByText("The envelope travels").waitFor();
+  await page.getByRole("button", { name: "Make 12 words" }).click();
+  assert.equal(await page.getByTestId("pipeline").locator("li").count(), 4);
+  await page.getByRole("button", { name: "Change one word" }).click();
+  await page.getByText(/The checksum is wrong|bits of the key are different/).waitFor();
+  await page.getByLabel("Ada’s secret number").fill("6");
+  await page.getByLabel("Bob’s secret number").fill("15");
+  const found = await page.getByTestId("exchange").getByText(/^finds/).allInnerTexts();
+  assert.equal(found[0], found[1]);
+  await page.getByRole("button", { name: "Copy the whole database" }).click();
+  await page.getByText("Stopped at gate 7: Encryption.").waitFor();
+  await page.getByLabel(/^Tries per minute/).fill("30");
+  await page.getByText("1,800 tries sent, 32 checked.").waitFor();
+  const code = (await page.locator("#codes strong").innerText()).replace(" ", "");
+  assert.ok([totp("HERTZ2EXAMPLE2SECRET2222")].includes(code) || new Date().getSeconds() % 30 < 2, code);
+  await page.context().close();
+});
+
 await test("disappearing messages", async () => {
   await alice.getByRole("button", { name: "Conversation options" }).click();
   await alice.getByLabel("New messages disappear").selectOption({ label: "After 1 hour" });
@@ -615,7 +869,7 @@ await test("look, theme and language are remembered, and no page scrolls sideway
     }
   }
   const visitor = await blank("visitor", { viewport: { width: 320, height: 700 }, locale: "fr-FR" });
-  for (const path of ["/", "/security", "/login", "/signup", "/forgot", "/error", "/nowhere"]) {
+  for (const path of ["/", "/security", "/security/details", "/login", "/signup", "/forgot", "/error", "/nowhere"]) {
     if (path === "/nowhere") expected++;
     await visitor.goto(`${SITE}${path}`);
     const overflow = await visitor.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -661,7 +915,7 @@ await test("sign-in errors and redirects stay on the site", async () => {
 
 await browser.close();
 // Chrome reports the 401 and 404 answers that the tests cause.
-const refused = problems.filter((problem) => /status of 40[14]/.test(problem));
+const refused = problems.filter((problem) => /status of 40[134]/.test(problem));
 const others = [...new Set(problems.filter((problem) => !refused.includes(problem)))];
 if (refused.length > expected) others.push(...refused);
 console.log(others.length ? `Browser console:\n${others.join("\n")}` : "ok    the browser console is clean");

@@ -29,7 +29,7 @@ stack up -d --wait $build >/dev/null 2>"$env_file.log" || { tail -5 "$env_file.l
 demo=$(stack run --rm -T demo 2>/dev/null) || { echo "FAIL  the demo accounts"; stack logs --tail 30; exit 1; }
 export HERTZ_DEMO="$demo"
 status=0
-node tests/e2e.mjs || status=$?
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests/e2e.mjs || status=$?
 echo "Server log:"
 stack logs --no-log-prefix app
 exit $status

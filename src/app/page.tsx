@@ -8,6 +8,7 @@ import SiteHeader from "./components/ui/SiteHeader";
 import Wordmark from "./components/ui/Wordmark";
 import { getLang, getT } from "@/i18n/server";
 import { getAccount } from "@/server/account";
+import { formToken } from "@/server/formToken";
 
 export default async function Home() {
   const { status } = await getAccount();
@@ -31,7 +32,7 @@ export default async function Home() {
             ) : (
               <div className="flex flex-wrap gap-2">
                 <Link href="/conversations" className="btn btn-home">{t("Open your conversations")}</Link>
-                <form action="/auth/logout" method="post"><button type="submit" className="btn btn-quiet">{t("Logout")}</button></form>
+                <form action="/auth/logout" method="post"><input type="hidden" name="token" value={formToken()} /><button type="submit" className="btn btn-quiet">{t("Logout")}</button></form>
               </div>
             )}
           </div>

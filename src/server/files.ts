@@ -5,19 +5,23 @@ const env = process.env;
 const root = () => env.FILES_DIR || path.join(process.cwd(), "data", "files");
 export const isId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value);
 
+export const isWebp = (data: Uint8Array) =>
+  Buffer.from(data.subarray(0, 4)).toString() === "RIFF" && Buffer.from(data.subarray(8, 12)).toString() === "WEBP";
+
+type Folder = "shared" | "avatars" | "groups";
 /** Only identifiers become file names, so no path can leave the folder. */
-const place = (folder: "shared" | "avatars", id: string) => {
+const place = (folder: Folder, id: string) => {
   if (!isId(id)) throw new Error("bad id");
   return path.join(root(), folder, id);
 };
 
-export async function saveFile(folder: "shared" | "avatars", id: string, data: Uint8Array) {
+export async function saveFile(folder: Folder, id: string, data: Uint8Array) {
   const file = place(folder, id);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, data);
 }
-export const loadFile = (folder: "shared" | "avatars", id: string) => readFile(place(folder, id)).catch(() => null);
-export const deleteFile = (folder: "shared" | "avatars", id: string) => rm(place(folder, id), { force: true });
+export const loadFile = (folder: Folder, id: string) => readFile(place(folder, id)).catch(() => null);
+export const deleteFile = (folder: Folder, id: string) => rm(place(folder, id), { force: true });
 
 let cleaning = false;
 /** Deletes the files whose message no longer exists. Runs after each upload. */

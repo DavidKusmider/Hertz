@@ -18,11 +18,12 @@ Le chiffrement se fait de bout en bout, dans le navigateur. Le serveur ne reçoi
 
 - Inscription par e-mail et mot de passe, ou avec Google, GitHub, LinkedIn et Facebook
 - Connexion en deux étapes facultative, liste des appareils connectés, suppression du compte
-- Recherche et demandes d'amis, notifications avec filtres et alertes, messages non lus, « écrit… », présence en ligne
-- Conversations à deux et groupes avec co-admins, réponses, réactions, modification, suppression
-- Images et fichiers chiffrés, messages éphémères, recherche dans le navigateur
+- Recherche et demandes d'amis, notifications (réponses, réactions, groupes) avec filtres et alertes, messages non lus, « écrit… », présence en ligne
+- Conversations à deux et groupes personnalisables avec co-admins, réponses, réactions, transfert, modification, suppression
+- Messages vocaux, images et fichiers chiffrés, messages éphémères, recherche dans le navigateur
 - Quatre styles animés, thème clair ou sombre, anglais et français
-- Une page [Sécurité](./src/app/security/page.tsx) interactive (<https://localhost/security>) qui explique le chiffrement
+- Limites contre les essais de mots de passe, jeton de formulaire, en-têtes de sécurité avec CSP, règles d'accès dans la base
+- Une page [Sécurité](./src/app/security/page.tsx) interactive (<https://localhost/security>) qui explique le chiffrement, et une page [détaillée](./src/app/security/details/page.tsx) (<https://localhost/security/details>)
 
 ## Démarrage
 

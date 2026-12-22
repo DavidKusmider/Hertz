@@ -10,7 +10,9 @@ const app = next({ dev: process.env.NODE_ENV !== "production" });
 const handle = app.getRequestHandler();
 
 // Same name as in src/utils/supabase/cookie.ts
-const COOKIE = "hertz-session";
+const SITE = process.env.SITE_URL || `http://localhost:${port}`;
+const COOKIE = `${SITE.startsWith("https:") ? "__Host-" : ""}hertz-session`;
+const MAX_TABS = 20;
 
 /** The access token kept in the session cookie, which can be cut in parts. */
 function readToken(header = "") {
@@ -39,10 +41,9 @@ async function supabase(path, token, method = "GET") {
 
 app.prepare().then(() => {
   const server = createServer((req, res) => handle(req, res));
-  const site = process.env.SITE_URL || `http://localhost:${port}`;
   const io = new Server(server, {
     maxHttpBufferSize: 1000, // browsers only send "typing"
-    allowRequest: (req, done) => done(null, req.headers.origin === undefined || req.headers.origin === new URL(site).origin),
+    allowRequest: (req, done) => done(null, req.headers.origin === undefined || req.headers.origin === new URL(SITE).origin),
   });
   const online = new Map(); // person -> number of open tabs
   // src/server/live.ts sends the updates: a browser cannot send one itself.
@@ -58,6 +59,7 @@ app.prepare().then(() => {
         supabase("/rest/v1/rpc/my_conversations", token, "POST"),
         supabase("/rest/v1/user_relation?state_relation=eq.1&select=id_user,id_other_user", token),
       ]);
+      if ((online.get(user.id) ?? 0) >= MAX_TABS) throw new Error("too many tabs");
       const session = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).session_id;
       socket.data = {
         id: user.id,
@@ -85,10 +87,13 @@ app.prepare().then(() => {
       tell(false, groupRooms());
     });
 
+    let lastTyping = 0;
     socket.on("typing", (groupId) => {
+      if (Date.now() - lastTyping < 1000) return;
+      lastTyping = Date.now();
       if (socket.rooms.has(`g:${groupId}`)) socket.to(`g:${groupId}`).volatile.emit("typing", groupId, id);
     });
   });
 
-  server.listen(port, () => console.log(`Hertz is running on port ${port}. Address of the site: ${site}`));
+  server.listen(port, () => console.log(`Hertz is running on port ${port}. Address of the site: ${SITE}`));
 });

@@ -4,15 +4,19 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import Body from "./Body";
+import ForwardModal from "./ForwardModal";
 import Form, { type Draft } from "./Form";
 import Header from "./Header";
 import KeyChanges from "./KeyChanges";
+import { isInteraction } from "@/app/components/shell/notificationTexts";
 import { useAction, useHertz } from "@/app/components/shell/HertzProvider";
 import WaveLoader from "@/app/components/ui/WaveLoader";
-import { messageContext, reactionContext, seal, sealFile } from "@/crypto/envelope";
+import { useSend } from "@/app/components/shell/useSend";
+import { messageContext, reactionContext, seal } from "@/crypto/envelope";
 import { useT } from "@/i18n/client";
-import { changeMessage, markRead, react, sendMessage } from "@/server/actions";
+import { changeMessage, markRead, react, readInteractions } from "@/server/actions";
 import type { MessageBody, MessageRow, ReadableMessage } from "@/types";
+import type { ClearFile } from "@/utils/files";
 
 const PAGE = 100;
 const fetchPage = async (group: string, before?: number): Promise<MessageRow[]> => {
@@ -25,12 +29,14 @@ const ChatRoom: React.FC<{ groupId: string, focusId?: number }> = ({ groupId, fo
   const t = useT();
   const router = useRouter();
   const run = useAction();
-  const { conversations, identity, me, read, recipients, socket, typing } = useHertz();
+  const sendTo = useSend();
+  const { conversations, notifications, identity, me, read, recipients, socket, typing } = useHertz();
   const conversation = conversations.find(({ id }) => id === groupId);
   const [rows, setRows] = useState<Map<number, MessageRow> | null>(null);
   const [messages, setMessages] = useState<ReadableMessage[] | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [draft, setDraft] = useState<Draft>({ mode: "new" });
+  const [forwarding, setForwarding] = useState<ReadableMessage | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const live = useRef(new Set<number>());
 
@@ -102,32 +108,37 @@ const ChatRoom: React.FC<{ groupId: string, focusId?: number }> = ({ groupId, fo
     return () => document.removeEventListener("visibilitychange", mark);
   }, [groupId, lastId, unread]);
 
+  // Replies and reactions of an open conversation are seen.
+  const hasNews = notifications.some((one) => !one.read_at && one.id_group === groupId && isInteraction(one));
+  useEffect(() => {
+    if (!hasNews) return;
+    const mark = () => {
+      if (!document.hidden) readInteractions(groupId);
+    };
+    mark();
+    document.addEventListener("visibilitychange", mark);
+    return () => document.removeEventListener("visibilitychange", mark);
+  }, [groupId, hasNews]);
+
   const isGone = !conversation;
   useEffect(() => {
     if (isGone) router.replace("/conversations");
   }, [isGone, router]);
   if (!conversation || !identity) return <WaveLoader />;
 
-  const sealBody = (body: MessageBody) =>
-    seal(JSON.stringify(body), recipients(conversation.members), identity, messageContext(groupId, me.id));
-
-  const send = async (text: string, file: File | null): Promise<boolean> => {
+  const send = async (text: string, file: ClearFile | null): Promise<boolean> => {
     try {
       if (draft.mode === "edit") {
-        const done = await run(changeMessage(draft.message.id, await sealBody({ ...draft.message.body, text })));
+        const done = await run(changeMessage(draft.message.id, await seal(
+          JSON.stringify({ ...draft.message.body, text }), recipients(conversation.members), identity, messageContext(groupId, me.id))));
         if (done) setDraft({ mode: "new" });
         return !!done;
       }
-      const body: MessageBody = { text, ...(draft.mode === "reply" && { reply: draft.message.id }) };
-      if (file) {
-        const { data, key, iv } = await sealFile(await file.arrayBuffer());
-        const answer = await fetch(`/api/files?group=${groupId}`, { method: "POST", body: data });
-        if (!answer.ok) throw new Error(`upload: ${answer.status}`);
-        body.file = { id: (await answer.json()).id, name: file.name.slice(0, 200), type: file.type, size: file.size, key, iv };
-      }
-      const sent = await run(sendMessage(groupId, await sealBody(body), body.file?.id ?? null));
+      const answered = draft.mode === "reply" ? draft.message : null;
+      const body: MessageBody = { text, ...(answered && { reply: answered.id }) };
+      const sent = await sendTo(conversation, body, file, answered && answered.id_user !== me.id ? answered.id_user : null);
       if (!sent) return false;
-      merge([sent.row]);
+      merge([sent]);
       setDraft({ mode: "new" });
       return true;
     } catch (error) {
@@ -144,7 +155,8 @@ const ChatRoom: React.FC<{ groupId: string, focusId?: number }> = ({ groupId, fo
   };
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col">
+    <main className="flex min-w-0 flex-1 flex-col" style={conversation.tint === null ? undefined : { "--sky-bubble": `var(--key-${conversation.tint})` } as React.CSSProperties}>
+      <ForwardModal message={forwarding} onClose={() => setForwarding(null)} />
       <Header conversation={conversation} />
       <KeyChanges conversation={conversation} />
       {visible ? (
@@ -159,6 +171,7 @@ const ChatRoom: React.FC<{ groupId: string, focusId?: number }> = ({ groupId, fo
             setHasMore(page.length === PAGE);
           } : undefined}
           onReply={(message) => setDraft({ mode: "reply", message })}
+          onForward={setForwarding}
           onEdit={(message) => setDraft({ mode: "edit", message })}
           onDelete={(message) => run(changeMessage(message.id, null))}
           onReact={toggleReaction}

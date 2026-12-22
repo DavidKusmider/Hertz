@@ -39,7 +39,7 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, sheet, afterLeave
               leave="ease-in duration-150" leaveFrom={shown} leaveTo={hidden}
             >
               <Dialog.Panel className={`flex w-full flex-col bg-surface p-5 text-ink shadow-float transition ${
-                sheet ? 'max-w-sm' : 'max-h-[92dvh] max-w-md rounded-t-panel sm:rounded-panel'
+                sheet ? 'max-w-sm' : 'max-h-[92dvh] max-w-md overflow-y-auto rounded-t-panel sm:rounded-panel'
               }`}>
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <Dialog.Title className="display pt-2 text-xl">{title}</Dialog.Title>

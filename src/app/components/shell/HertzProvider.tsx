@@ -7,6 +7,7 @@ import { messageContext, open, reactionContext, signalOf, type Identity, type Re
 import { loadIdentity } from "@/crypto/deviceStore";
 import { useT } from "@/i18n/client";
 import type { Conversation, MessageRow, Person, ReadableMessage, Snapshot } from "@/types";
+import { toBody } from "@/utils/body";
 
 type KeyState = "loading" | "missing" | "ready";
 
@@ -142,10 +143,11 @@ const HertzProvider: React.FC<{ initial: Snapshot, children: React.ReactNode }> 
       unlock(`m${row.id}`, content, row.id_user, messageContext(row.id_group, row.id_user)),
       ...reaction.map((one) => unlock(`r${row.id}`, one.content, one.id_user, reactionContext(row.id, one.id_user))),
     ]);
-    if (!clear) return { ...base, state: "unreadable" };
+    const body = clear && toBody(clear.text);
+    if (!clear || !body) return { ...base, state: "unreadable" };
     return {
-      ...base, state: "ok", body: JSON.parse(clear.text), verified: clear.verified,
-      reactions: reaction.flatMap((one, index) => reactions[index]?.verified ? [{ id_user: one.id_user, emoji: reactions[index]!.text }] : []),
+      ...base, state: "ok", body, verified: clear.verified,
+      reactions: reaction.flatMap((one, index) => reactions[index]?.verified && reactions[index]!.text.length <= 12 ? [{ id_user: one.id_user, emoji: reactions[index]!.text }] : []),
     };
   }, [byId, identity, me.id]);
 

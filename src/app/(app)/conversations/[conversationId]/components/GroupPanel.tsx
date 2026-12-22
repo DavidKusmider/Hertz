@@ -1,8 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react'
+import CustomizeModal from './CustomizeModal';
 import { useAction, useHertz } from '@/app/components/shell/HertzProvider';
 import Avatar from '@/app/components/signal/Avatar';
+import ConversationAvatar from '@/app/components/signal/ConversationAvatar';
 import KeyWave from '@/app/components/signal/KeyWave';
 import SignalCode from '@/app/components/signal/SignalCode';
 import Modal from '@/app/components/ui/Modal';
@@ -20,7 +22,7 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
   const t = useT();
   const run = useAction();
   const { me, people, person, relations, titleOf } = useHertz();
-  const [next, setNext] = useState<"add" | "leave" | null>(null);
+  const [next, setNext] = useState<"add" | "look" | "leave" | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const { id, is_direct, members, admins, creator } = conversation;
@@ -30,8 +32,10 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
   const canRemove = (person: string) => person !== me.id && person !== creator && (isCreator || (isAdmin && !admins.includes(person)));
   const rank = (one: Person) => (one.id === creator ? 0 : admins.includes(one.id) ? 1 : 2);
   const all = members.map(person).filter((one): one is Person => !!one).sort((a, b) => (is_direct ? 0 : rank(a) - rank(b)));
-  const candidates = people.filter((one) => !members.includes(one.id)
-    && relations.some((link) => link.state_relation === 1 && [link.id_user, link.id_other_user].includes(one.id)));
+  const friends = relations.filter((link) => link.state_relation === 1).flatMap((link) => [link.id_user, link.id_other_user]);
+  // Friends first. The others only need to have finished their sign-up.
+  const candidates = people.filter((one) => !members.includes(one.id) && one.public_key)
+    .sort((a, b) => Number(friends.includes(b.id)) - Number(friends.includes(a.id)));
 
   // One dialog at a time: the next one opens once the panel is closed.
   const queued = useRef<typeof next>(null);
@@ -51,6 +55,13 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
         setNext(queued.current);
         queued.current = null;
       }}>
+        {!is_direct && (
+          <div className="mb-5 flex items-center gap-4">
+            <ConversationAvatar conversation={conversation} />
+            <p className="min-w-0 flex-1 break-words">{conversation.about || <span className="text-muted">{t("No description yet.")}</span>}</p>
+          </div>
+        )}
+        {isAdmin && <button type="button" className="btn mb-5 self-start border border-muted" onClick={() => goTo("look")}>{t("Customise the group")}</button>}
         <p className="text-sm text-muted">{t("Each member has a signal, drawn from their key. If it changes, their key has changed.")}</p>
         <ul className="my-4 divide-y divide-line">
           {all.map((member) => (
@@ -94,9 +105,11 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
         {!is_direct && <button type="button" className="btn btn-quiet mt-auto !text-needle" onClick={() => goTo("leave")}>{t(isCreator ? "Delete conversation" : "Leave conversation")}</button>}
       </Modal>
 
+      {next === "look" && <CustomizeModal isOpen conversation={conversation} onClose={() => setNext(null)} />}
+
       <Modal isOpen={next === "add"} onClose={() => setNext(null)} title={t("Add a member")}>
         <p className="mb-4 text-sm text-muted">{t("New members can only read the messages sent after they join.")}</p>
-        <PersonPicker people={candidates} selected={selected} onChange={setSelected} />
+        <PersonPicker friends={friends} people={candidates} selected={selected} onChange={setSelected} />
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" className="btn btn-quiet" onClick={() => setNext(null)}>{t("Cancel")}</button>
           <button type="button" className="btn btn-main" disabled={isLoading || !selected.length} onClick={() => work(async () => {

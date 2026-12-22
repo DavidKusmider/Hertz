@@ -9,6 +9,6 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
   const file = data && (await loadFile("shared", params.id));
   if (!file) return new NextResponse(null, { status: 404 });
   return new NextResponse(new Uint8Array(file), {
-    headers: { "content-type": "application/octet-stream", "cache-control": "private, max-age=3600", "x-content-type-options": "nosniff" },
+    headers: { "content-type": "application/octet-stream", "cache-control": "private, max-age=3600" },
   });
 }

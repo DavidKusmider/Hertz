@@ -2,16 +2,18 @@
 
 import clsx from "clsx";
 import { useState } from "react";
-import { HiArrowUturnLeft, HiClock, HiEllipsisHorizontal, HiPencil, HiTrash } from "react-icons/hi2";
+import { HiArrowUturnLeft, HiArrowUturnRight, HiClock, HiEllipsisHorizontal, HiPencil, HiTrash } from "react-icons/hi2";
 import FileView from "./FileView";
 import { useHertz } from "@/app/components/shell/HertzProvider";
 import Decrypted from "@/app/components/signal/Decrypted";
 import Avatar from "@/app/components/signal/Avatar";
 import { useT } from "@/i18n/client";
 import type { ReadableMessage } from "@/types";
+import { summary } from "@/utils/body";
 
 export interface MessageActions {
   onReply: (message: ReadableMessage) => void;
+  onForward: (message: ReadableMessage) => void;
   onEdit: (message: ReadableMessage) => void;
   onDelete: (message: ReadableMessage) => void;
   onReact: (message: ReadableMessage, emoji: string) => void;
@@ -30,7 +32,7 @@ interface MessageBoxProps extends MessageActions {
 
 const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🎉"];
 
-const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFollowUp, isLive, isFocused, onReply, onEdit, onDelete, onReact }) => {
+const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFollowUp, isLive, isFocused, onReply, onForward, onEdit, onDelete, onReact }) => {
   const t = useT();
   const { me, person } = useHertz();
   const [isOpen, setIsOpen] = useState(false);
@@ -73,10 +75,11 @@ const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFoll
                 isOwn ? 'bubble-own rounded-tr-md bg-sky-bubble' : 'rounded-tl-md bg-surface',
                 isLive && 'tune-in', isFocused && 'ring-2 ring-signal'
               )}>
+                {body.forwarded && <p className="mb-0.5 flex items-center gap-1 text-xs"><HiArrowUturnRight aria-hidden="true" />{t("Forwarded")}</p>}
                 {answered !== undefined && (
                   <a href={answered ? `#m${answered.id}` : undefined} className="mb-1.5 block border-l-4 border-signal pl-2.5 text-sm">
                     <span className="block font-semibold">{answered ? nameOf(answered.id_user) : t("Earlier message")}</span>
-                    <span className="line-clamp-2 break-words">{answered && (answered.state === "ok" ? answered.body.text || answered.body.file?.name : t("Message deleted"))}</span>
+                    <span className="line-clamp-2 break-words">{answered && (answered.state === "ok" ? summary(answered.body, t) : t("Message deleted"))}</span>
                   </a>
                 )}
                 {body.file && <FileView file={body.file} />}
@@ -116,7 +119,8 @@ const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFoll
                   <button key={emoji} type="button" aria-label={t("React with {emoji}", { emoji })} className="icon-btn emoji-btn !h-10 !w-9 text-lg hover:!bg-surface" onClick={close(() => onReact(message, emoji))}>{emoji}</button>
                 ))}
                 <button type="button" className="btn btn-quiet !min-h-10 !px-2.5" onClick={close(() => onReply(message))}><HiArrowUturnLeft aria-hidden="true" />{t("Reply")}</button>
-                {isOwn && <button type="button" className="btn btn-quiet !min-h-10 !px-2.5" onClick={close(() => onEdit(message))}><HiPencil aria-hidden="true" />{t("Edit")}</button>}
+                <button type="button" className="btn btn-quiet !min-h-10 !px-2.5" onClick={close(() => onForward(message))}><HiArrowUturnRight aria-hidden="true" />{t("Forward")}</button>
+                {isOwn && !body.file?.voice && <button type="button" className="btn btn-quiet !min-h-10 !px-2.5" onClick={close(() => onEdit(message))}><HiPencil aria-hidden="true" />{t("Edit")}</button>}
                 {isOwn && <button type="button" className="btn btn-quiet !min-h-10 !px-2.5 !text-needle" onClick={close(() => onDelete(message))}><HiTrash aria-hidden="true" />{t("Delete")}</button>}
               </div>
             )}

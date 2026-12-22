@@ -12,9 +12,9 @@ const en = {
   features: {
     title: "Everything a messenger needs",
     items: [
-      { name: "One to one, or in a group", text: "Up to 50 people. The owner can name co-admins who add and remove members." },
-      { name: "Reply, react, edit, delete", text: "A deleted message disappears for everyone, with its files." },
-      { name: "Pictures and files", text: "Up to 10 MB each. They are encrypted like the text." },
+      { name: "One to one, or in a group", text: "Up to 50 people. The owner can name co-admins, and give the group its picture, colour and description." },
+      { name: "Voice messages", text: "Up to 5 minutes, drawn as a wave. The sound is encrypted too." },
+      { name: "Reply, react, forward, share", text: "With pictures and files up to 10 MB. A deleted message disappears for everyone." },
       { name: "Messages that disappear", text: "After an hour, a day, a week or 30 days. You choose for each conversation." },
       { name: "Search that stays with you", text: "Your browser searches in your messages. The server never sees the words." },
       { name: "A signal for each friend", text: "A wave drawn from their key. Compare it once, and you know who you are talking to." },
@@ -50,9 +50,9 @@ const fr: HomeContent = {
   features: {
     title: "Tout ce qu’il faut à une messagerie",
     items: [
-      { name: "À deux, ou en groupe", text: "Jusqu’à 50 personnes. Le propriétaire peut nommer des co-admins qui ajoutent et retirent des membres." },
-      { name: "Répondre, réagir, modifier, supprimer", text: "Un message supprimé disparaît pour tout le monde, avec ses fichiers." },
-      { name: "Photos et fichiers", text: "Jusqu’à 10 Mo chacun. Ils sont chiffrés comme le texte." },
+      { name: "À deux, ou en groupe", text: "Jusqu’à 50 personnes. Le propriétaire peut nommer des co-admins, et donner au groupe sa photo, sa couleur et sa description." },
+      { name: "Messages vocaux", text: "Jusqu’à 5 minutes, dessinés comme une onde. Le son est chiffré aussi." },
+      { name: "Répondre, réagir, transférer, partager", text: "Avec photos et fichiers jusqu’à 10 Mo. Un message supprimé disparaît pour tout le monde." },
       { name: "Des messages éphémères", text: "Après une heure, un jour, une semaine ou 30 jours. Vous choisissez pour chaque conversation." },
       { name: "Une recherche qui reste chez vous", text: "Votre navigateur cherche dans vos messages. Le serveur ne voit jamais les mots." },
       { name: "Un signal pour chaque ami", text: "Une onde dessinée à partir de sa clé. Comparez-la une fois, et vous savez à qui vous parlez." },

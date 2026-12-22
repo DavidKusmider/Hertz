@@ -8,13 +8,15 @@ import type { Person } from "@/types";
 
 interface PersonPickerProps {
   people: Person[];
+  /** When given, the others are marked. */
+  friends?: string[];
   selected: string[];
   onChange: (ids: string[]) => void;
   /** Several people, or only one. */
   multiple?: boolean;
 }
 
-const PersonPicker: React.FC<PersonPickerProps> = ({ people, selected, onChange, multiple }) => {
+const PersonPicker: React.FC<PersonPickerProps> = ({ people, friends, selected, onChange, multiple }) => {
   const t = useT();
   const [search, setSearch] = useState('');
   const id = useId();
@@ -41,7 +43,7 @@ const PersonPicker: React.FC<PersonPickerProps> = ({ people, selected, onChange,
           <li key={person.id}>
             <label className="flex cursor-pointer items-center gap-3 rounded-control p-2 hover:bg-raised">
               <Avatar user={person} />
-              <span className="min-w-0 flex-1 truncate">{person.user_pseudo}{person.is_demo && <span className="ml-2 text-sm text-muted">{t("Demo account")}</span>}</span>
+              <span className="min-w-0 flex-1 truncate">{person.user_pseudo}{person.is_demo && <span className="ml-2 text-sm text-muted">{t("Demo account")}</span>}{friends && !friends.includes(person.id) && <span className="ml-2 text-sm text-muted">{t("Not a friend")}</span>}</span>
               <input
                 type={multiple ? 'checkbox' : 'radio'}
                 name={`${id}-person`}

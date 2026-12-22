@@ -1,5 +1,6 @@
 import { FaFacebook, FaGithub, FaGoogle, FaLinkedin } from "react-icons/fa6";
 import { getT } from "@/i18n/server";
+import { formToken } from "@/server/formToken";
 import { activeProviders } from "@/server/providers";
 
 const icons = { google: FaGoogle, github: FaGithub, linkedin_oidc: FaLinkedin, facebook: FaFacebook };
@@ -18,6 +19,7 @@ const Providers = () => {
           return (
             <form key={id} action="/auth/login" method="post" className="sm:only:col-span-2">
               <input type="hidden" name="provider" value={id} />
+              <input type="hidden" name="token" value={formToken()} />
               <button type="submit" aria-label={t("Continue with {name}", { name: label })} className="btn w-full border border-muted">
                 <Icon size={18} aria-hidden="true" />{label}
               </button>

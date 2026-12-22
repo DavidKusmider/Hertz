@@ -5,7 +5,7 @@ import { useState } from "react";
 import { HiChevronLeft, HiClock, HiEllipsisHorizontal } from 'react-icons/hi2';
 import GroupPanel from "./GroupPanel";
 import { useHertz } from "@/app/components/shell/HertzProvider";
-import AvatarStack from "@/app/components/signal/AvatarStack";
+import ConversationAvatar from "@/app/components/signal/ConversationAvatar";
 import { useT } from "@/i18n/client";
 import type { Conversation, Person } from "@/types";
 
@@ -17,12 +17,12 @@ const Header: React.FC<{ conversation: Conversation }> = ({ conversation }) => {
   const online = others.filter(({ id }) => isOnline(id)).length;
 
   return (
-    <header className="flex items-center gap-2 border-b border-line bg-surface py-2 pl-2 pr-2 md:pl-5">
+    <header className="flex items-center gap-2 border-b border-line bg-surface py-2 pl-2 pr-2 md:pl-5" style={conversation.tint === null ? undefined : { boxShadow: `inset 0 4px var(--key-${conversation.tint})` }}>
       <GroupPanel conversation={conversation} isOpen={isPanelOpen} onClose={() => setIsPanelOpen(false)} />
       <Link href="/conversations" aria-label={t("Back to the conversations")} className="icon-btn md:hidden">
         <HiChevronLeft size={26} aria-hidden="true" />
       </Link>
-      <AvatarStack users={others} />
+      <ConversationAvatar conversation={conversation} />
       <div className="ml-1 min-w-0 flex-1">
         <h2 className="truncate font-semibold">{titleOf(conversation)}</h2>
         <p className="flex items-center gap-1.5 text-sm text-muted">

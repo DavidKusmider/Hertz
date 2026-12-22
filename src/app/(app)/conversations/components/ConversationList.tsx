@@ -8,10 +8,11 @@ import { HiMagnifyingGlass, HiPlus } from 'react-icons/hi2';
 import NewGroupModal from "./NewGroupModal";
 import SearchResults from "./SearchResults";
 import { useHertz } from "@/app/components/shell/HertzProvider";
-import AvatarStack from "@/app/components/signal/AvatarStack";
+import ConversationAvatar from "@/app/components/signal/ConversationAvatar";
 import TypingDots from "@/app/components/ui/TypingDots";
 import { useLang, useT } from "@/i18n/client";
 import type { Conversation, Person } from "@/types";
+import { summary } from "@/utils/body";
 
 const shortDate = (value: string, lang: string) => {
   const date = new Date(value);
@@ -80,7 +81,7 @@ const ConversationRow: React.FC<{ conversation: Conversation, isOpen: boolean }>
     read({ id: last_id, id_group: id, id_user: last_user, content: last_content, created_at: last_at, edited_at: null, expires_at: null, reaction: [] })
       .then(({ state, body }) => {
         if (stale) return;
-        const text = state === "deleted" ? t("Message deleted") : state === "unreadable" ? t("Encrypted message") : body.text || body.file?.name || "";
+        const text = state === "deleted" ? t("Message deleted") : state === "unreadable" ? t("Encrypted message") : summary(body, t);
         setPreview(last_user === me.id ? t("You: {text}", { text }) : text);
       });
     return () => {
@@ -95,7 +96,7 @@ const ConversationRow: React.FC<{ conversation: Conversation, isOpen: boolean }>
         aria-current={isOpen ? 'page' : undefined}
         className={clsx('lively flex items-center gap-3 rounded-control p-3 transition-colors', isOpen ? 'bg-raised' : 'hover:bg-page')}
       >
-        <AvatarStack users={others} isOnline={conversation.is_direct && others.some((one) => isOnline(one.id))} />
+        <ConversationAvatar conversation={conversation} isOnline={conversation.is_direct && others.some((one) => isOnline(one.id))} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <span className="truncate font-semibold">{titleOf(conversation)}</span>

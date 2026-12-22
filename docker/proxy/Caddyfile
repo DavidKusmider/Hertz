@@ -1,6 +1,11 @@
 {
 	admin off
 	email {$ACME_EMAIL:nobody@example.com}
+	servers {
+		# Only another proxy of yours is believed about the address of a visitor.
+		trusted_proxies static {$TRUSTED_PROXIES:127.0.0.1/32}
+		trusted_proxies_strict
+	}
 }
 
 # The site. HTTPS is always on:
@@ -20,8 +25,19 @@
 	handle /auth/v1/* {
 		respond 404
 	}
+	# Files that exist in the project, never on the site
+	@private {
+		path_regexp (?i)^/(\.|(sql|docs|vendor|supabase|docker|tests|tools|src|node_modules|certificates|data)(/|$)|.*\.(sql|env|log|bak|map|pem|key|crt|ya?ml|toml|lock)$)
+		not path /.well-known/*
+	}
+	handle @private {
+		respond 404
+	}
 	handle {
-		reverse_proxy app:3000
+		reverse_proxy app:3000 {
+			# Counted by src/server/limits.ts
+			header_up X-Real-IP {client_ip}
+		}
 	}
 }
 

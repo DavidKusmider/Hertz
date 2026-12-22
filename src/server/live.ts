@@ -11,6 +11,7 @@ export const live = {
   message: (groupId: string, row: MessageRow, isNew = false) => shared.hertzIo?.to(`g:${groupId}`).emit("message", row, isNew),
   /** These people must reload their lists. */
   changed: (userIds: string[]) => shared.hertzIo?.to(userIds.map((id) => `u:${id}`)).emit("changed"),
+  groupChanged: (groupId: string) => shared.hertzIo?.to(`g:${groupId}`).emit("changed"),
   /** Somebody has joined, or has a new name, picture or key: everybody updates their list. */
   person: (person: Person) => shared.hertzIo?.emit("person", person),
   personGone: (id: string) => shared.hertzIo?.emit("person_gone", id),

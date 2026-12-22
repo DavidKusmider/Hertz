@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useHertz } from "@/app/components/shell/HertzProvider";
 import { useLang, useT } from "@/i18n/client";
+import { summary } from "@/utils/body";
 import { plain } from "@/utils/text";
 import type { MessageRow, ReadableMessage } from "@/types";
 
@@ -34,7 +35,7 @@ const SearchResults: React.FC<{ words: string }> = ({ words }) => {
 
   const wanted = plain(words);
   const groups = conversations.filter((conversation) => plain(titleOf(conversation)).includes(wanted));
-  const found = (messages ?? []).filter(({ body }) => plain(`${body.text} ${body.file?.name ?? ""}`).includes(wanted)).slice(0, 50);
+  const found = (messages ?? []).filter(({ body }) => plain(`${body.text} ${body.file?.voice ? t("Voice message") : body.file?.name ?? ""}`).includes(wanted)).slice(0, 50);
   const date = new Intl.DateTimeFormat(lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short" });
 
   return (
@@ -55,7 +56,7 @@ const SearchResults: React.FC<{ words: string }> = ({ words }) => {
                   <span className="truncate">{titleOf(conversation)}, {message.id_user === me.id ? t("You") : person(message.id_user)?.user_pseudo}</span>
                   <span className="shrink-0">{date.format(new Date(message.created_at))}</span>
                 </span>
-                <span className="block break-words">{excerpt(message.body.text || message.body.file?.name || "", words)}</span>
+                <span className="block break-words">{excerpt(summary(message.body, t), words)}</span>
               </Link>
             </li>
           );

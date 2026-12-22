@@ -7,6 +7,7 @@ import Providers from "@/app/components/auth/Providers";
 import { getT } from "@/i18n/server";
 import { getAccount } from "@/server/account";
 import { signIn } from "@/server/authActions";
+import { formToken } from "@/server/formToken";
 
 export const generateMetadata = (): Metadata => ({ title: getT()("Sign in") });
 
@@ -16,7 +17,7 @@ export default async function Page() {
   const t = getT();
   return (
     <AuthPage title={t("Sign in")}>
-      <AuthForm kind="login" action={signIn} submit="Sign in" />
+      <AuthForm token={formToken()} kind="login" action={signIn} submit="Sign in" />
       <p className="mt-3 text-center text-sm"><Link href="/forgot" className="underline underline-offset-4">{t("Forgot your password?")}</Link></p>
       <Providers />
       <p className="mt-6 text-center text-sm">{t("New here?")} <Link href="/signup" className="font-semibold underline underline-offset-4">{t("Create an account")}</Link></p>

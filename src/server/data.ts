@@ -1,6 +1,7 @@
 import { createClient } from "@/utils/supabase/server";
 import type { Conversation, MessageRow, Notification, Person, Relation, Snapshot } from "@/types";
 import { getAccount } from "./account";
+import { formToken } from "./formToken";
 import { isOnline, live } from "./live";
 
 type Answer = { data: any; error: { message: string } | null };
@@ -21,7 +22,7 @@ export async function getSnapshot(): Promise<Snapshot | null> {
     db.from("users").select(PERSON_FIELDS).order("user_pseudo"),
     db.from("user_relation").select("id_user, id_other_user, state_relation").order("created_at"),
     db.rpc("my_conversations"),
-    db.from("notification").select("id, id_actor, id_group, kind, created_at, read_at").order("id", { ascending: false }).limit(50),
+    db.from("notification").select("id, id_actor, id_group, id_message, kind, detail, created_at, read_at").order("id", { ascending: false }).limit(50),
     db.from("user_backup").select("backup").maybeSingle(),
   ]);
   const everyone = rows<Person>("people", people);
@@ -44,6 +45,7 @@ export async function getSnapshot(): Promise<Snapshot | null> {
     conversations: groups,
     notifications: rows<Notification>("notifications", notifications),
     online: Array.from(close).filter(isOnline),
+    formToken: formToken(),
   };
 }
 
