@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import Avatar from "../signal/Avatar";
 import { useT } from "@/i18n/client";
+import { plain } from "@/utils/text";
 import type { Person } from "@/types";
 
 interface PersonPickerProps {
@@ -17,7 +18,7 @@ const PersonPicker: React.FC<PersonPickerProps> = ({ people, selected, onChange,
   const t = useT();
   const [search, setSearch] = useState('');
   const id = useId();
-  const results = people.filter((person) => person.user_pseudo.toLowerCase().includes(search.trim().toLowerCase()));
+  const results = people.filter((person) => plain(person.user_pseudo).includes(plain(search.trim())));
 
   const toggle = (personId: string) => {
     if (!multiple) onChange([personId]);

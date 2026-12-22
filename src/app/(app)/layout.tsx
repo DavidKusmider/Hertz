@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Alerts from "../components/shell/Alerts";
 import HertzProvider from "../components/shell/HertzProvider";
 import KeyGate from "../components/shell/KeyGate";
 import Navigation from "../components/shell/Navigation";
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <HertzProvider key={snapshot.me.id} initial={snapshot}>
       <div className="flex h-dvh flex-col md:flex-row">
+        <Alerts />
         <Navigation />
         <div className="flex min-h-0 min-w-0 flex-1"><KeyGate>{children}</KeyGate></div>
       </div>

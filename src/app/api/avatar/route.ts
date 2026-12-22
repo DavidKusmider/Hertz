@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAccount } from "@/server/account";
 import { readBody } from "@/server/request";
 import { isId, loadFile, saveFile } from "@/server/files";
+import { announce } from "@/server/data";
 import { live } from "@/server/live";
 import { createClient } from "@/utils/supabase/server";
 
@@ -29,5 +30,6 @@ export async function POST(request: Request) {
     .update({ user_profile_picture: `/api/avatar?id=${user.id}&v=${Date.now()}` }).eq("id", user.id);
   if (error) return NextResponse.json(null, { status: 500 });
   live.changed([user.id]);
+  await announce(user.id);
   return NextResponse.json({ ok: true });
 }

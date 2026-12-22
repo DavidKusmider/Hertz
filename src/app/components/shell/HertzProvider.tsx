@@ -79,6 +79,21 @@ const HertzProvider: React.FC<{ initial: Snapshot, children: React.ReactNode }> 
 
     connection.on("connect", reloadSoon);
     connection.on("changed", reloadSoon);
+    connection.on("person", (person: Person) => setSnapshot((current) => person.id === current.me.id ? current : {
+      ...current,
+      people: [...current.people.filter(({ id }) => id !== person.id), person]
+        .sort((a, b) => a.user_pseudo.localeCompare(b.user_pseudo)),
+    }));
+    connection.on("person_gone", (gone: string) => setSnapshot((current) => ({
+      ...current,
+      people: current.people.filter(({ id }) => id !== gone),
+      relations: current.relations.filter((link) => link.id_user !== gone && link.id_other_user !== gone),
+    })));
+    // A tab that slept may have missed something.
+    const onShow = () => {
+      if (!document.hidden) reloadSoon();
+    };
+    document.addEventListener("visibilitychange", onShow);
     connection.on("message", (row: MessageRow) => {
       stopTyping(row.id_group, row.id_user);
       reloadSoon();
@@ -104,6 +119,7 @@ const HertzProvider: React.FC<{ initial: Snapshot, children: React.ReactNode }> 
       clearTimeout(reloadTimer);
       clearTimeout(retryTimer);
       typingTimers.forEach((timer) => clearTimeout(timer));
+      document.removeEventListener("visibilitychange", onShow);
       connection.disconnect();
     };
   }, [me.id, reload]);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useFormState, useFormStatus } from "react-dom";
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { Text } from "@/i18n";
 import { useT } from "@/i18n/client";
 import type { FormState } from "@/server/authActions";
@@ -21,6 +21,40 @@ export const Field: React.FC<FieldProps> = ({ label, hint, ...input }) => {
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{t(label)}</label>
       <input id={id} required className="field" aria-describedby={hint && `${id}-hint`} {...input} />
       {hint && <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">{t(hint)}</p>}
+    </div>
+  );
+};
+
+const MIN_LENGTH = 10;
+
+/** Can be shown while typing. A new password also fills a small wave. */
+const PasswordField: React.FC<{ label: Text, isNew?: boolean }> = ({ label, isNew }) => {
+  const t = useT();
+  const id = useId();
+  const [isShown, setIsShown] = useState(false);
+  const [length, setLength] = useState(0);
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">{t(label)}</label>
+      <div className="relative">
+        <input id={id} required name="password" type={isShown ? "text" : "password"} className="field !pr-24"
+          autoComplete={isNew ? "new-password" : "current-password"} minLength={isNew ? MIN_LENGTH : undefined}
+          aria-describedby={isNew ? `${id}-hint` : undefined} onChange={(event) => setLength(event.target.value.length)} />
+        <button type="button" aria-controls={id} onClick={() => {
+          setIsShown(!isShown);
+          document.getElementById(id)?.focus();
+        }} className="btn btn-quiet absolute inset-y-0 right-0 !min-h-0 !px-3">{t(isShown ? "Hide" : "Show")}</button>
+      </div>
+      {isNew && (
+        <>
+          <div className="meter mt-2" aria-hidden="true">
+            {Array.from({ length: MIN_LENGTH }, (_, index) => (
+              <i key={index} className={index < length ? "on" : ""} style={{ "--h": Math.abs(Math.sin(index * 1.9 + 1)).toFixed(2) } as React.CSSProperties} />
+            ))}
+          </div>
+          <p id={`${id}-hint`} className="mt-1.5 text-sm text-muted">{t("At least 10 characters.")}</p>
+        </>
+      )}
     </div>
   );
 };
@@ -46,8 +80,8 @@ const AuthForm: React.FC<AuthFormProps> = ({ kind, action, submit, next }) => {
       {state.notice && <p role="status" className="rounded-control bg-raised p-4 font-medium">{t(state.notice)}</p>}
       {kind === "signup" && <Field label="Your name" hint="Other people see it and use it to find you." name="name" autoComplete="nickname" minLength={2} maxLength={30} defaultValue={state.name} />}
       {(kind === "login" || kind === "signup" || kind === "forgot") && <Field label="Email address" name="email" type="email" autoComplete="email" defaultValue={state.email} />}
-      {kind === "login" && <Field label="Password" name="password" type="password" autoComplete="current-password" />}
-      {(kind === "signup" || kind === "reset") && <Field label={kind === "reset" ? "New password" : "Password"} hint="At least 10 characters." name="password" type="password" autoComplete="new-password" minLength={10} />}
+      {kind === "login" && <PasswordField label="Password" />}
+      {(kind === "signup" || kind === "reset") && <PasswordField isNew label={kind === "reset" ? "New password" : "Password"} />}
       {kind === "verify" && (
         <>
           <Field label="Code of your authenticator app" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" autoFocus />

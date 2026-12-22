@@ -3,8 +3,9 @@
 import clsx from "clsx";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { HiArrowRightOnRectangle, HiBell, HiChatBubbleOvalLeft, HiUserCircle, HiUsers } from 'react-icons/hi2';
+import { HiArrowRightOnRectangle, HiBell, HiChatBubbleOvalLeft, HiShieldCheck, HiUserCircle, HiUsers } from 'react-icons/hi2';
 import { useT } from "@/i18n/client";
+import Logo from "../ui/Logo";
 import ThemeButton from "../ui/ThemeButton";
 import { useHertz } from "./HertzProvider";
 
@@ -34,18 +35,20 @@ const Navigation = () => {
         isOpen ? 'hidden' : 'flex'
       )}
     >
+      <Link href="/" aria-label={t("Home page")} className="mb-3 hidden justify-center rounded-control p-1 md:flex"><Logo className="h-14 w-14" /></Link>
       {pages.map(({ label, href, icon: Icon, count }) => {
         const active = pathname.startsWith(href);
         return (
           <Link key={href} href={href} aria-current={active ? 'page' : undefined}
             className={clsx(item, active ? 'bg-raised text-ink' : idle)}>
-            <Icon size={24} aria-hidden="true" />
+            <Icon size={24} aria-hidden="true" className="nav-icon" />
             {label}{' '}
-            {count > 0 && <span className="badge absolute left-1/2 top-1.5 ml-1">{count > 99 ? '99+' : count}<span className="sr-only"> {t("new")}</span></span>}
+            {count > 0 && <span key={count} className="badge pop absolute left-1/2 top-1.5 ml-1">{count > 99 ? '99+' : count}<span className="sr-only"> {t("new")}</span></span>}
           </Link>
         );
       })}
       <div className="hidden md:mt-auto md:block md:w-full">
+        <Link href="/security" className={clsx(item, idle)}><HiShieldCheck size={24} aria-hidden="true" />{t("Security")}</Link>
         <ThemeButton showLabel className={clsx(item, idle)} />
         <form action="/auth/logout" method="post" className="w-full">
           <button type="submit" className={clsx(item, idle)}>

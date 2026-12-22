@@ -9,6 +9,7 @@ import NewGroupModal from "./NewGroupModal";
 import SearchResults from "./SearchResults";
 import { useHertz } from "@/app/components/shell/HertzProvider";
 import AvatarStack from "@/app/components/signal/AvatarStack";
+import TypingDots from "@/app/components/ui/TypingDots";
 import { useLang, useT } from "@/i18n/client";
 import type { Conversation, Person } from "@/types";
 
@@ -92,7 +93,7 @@ const ConversationRow: React.FC<{ conversation: Conversation, isOpen: boolean }>
       <Link
         href={`/conversations/${conversation.id}`}
         aria-current={isOpen ? 'page' : undefined}
-        className={clsx('flex items-center gap-3 rounded-control p-3 transition-colors', isOpen ? 'bg-raised' : 'hover:bg-page')}
+        className={clsx('lively flex items-center gap-3 rounded-control p-3 transition-colors', isOpen ? 'bg-raised' : 'hover:bg-page')}
       >
         <AvatarStack users={others} isOnline={conversation.is_direct && others.some((one) => isOnline(one.id))} />
         <span className="min-w-0 flex-1">
@@ -102,9 +103,9 @@ const ConversationRow: React.FC<{ conversation: Conversation, isOpen: boolean }>
           </span>
           <span className="flex items-center justify-between gap-2">
             <span className={clsx("truncate text-sm", isTyping ? "text-signal" : conversation.unread ? "font-medium text-ink" : "text-muted")}>
-              {isTyping ? t("typing…") : preview ?? t("No messages yet")}
+              {isTyping ? <><TypingDots className="mr-2" />{t("typing…")}</> : preview ?? t("No messages yet")}
             </span>
-            {conversation.unread > 0 && <span className="badge">{conversation.unread}<span className="sr-only"> {t("new")}</span></span>}
+            {conversation.unread > 0 && <span key={conversation.unread} className="badge pop">{conversation.unread}<span className="sr-only"> {t("new")}</span></span>}
           </span>
         </span>
       </Link>

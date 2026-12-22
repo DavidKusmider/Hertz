@@ -128,7 +128,7 @@ await test("HTTPS: the certificate is signed by the local authority, and HTTP le
 await test("sign-up with an email address and a password", async () => {
   alice = await blank("alice");
   await alice.goto(SITE);
-  await alice.getByRole("link", { name: "Create an account" }).click();
+  await alice.getByRole("link", { name: "Create an account" }).first().click();
   await alice.getByLabel("Your name").fill("alice");
   await alice.getByLabel("Email address").fill(ALICE.email);
   await alice.getByLabel("Password").fill(ALICE.password);
@@ -157,12 +157,16 @@ await test("the same name or a wrong password is refused", async () => {
 });
 
 await test("sign-in with GitHub, and buttons for Google, LinkedIn and Facebook", async () => {
+  await alice.goto(`${SITE}/friends`);
+  await alice.getByRole("heading", { name: "Friends", exact: true }).waitFor();
   [bob, carol] = await Promise.all(["bob", "carol"].map(async (name) => {
     const page = await blank(name);
     await withGitHub(page, name);
     await createKey(page, name);
     return page;
   }));
+  // Alice sees the new accounts without loading the page again.
+  for (const name of ["bob", "carol"]) await alice.getByRole("button", { name: `Send a request to ${name}` }).waitFor();
   const page = await blank("stranger");
   await page.goto(`${SITE}/login`);
   for (const name of ["Google", "LinkedIn", "Facebook"]) await page.getByRole("button", { name: `Continue with ${name}` }).waitFor();
@@ -205,6 +209,13 @@ await test("friend request, notification, accept and refuse", async () => {
   await alice.getByRole("button", { name: "Accept carol" }).click();
   await alice.getByRole("button", { name: "Remove carol" }).waitFor();
   await alice.screenshot({ path: `${SHOTS}/friends.png` });
+  const search = alice.getByLabel("Search friends and people");
+  await search.fill("BÖB");
+  await alice.getByRole("button", { name: "Remove carol" }).waitFor({ state: "detached" });
+  await alice.getByRole("button", { name: "Remove bob" }).waitFor();
+  await search.fill("nobody like this");
+  await alice.getByText("Nobody is called “nobody like this”.").waitFor();
+  await search.fill("");
 });
 
 await test("a direct chat: live messages, unread badge, typing and online", async () => {
@@ -221,6 +232,7 @@ await test("a direct chat: live messages, unread badge, typing and online", asyn
   await bob.getByRole("link", { name: "Chat", exact: true }).waitFor(); // the badge is gone
   await box(bob).pressSequentially("Hi");
   await alice.getByText("bob is typing…").waitFor();
+  await log(alice).locator(".typing-dots").waitFor();
   await send(bob, "Hi Alice!");
   await log(alice).getByText("Hi Alice!").waitFor();
   assert.equal(await log(alice).getByText("Hello Bob").count(), 1);
@@ -248,7 +260,7 @@ await test("reply, react, edit and delete", async () => {
   await log(bob).getByRole("button", { name: "🎉 1 alice" }).waitFor({ state: "detached" });
   await act(bob, "Very well", "Edit");
   await bob.getByText("Edit message").waitFor();
-  assert.equal(await box(bob).inputValue(), "Very well");
+  await bob.waitForFunction(() => document.querySelector("textarea").value === "Very well");
   await send(bob, "Very good");
   await log(alice).getByText("Very good").waitFor();
   await log(alice).getByText("Edited").waitFor();
@@ -316,13 +328,118 @@ await test("a group: create, add, new members start from now, remove", async () 
   await log(carol).getByText("Welcome Carol").waitFor();
   await carol.getByRole("link", { name: "Notifications 2 new" }).click();
   await carol.getByText("alice added you to “Team”.").waitFor();
+});
+
+/** Runs a query as this person, past the site: only the rules of the database are left. */
+const sqlAs = (name, query) => {
+  const id = sql(`select id from users where user_pseudo = '${name}'`);
+  try {
+    return sql(`begin; set local role authenticated; set local request.jwt.claims = '{"sub":"${id}","role":"authenticated"}'; ${query}; commit`);
+  } catch (error) {
+    return `refused: ${error.stderr}`;
+  }
+};
+const idOf = (name) => sql(`select id from users where user_pseudo = '${name}'`);
+const members = () => sql("select count(*) from user_group m join \"group\" g on g.id = m.id_group where group_name = 'Team'");
+
+await test("co-admins: named by the owner, limited by the database", async () => {
+  const gid = sql("select id from \"group\" where group_name = 'Team'");
+  // A simple member can neither promote themselves nor remove or add anybody.
+  assert.match(sqlAs("bob", `select set_admin('${gid}', '${idOf("bob")}', true)`), /refused/);
+  assert.match(sqlAs("bob", "update user_group set is_admin = true"), /refused/);
+  assert.match(sqlAs("bob", `select add_member('${gid}', '${idOf("Nova")}')`), /refused/);
+  sqlAs("bob", `delete from user_group where id_group = '${gid}' and id_user = '${idOf("carol")}'`);
+  assert.equal(members(), "3");
+
   await alice.getByRole("button", { name: "Conversation options" }).click();
-  await alice.getByRole("button", { name: "Remove carol" }).click();
-  await alice.getByRole("button", { name: "Remove carol" }).waitFor({ state: "detached" });
+  await alice.getByRole("button", { name: "Make co-admin: bob" }).click();
+  await alice.getByRole("button", { name: "Take back the role of bob" }).waitFor();
+  await alice.screenshot({ path: `${SHOTS}/co-admin.png` });
+  // A co-admin cannot name others, nor remove the owner or delete the group.
+  assert.match(sqlAs("bob", `select set_admin('${gid}', '${idOf("carol")}', true)`), /refused/);
+  sqlAs("bob", `delete from user_group where id_group = '${gid}' and id_user = '${idOf("alice")}'`);
+  sqlAs("bob", `delete from "group" where id = '${gid}'`);
+  assert.equal(members(), "3");
+
+  await bob.getByRole("button", { name: "Conversation options" }).click();
+  assert.equal(await bob.getByRole("button", { name: "Remove alice" }).count(), 0);
+  assert.equal(await bob.getByRole("button", { name: /Make co-admin/ }).count(), 0);
+  await bob.getByRole("button", { name: "Add a member" }).waitFor();
+  await bob.getByRole("button", { name: "Remove carol" }).click();
+  await bob.getByRole("button", { name: "Remove carol" }).waitFor({ state: "detached" });
+  await bob.keyboard.press("Escape");
+  await alice.getByRole("button", { name: "Take back the role of bob" }).click();
+  await alice.getByRole("button", { name: "Make co-admin: bob" }).waitFor();
+  await alice.keyboard.press("Escape");
+  await alice.getByRole("dialog").waitFor({ state: "detached" });
+  await alice.getByRole("button", { name: "Conversation options" }).click();
+  await alice.getByRole("button", { name: "Make co-admin: bob" }).click();
+  await alice.getByRole("button", { name: "Take back the role of bob" }).waitFor();
   await alice.keyboard.press("Escape");
   await alice.getByRole("dialog").waitFor({ state: "detached" });
   await carol.goto(alice.url());
   await carol.waitForURL(`${SITE}/conversations`);
+});
+
+await test("notifications: filters, read, remove, and alerts without the text", async () => {
+  await bob.getByRole("link", { name: /^Notifications/ }).click();
+  await bob.getByText("alice made you a co-admin of “Team”.").waitFor();
+  await bob.getByRole("button", { name: /^Groups/ }).click();
+  assert.equal(await bob.getByText("alice is now your friend").count(), 0);
+  await bob.getByRole("button", { name: /^All/ }).click();
+  await bob.screenshot({ path: `${SHOTS}/notifications.png` });
+  await bob.getByRole("button", { name: "Mark all as read" }).click();
+  await bob.getByRole("link", { name: "Notifications", exact: true }).waitFor();
+  await bob.getByRole("button", { name: "Remove this notification" }).first().click();
+  await bob.getByText("alice made you a co-admin").waitFor({ state: "detached" });
+  await bob.getByRole("button", { name: "Clear the read ones" }).click();
+  await bob.getByText("You have no notifications.").waitFor();
+
+  await bob.context().grantPermissions(["notifications"], { origin: SITE });
+  await bob.reload();
+  await bob.getByRole("switch", { name: "Alerts on this device" }).click();
+  await bob.locator('[role="switch"][aria-checked="true"]').waitFor();
+  await bob.evaluate(() => {
+    // The headless browser always answers "denied", even when it is allowed.
+    window.shown = [];
+    window.Notification = class { constructor(title, { body }) { window.shown.push(body); } static permission = "granted"; };
+    Object.defineProperty(document, "hidden", { value: true, configurable: true });
+  });
+  await send(alice, "Not in the alert");
+  await bob.waitForFunction(() => window.shown.length > 0);
+  assert.deepEqual(await bob.evaluate(() => window.shown), ["New message from alice"]);
+  await bob.goto(`${SITE}/conversations`);
+  await openRow(bob, "Team");
+});
+
+await test("the security page encrypts for real, and refuses to be cheated", async () => {
+  const page = await blank("reader");
+  await page.goto(`${SITE}/security`);
+  for (let step = 2; step <= 6; step++) {
+    await page.getByRole("button", { name: "Next step" }).click();
+    await page.getByRole("heading", { name: `${step}/6` }).waitFor();
+  }
+  await page.getByRole("button", { name: "Make the keys of Ada, Bob and Eve" }).click();
+  await page.getByLabel("Ada’s message").fill("Tea at five");
+  await page.getByTestId("envelope").getByRole("button", { name: /The key, for Bob/ }).click();
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), "the envelope is too wide");
+  const answer = page.getByTestId("attempt");
+  await page.getByRole("button", { name: "Open it as Bob" }).click();
+  await answer.getByText("It opens: “Tea at five”").waitFor();
+  await answer.getByText("The signature is Ada’s.").waitFor();
+  for (const name of ["Open it as Eve", "Change one character", "Move it to another conversation", "Say that Eve wrote it"]) {
+    await page.getByRole("button", { name: "Open it as Bob" }).click();
+    await answer.getByText("It opens").waitFor();
+    await page.getByRole("button", { name }).click();
+    await answer.getByText("It does not open.").waitFor();
+  }
+  await page.getByLabel("Change one letter").fill("Bob’s public kez");
+  const count = Number((await page.getByText(/of 256 bits changed/).innerText()).match(/^\d+/)[0]);
+  assert.ok(count > 80 && count < 176, `${count} bits`);
+  await page.getByRole("button", { name: "Somebody has your password" }).click();
+  await page.getByText("they need your 12 words").waitFor();
+  await page.context().close();
 });
 
 await test("disappearing messages", async () => {
@@ -498,7 +615,7 @@ await test("look, theme and language are remembered, and no page scrolls sideway
     }
   }
   const visitor = await blank("visitor", { viewport: { width: 320, height: 700 }, locale: "fr-FR" });
-  for (const path of ["/", "/login", "/signup", "/forgot", "/error", "/nowhere"]) {
+  for (const path of ["/", "/security", "/login", "/signup", "/forgot", "/error", "/nowhere"]) {
     if (path === "/nowhere") expected++;
     await visitor.goto(`${SITE}${path}`);
     const overflow = await visitor.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

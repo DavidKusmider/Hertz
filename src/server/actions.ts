@@ -4,7 +4,7 @@ import type { Text } from "@/i18n";
 import type { DeviceSession, MessageRow } from "@/types";
 import { createClient } from "@/utils/supabase/server";
 import { getAccount } from "./account";
-import { getMessage, rows } from "./data";
+import { announce, getMessage, rows } from "./data";
 import { isId } from "./files";
 import { live } from "./live";
 
@@ -117,7 +117,18 @@ export async function addMember(groupId: string, person: string): Promise<Result
   return { error: null };
 }
 
-/** The creator removes somebody, or a member leaves. */
+/** Only the owner names co-admins. */
+export async function setAdmin(groupId: string, person: string, enabled: boolean): Promise<Result> {
+  const me = await session();
+  if (!me) return EXPIRED;
+  if (!isId(groupId) || !isId(person) || typeof enabled !== "boolean") return FAILED;
+  const { error } = await me.db.rpc("set_admin", { gid: groupId, person, enabled });
+  if (failed("setAdmin", error)) return FAILED;
+  live.changed(await membersOf(me.db, groupId));
+  return { error: null };
+}
+
+/** An admin removes somebody, or a member leaves. */
 export async function removeMember(groupId: string, person: string): Promise<Result> {
   const me = await session();
   if (!me) return EXPIRED;
@@ -159,6 +170,7 @@ export async function askFriend(person: string): Promise<Result<{ accepted: bool
   const { data, error } = await me.db.from("user_relation").insert({ id_other_user: person }).select("state_relation").single();
   if (error?.message.includes("user_relation_pair_key")) return { error: "There is already a request between you two." };
   if (failed("askFriend", error)) return FAILED;
+  if (data!.state_relation === 1) live.friends(me.user.id, person, true);
   live.changed([me.user.id, person]);
   return { error: null, accepted: data!.state_relation === 1 };
 }
@@ -170,6 +182,7 @@ export async function acceptFriend(person: string): Promise<Result> {
   const { data, error } = await me.db.from("user_relation").update({ state_relation: 1 })
     .eq("id_user", person).eq("id_other_user", me.user.id).select("id_user");
   if (failed("acceptFriend", error) || !data?.length) return FAILED;
+  live.friends(me.user.id, person, true);
   live.changed([me.user.id, person]);
   return { error: null };
 }
@@ -182,15 +195,31 @@ export async function removeFriend(person: string): Promise<Result> {
   const { error } = await me.db.from("user_relation").delete()
     .or(`and(id_user.eq.${me.user.id},id_other_user.eq.${person}),and(id_user.eq.${person},id_other_user.eq.${me.user.id})`);
   if (failed("removeFriend", error)) return FAILED;
+  live.friends(me.user.id, person, false);
   live.changed([me.user.id, person]);
   return { error: null };
 }
 
-export async function readNotifications(): Promise<Result> {
+/** One notification, or all of them. */
+export async function readNotifications(id?: number): Promise<Result> {
   const me = await session();
   if (!me) return EXPIRED;
-  const { error } = await me.db.from("notification").update({ read_at: new Date().toISOString() }).is("read_at", null);
+  if (id !== undefined && !Number.isSafeInteger(id)) return FAILED;
+  const update = me.db.from("notification").update({ read_at: new Date().toISOString() }).is("read_at", null);
+  const { error } = await (id === undefined ? update : update.eq("id", id));
   if (failed("readNotifications", error)) return FAILED;
+  live.changed([me.user.id]);
+  return { error: null };
+}
+
+/** One notification, or all those already read. A friend request stays until it has an answer. */
+export async function clearNotifications(id?: number): Promise<Result> {
+  const me = await session();
+  if (!me) return EXPIRED;
+  if (id !== undefined && !Number.isSafeInteger(id)) return FAILED;
+  const removal = me.db.from("notification").delete().eq("id_user", me.user.id).neq("kind", "friend_request");
+  const { error } = await (id === undefined ? removal.not("read_at", "is", null) : removal.eq("id", id));
+  if (failed("clearNotifications", error)) return FAILED;
   live.changed([me.user.id]);
   return { error: null };
 }
@@ -202,6 +231,7 @@ export async function saveIdentityKey(publicKey: string, backup: string): Promis
   if (!me) return EXPIRED;
   const { error } = await me.db.rpc("save_identity", { new_key: publicKey, new_backup: backup });
   if (failed("saveIdentityKey", error)) return FAILED;
+  await announce(me.user.id); // the first key: this person can now be found and written to
   const groups = rows<{ members: string[] }>("conversations", await me.db.rpc("my_conversations"));
   live.changed(Array.from(new Set([me.user.id, ...groups.flatMap((group) => group.members)])));
   return { error: null };
@@ -215,6 +245,7 @@ export async function rename(name: string): Promise<Result> {
   const { error } = await me.db.from("users").update({ user_pseudo: pseudo }).eq("id", me.user.id);
   if (error?.message.includes("users_pseudo_key")) return { error: "This name is already taken." };
   if (failed("rename", error)) return FAILED;
+  await announce(me.user.id);
   live.changed([me.user.id]);
   return { error: null };
 }
@@ -256,6 +287,7 @@ export async function deleteAccount(): Promise<Result> {
   const { error } = await me.db.rpc("delete_my_account");
   if (failed("deleteAccount", error)) return FAILED;
   live.signOut([`u:${me.user.id}`]);
+  live.personGone(me.user.id);
   live.changed(Array.from(new Set(groups.flatMap((group) => group.members))).filter((id) => id !== me.user.id));
   await me.db.auth.signOut({ scope: "local" });
   return { error: null };

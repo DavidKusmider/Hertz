@@ -10,7 +10,7 @@ import PersonPicker from '@/app/components/ui/PersonPicker';
 import { signalOf } from '@/crypto/envelope';
 import type { Text } from '@/i18n';
 import { useT } from '@/i18n/client';
-import { addMember, deleteGroup, removeMember, setTimer } from '@/server/actions';
+import { addMember, deleteGroup, removeMember, setAdmin, setTimer } from '@/server/actions';
 import type { Conversation, Person } from "@/types";
 
 const TIMERS: [number | null, Text][] = [[null, "Never"], [3600, "After 1 hour"], [86400, "After 1 day"], [604800, "After 1 week"], [2592000, "After 30 days"]];
@@ -23,9 +23,13 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
   const [next, setNext] = useState<"add" | "leave" | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const { id, is_direct, members } = conversation;
-  const isCreator = conversation.creator === me.id && !is_direct;
-  const all = members.map(person).filter((one): one is Person => !!one);
+  const { id, is_direct, members, admins, creator } = conversation;
+  const isCreator = creator === me.id && !is_direct;
+  const isAdmin = isCreator || (!is_direct && admins.includes(me.id));
+  // The same rule as can_remove() in the database.
+  const canRemove = (person: string) => person !== me.id && person !== creator && (isCreator || (isAdmin && !admins.includes(person)));
+  const rank = (one: Person) => (one.id === creator ? 0 : admins.includes(one.id) ? 1 : 2);
+  const all = members.map(person).filter((one): one is Person => !!one).sort((a, b) => (is_direct ? 0 : rank(a) - rank(b)));
   const candidates = people.filter((one) => !members.includes(one.id)
     && relations.some((link) => link.state_relation === 1 && [link.id_user, link.id_other_user].includes(one.id)));
 
@@ -50,20 +54,36 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
         <p className="text-sm text-muted">{t("Each member has a signal, drawn from their key. If it changes, their key has changed.")}</p>
         <ul className="my-4 divide-y divide-line">
           {all.map((member) => (
-            <li key={member.id} className="flex items-center gap-3 py-3">
+            <li key={member.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
               <Avatar user={member} />
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{member.user_pseudo}</p>
+                <p className="flex items-center gap-2 font-semibold">
+                  <span className="truncate">{member.user_pseudo}</span>
+                  {!is_direct && (member.id === creator || admins.includes(member.id)) && (
+                    <span key={member.id === creator ? "owner" : "admin"} className="pop shrink-0 rounded-control bg-raised px-2 py-0.5 text-xs">{t(member.id === creator ? "Owner" : "Co-admin")}</span>
+                  )}
+                </p>
                 <SignalCode signal={signalOf(member.public_key)} />
               </div>
-              {isCreator && member.id !== me.id ? (
-                <button type="button" aria-label={t("Remove {name}", { name: member.user_pseudo })} disabled={isLoading} className="btn btn-quiet !px-2 !text-needle"
-                  onClick={() => work(() => run(removeMember(id, member.id)))}>{t("Remove")}</button>
-              ) : <KeyWave signal={signalOf(member.public_key)} className="h-8 w-20 text-signal" />}
+              <KeyWave signal={signalOf(member.public_key)} className="h-8 w-20 text-signal" />
+              {canRemove(member.id) && (
+                <div className="flex w-full justify-end">
+                  {isCreator && (
+                    <button type="button" disabled={isLoading} className="btn btn-quiet !px-2 !text-signal"
+                      aria-label={t(admins.includes(member.id) ? "Take back the role of {name}" : "Make co-admin: {name}", { name: member.user_pseudo })}
+                      onClick={() => work(() => run(setAdmin(id, member.id, !admins.includes(member.id))))}>
+                      {t(admins.includes(member.id) ? "Take back the role" : "Make co-admin")}
+                    </button>
+                  )}
+                  <button type="button" aria-label={t("Remove {name}", { name: member.user_pseudo })} disabled={isLoading} className="btn btn-quiet !px-2 !text-needle"
+                    onClick={() => work(() => run(removeMember(id, member.id)))}>{t("Remove")}</button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
-        {isCreator && <button type="button" className="btn btn-main mb-6 self-start" onClick={() => goTo("add")}>{t("Add a member")}</button>}
+        {isCreator && members.length > 1 && <p className="mb-4 text-sm text-muted">{t("Co-admins can add and remove members. Only you can name them or delete the group.")}</p>}
+        {isAdmin && <button type="button" className="btn btn-main mb-6 self-start" onClick={() => goTo("add")}>{t("Add a member")}</button>}
         <div className="mb-6">
           <label htmlFor="timer" className="mb-1.5 block text-sm font-semibold">{t("New messages disappear")}</label>
           <select id="timer" className="field" disabled={isLoading} value={conversation.ttl ?? ""}

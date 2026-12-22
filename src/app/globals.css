@@ -1,4 +1,5 @@
 @import "./theme.css";
+@import "./motion.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -31,6 +32,7 @@ body {
     font-weight: 750;
     letter-spacing: -0.01em;
     line-height: 1.1;
+    overflow-wrap: anywhere;
   }
 
   .btn {
@@ -103,6 +105,26 @@ body {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.switch {
+  flex-shrink: 0;
+  width: 56px;
+  height: 32px;
+  padding: 3px;
+  border: 1px solid var(--muted);
+  border-radius: calc(var(--radius-control) + 4px);
+  background: var(--page);
+  transition: background var(--quick);
+}
+.switch span {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-control);
+  background: var(--muted);
+  transition: translate 260ms var(--ease), background var(--quick);
+}
+.switch[aria-checked="true"] { background: var(--signal); border-color: var(--signal); }
+.switch[aria-checked="true"] span { translate: 24px 0; background: var(--on-signal); }
 .message-more { opacity: 0; }
 .group:hover .message-more, .message-more:focus-visible { opacity: 1; }
 @media (hover: none) { .message-more { opacity: 0.7; } }
@@ -173,16 +195,7 @@ body {
 @media (prefers-color-scheme: dark) { [data-look="ultraviolet"]:not([data-theme="light"]) .wave-canvas { color: var(--signal); } }
 [data-look="ultraviolet"][data-theme="dark"] .wave-canvas { color: var(--signal); }
 
-/* The line runs behind the sign-in panel. */
-.auth-line::before {
-  content: "";
-  position: absolute;
-  inset: 50% -400px auto 0;
-  height: 220px;
-  translate: 0 -50%;
-  background: var(--ink);
-  opacity: 0.9;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 220' width='400' height='220'%3E%3Cpath d='M0 110C25 110 25 20 50 20s25 180 50 180 25-150 50-150 25 120 50 120 25-160 50-160 25 190 50 190 25-140 50-140 25 50 50 50' fill='none' stroke='%23000' stroke-width='4'/%3E%3C/svg%3E") 0 50% / 400px 220px repeat-x;
-  animation: along 9s linear infinite;
-}
-@keyframes along { to { transform: translateX(-400px); } }
+.question summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 0; font-weight: 600; cursor: pointer; }
+.question summary::-webkit-details-marker { display: none; }
+.question summary::after { content: ""; flex-shrink: 0; width: 10px; height: 10px; margin-right: 6px; border: solid var(--signal); border-width: 0 3px 3px 0; rotate: 45deg; transition: rotate 240ms var(--ease); }
+.question[open] summary::after { rotate: 225deg; }

@@ -1,0 +1,143 @@
+/* Movement. Every effect answers an event, and each look has its own version:
+   ultraviolet glows, phosphor steps like a screen, riso slips like a print,
+   dusk rises slowly. People who ask for less movement get none (globals.css). */
+
+/* ------------------------------------------------------------------- Logo */
+.logo { overflow: visible; flex-shrink: 0; filter: var(--wave-filter); }
+.logo path { fill: none; stroke: currentColor; stroke-linecap: round; }
+.logo .logo-post { stroke-width: 9; animation: post-up 500ms var(--ease) both; transform-origin: 50% 55px; }
+.logo .logo-post:last-child { animation-delay: 120ms; }
+.logo .logo-wave { stroke: var(--logo-wave, var(--signal)); stroke-width: 5.5; animation: logo-travel 2.4s linear infinite; }
+.logo-line, .logo-bars, .logo-dot { animation: logo-in 700ms 350ms var(--ease) both; transform-origin: 50% 50%; }
+.logo-line { transition: scale 400ms var(--ease); transform-box: view-box; transform-origin: 21px 32px; }
+:is(a, button, .logo-stage):hover .logo-line { scale: 1 1.3; }
+.logo-bars, .logo-echo, .logo-dot { display: none; }
+.logo-dot { fill: var(--ink); }
+@keyframes post-up { from { transform: scaleY(0); } }
+@keyframes logo-in { from { opacity: 0; transform: scaleY(0); } }
+@keyframes logo-travel { to { transform: translateX(42px); } }
+
+[data-look="phosphor"] .logo-wave { opacity: 0.45; }
+[data-look="phosphor"] .logo-dot { display: inline; animation: logo-dot 2.4s infinite; }
+@keyframes logo-dot {
+  0%, 100% { transform: translateY(0); animation-timing-function: ease-out; }
+  25% { transform: translateY(9px); animation-timing-function: ease-in; }
+  50% { transform: translateY(0); animation-timing-function: ease-out; }
+  75% { transform: translateY(-9px); animation-timing-function: ease-in; }
+}
+[data-look="riso"] .logo-line { display: none; }
+[data-look="riso"] .logo-bars { display: inline; }
+.logo .logo-bars path {
+  stroke: var(--logo-wave, var(--signal));
+  stroke-width: 4.5;
+  transform-origin: 50% 32px;
+  animation: logo-bar 1.2s calc(var(--i) * -170ms) steps(6) infinite alternate;
+}
+@keyframes logo-bar { from { transform: scaleY(0.2); } to { transform: scaleY(1.35); } }
+[data-look="dusk"] .logo-echo { display: inline; opacity: 0.35; stroke-width: 3; animation-duration: 3.6s; }
+[data-look="dusk"] .logo-echo:first-child { opacity: 0.55; animation-duration: 4.8s; animation-direction: reverse; }
+
+/* ----------------------------------------------------------------- Typing */
+.typing-dots { display: inline-flex; align-items: center; gap: 5px; height: 1em; vertical-align: -0.1em; }
+.typing-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--signal); animation: dot-bounce 1.1s infinite; }
+.typing-dots i:nth-child(2) { animation-delay: 140ms; }
+.typing-dots i:nth-child(3) { animation-delay: 280ms; }
+@keyframes dot-bounce {
+  0%, 60%, 100% { transform: none; box-shadow: none; opacity: 0.55; }
+  30% { transform: translateY(-6px); box-shadow: 0 0 10px var(--signal); opacity: 1; }
+}
+[data-look="phosphor"] .typing-dots i { border-radius: 0; animation: dot-step 1.05s steps(1) infinite; }
+[data-look="phosphor"] .typing-dots i:nth-child(2) { animation-delay: 350ms; }
+[data-look="phosphor"] .typing-dots i:nth-child(3) { animation-delay: 700ms; }
+@keyframes dot-step { 0% { opacity: 1; box-shadow: 0 0 8px var(--signal); } 34%, 100% { opacity: 0.25; } }
+[data-look="riso"] .typing-dots i { animation-name: dot-print; }
+@keyframes dot-print {
+  0%, 60%, 100% { transform: none; box-shadow: 2px 2px 0 var(--second-ink); }
+  30% { transform: scaleY(2.1); box-shadow: 3px 1px 0 var(--second-ink); }
+}
+[data-look="dusk"] .typing-dots i { animation: dot-echo 1.6s ease-in-out infinite; }
+[data-look="dusk"] .typing-dots i:nth-child(2) { animation-delay: 220ms; }
+[data-look="dusk"] .typing-dots i:nth-child(3) { animation-delay: 440ms; }
+@keyframes dot-echo {
+  0%, 100% { transform: scale(0.75); box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal) 60%, transparent); }
+  45% { transform: scale(1.05); }
+  80% { box-shadow: 0 0 0 7px transparent; }
+}
+.writing { animation: grow-in 220ms var(--ease) both; transform-origin: 0 100%; }
+@keyframes grow-in { from { transform: scale(0.6); opacity: 0; } }
+
+/* --------------------------------------------------------------- Messages */
+.decrypted { position: relative; }
+.decrypted[data-noise] { color: transparent; }
+.decrypted[data-noise]::after { content: attr(data-noise); content: attr(data-noise) / ""; position: absolute; inset: 0; overflow: hidden; color: var(--ink); }
+
+.reaction { animation: pop 380ms var(--ease) both; }
+.pop { animation: pop 380ms var(--ease) both; }
+@keyframes pop {
+  from { transform: scale(0.3); opacity: 0; }
+  55% { transform: scale(1.22); opacity: 1; }
+}
+[data-look="phosphor"] :is(.pop, .reaction) { animation-name: blink-in; animation-timing-function: steps(1); }
+@keyframes blink-in { 0%, 40%, 80% { opacity: 0; } 20%, 60%, 100% { opacity: 1; } }
+
+.emoji-btn { transition: transform 200ms var(--ease), background var(--quick); }
+.emoji-btn:hover { transform: translateY(-4px) scale(1.25) rotate(-6deg); }
+.unfold { animation: unfold 200ms var(--ease) both; transform-origin: 50% 0; }
+@keyframes unfold { from { transform: scaleY(0.6); opacity: 0; } }
+
+.send-btn { overflow: hidden; }
+.send-btn svg { transition: transform 200ms var(--ease); }
+.send-btn:hover:not(:disabled) svg { transform: translate(2px, -2px); }
+.send-btn.is-sending svg { animation: fly 520ms var(--ease) both; }
+@keyframes fly {
+  45% { transform: translate(34px, -34px); }
+  46% { transform: translate(-34px, 34px); }
+}
+
+/* -------------------------------------------------------------------- App */
+.page-in { animation: page-in 260ms var(--ease); }
+@keyframes page-in { from { opacity: 0; } }
+[data-look="phosphor"] .page-in { animation: screen-on 240ms ease-out; }
+@keyframes screen-on { from { clip-path: inset(49% 0 49% 0); filter: brightness(1.8); } to { clip-path: inset(0); } }
+[data-look="riso"] .page-in { animation: slip 220ms var(--ease); }
+@keyframes slip { from { transform: translate(-8px, -5px); } }
+[data-look="dusk"] .page-in { animation: rise-in 420ms var(--ease); }
+@keyframes rise-in { from { transform: translateY(18px); opacity: 0; } }
+
+a[aria-current="page"] .nav-icon { animation: tuned 460ms var(--ease); }
+@keyframes tuned {
+  25% { transform: scale(0.8, 1.25); }
+  55% { transform: scale(1.2, 0.85); }
+}
+.lively .avatar svg { transition: transform 300ms var(--ease); }
+.lively:hover .avatar svg { transform: scaleY(1.25) translateX(6%); }
+/* A line that was not there a moment ago */
+.arrive { animation: arrive 1.8s var(--ease); }
+@keyframes arrive { from { background: var(--sky-bubble); transform: translateX(-14px); opacity: 0; } 20% { transform: none; opacity: 1; } }
+
+.quiet-line { stroke-dasharray: 100; animation: draw-line 900ms var(--ease) both; }
+@keyframes draw-line { from { stroke-dashoffset: 100; } }
+
+/* ---------------------------------------- A new look, or day and night */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: 620ms var(--ease) both; animation-name: iris; mix-blend-mode: normal; }
+@keyframes iris { from { clip-path: circle(0 at var(--from-x) var(--from-y)); } to { clip-path: circle(150vmax at var(--from-x) var(--from-y)); } }
+[data-look="phosphor"]::view-transition-new(root) { animation-name: sweep; animation-timing-function: linear; }
+@keyframes sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+[data-look="riso"]::view-transition-new(root) { animation-name: sheet; animation-duration: 460ms; }
+@keyframes sheet { from { transform: translate(100%, 12%) rotate(5deg); } to { transform: none; } }
+[data-look="dusk"]::view-transition-new(root) { animation-name: dusk-falls; animation-duration: 800ms; }
+@keyframes dusk-falls { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
+/* ---------------------------------------------------------------- Sign-in */
+.meter { display: flex; align-items: center; gap: 4px; height: 26px; }
+.meter i {
+  flex: 1;
+  height: calc(6px + var(--h) * 20px);
+  border-radius: 2px;
+  background: var(--raised);
+  transition: background var(--quick), transform 260ms var(--ease);
+  transform: scaleY(0.35);
+}
+.meter i.on { background: var(--signal); transform: none; }

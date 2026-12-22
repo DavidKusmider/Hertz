@@ -25,7 +25,7 @@ const ChatRoom: React.FC<{ groupId: string, focusId?: number }> = ({ groupId, fo
   const t = useT();
   const router = useRouter();
   const run = useAction();
-  const { conversations, identity, me, read, recipients, socket } = useHertz();
+  const { conversations, identity, me, read, recipients, socket, typing } = useHertz();
   const conversation = conversations.find(({ id }) => id === groupId);
   const [rows, setRows] = useState<Map<number, MessageRow> | null>(null);
   const [messages, setMessages] = useState<ReadableMessage[] | null>(null);
@@ -152,6 +152,7 @@ const ChatRoom: React.FC<{ groupId: string, focusId?: number }> = ({ groupId, fo
           messages={visible}
           live={live.current}
           focusId={focusId}
+          writers={typing[groupId] ?? []}
           onEarlier={hasMore ? async () => {
             const page = await fetchPage(groupId, visible[0]?.id).catch(() => []);
             merge(page);

@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useHertz } from "@/app/components/shell/HertzProvider";
 import { useLang, useT } from "@/i18n/client";
+import { plain } from "@/utils/text";
 import type { MessageRow, ReadableMessage } from "@/types";
-
-/** Ignores case and accents. */
-const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 /** A few words around the match. */
 function excerpt(text: string, words: string) {

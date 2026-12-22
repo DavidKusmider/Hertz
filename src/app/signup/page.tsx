@@ -15,7 +15,7 @@ export default async function Page() {
   if (status !== "none") redirect("/conversations");
   const t = getT();
   return (
-    <AuthPage title={t("Create an account")}>
+    <AuthPage title={t("Create an account")} story="signup">
       <AuthForm kind="signup" action={signUp} submit="Create my account" />
       <Providers />
       <p className="mt-6 text-center text-sm">{t("Already have an account?")} <Link href="/login" className="font-semibold underline underline-offset-4">{t("Sign in")}</Link></p>

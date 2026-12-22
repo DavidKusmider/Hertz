@@ -62,7 +62,7 @@ app.prepare().then(() => {
       socket.data = {
         id: user.id,
         rooms: [`u:${user.id}`, `s:${session}`, ...groups.map((group) => `g:${group.id}`)],
-        friends: relations.flatMap((r) => [r.id_user, r.id_other_user]).filter((id) => id !== user.id).map((id) => `u:${id}`),
+        friends: new Set(relations.flatMap((r) => [r.id_user, r.id_other_user]).filter((id) => id !== user.id).map((id) => `u:${id}`)),
       };
       done();
     } catch {

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from "next/link";
 import { useState } from "react";
 import { cleanPhrase, createIdentity, isPhrase, newPhrase, restoreIdentity } from "@/crypto/identity";
 import { saveIdentity } from "@/crypto/deviceStore";
@@ -46,7 +47,8 @@ const NewKey: React.FC<{ replaces: boolean, onBack: () => void }> = ({ replaces,
   return (
     <form onSubmit={create} className="flex flex-col gap-5">
       <h1 className="display text-3xl">{t("Write down these 12 words")}</h1>
-      <p>{t("Your messages are encrypted with a key that only exists in this browser. These words are the only way to read them on another device. Nobody can send them to you again.")}</p>
+      <p>{t("Your messages are encrypted with a key that only exists in this browser. These words are the only way to read them on another device. Nobody can send them to you again.")}{" "}
+        <Link href="/security#words" target="_blank" className="font-semibold underline underline-offset-4">{t("See how it works")}</Link></p>
       <ol className="grid grid-cols-2 gap-x-6 gap-y-2 rounded-panel bg-surface p-5 sm:grid-cols-3" data-testid="phrase" translate="no">
         {phrase.split(" ").map((word, index) => (
           <li key={index} className="flex gap-2"><span className="w-6 text-right tabular-nums text-muted">{index + 1}</span><strong>{word}</strong></li>

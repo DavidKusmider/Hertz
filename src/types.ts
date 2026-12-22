@@ -20,6 +20,8 @@ export type Conversation = {
   /** Seconds before a new message disappears. */
   ttl: number | null;
   members: string[];
+  /** Co-admins. The creator is not in this list. */
+  admins: string[];
   unread: number;
   last_read: number;
   last_id: number | null;
@@ -32,7 +34,7 @@ export type Notification = {
   id: number;
   id_actor: string;
   id_group: string | null;
-  kind: "friend_request" | "friend_accepted" | "group_added";
+  kind: "friend_request" | "friend_accepted" | "group_added" | "admin_added";
   created_at: string;
   read_at: string | null;
 };

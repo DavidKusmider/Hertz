@@ -77,9 +77,9 @@ const Form: React.FC<FormProps> = ({ draft, onCancelDraft, onSend, onTyping, typ
       }}
       className="border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6"
     >
-      <p aria-live="polite" className={names ? "typing-line mb-1.5 text-sm text-muted" : "sr-only"}>{names && t("{names} is typing…", { names })}</p>
+      <p aria-live="polite" className="sr-only">{names && t("{names} is typing…", { names })}</p>
       {draft.mode !== "new" && (
-        <div className="mb-2 flex items-center gap-2 border-l-4 border-signal pl-3">
+        <div className="unfold mb-2 flex items-center gap-2 border-l-4 border-signal pl-3">
           <p className="min-w-0 flex-1 text-sm">
             <span className="block font-semibold">{draft.mode === "edit" ? t("Edit message") : t("Reply to {name}", { name: hertz.person(draft.message.id_user)?.user_pseudo ?? "" })}</span>
             <span className="block truncate text-muted">{draft.message.body.text || draft.message.body.file?.name}</span>
@@ -88,7 +88,7 @@ const Form: React.FC<FormProps> = ({ draft, onCancelDraft, onSend, onTyping, typ
         </div>
       )}
       {file && (
-        <div className="mb-2 flex items-center gap-2 rounded-control bg-page pl-3">
+        <div className="unfold mb-2 flex items-center gap-2 rounded-control bg-page pl-3">
           <p className="min-w-0 flex-1 truncate text-sm"><strong>{file.name}</strong> {sizeOf(file.size)}</p>
           <button type="button" aria-label={t("Remove the file")} className="icon-btn" onClick={() => setFile(null)}><HiXMark size={22} aria-hidden="true" /></button>
         </div>
@@ -136,7 +136,7 @@ const Form: React.FC<FormProps> = ({ draft, onCancelDraft, onSend, onTyping, typ
             className="field col-start-1 row-start-1 resize-none overflow-hidden !rounded-bubble !border-transparent !bg-page !px-4 -outline-offset-2 focus-visible:!-outline-offset-2"
           />
         </div>
-        <button type="submit" aria-label={t("Send")} disabled={isSending || !canSend} className="btn btn-main !w-11 !rounded-full !p-0">
+        <button type="submit" aria-label={t("Send")} disabled={isSending || !canSend} className={`btn btn-main send-btn !w-11 !rounded-full !p-0 ${isSending ? "is-sending" : ""}`}>
           <HiPaperAirplane size={20} aria-hidden="true" />
         </button>
       </div>

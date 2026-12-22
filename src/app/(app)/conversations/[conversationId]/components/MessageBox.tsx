@@ -5,6 +5,7 @@ import { useState } from "react";
 import { HiArrowUturnLeft, HiClock, HiEllipsisHorizontal, HiPencil, HiTrash } from "react-icons/hi2";
 import FileView from "./FileView";
 import { useHertz } from "@/app/components/shell/HertzProvider";
+import Decrypted from "@/app/components/signal/Decrypted";
 import Avatar from "@/app/components/signal/Avatar";
 import { useT } from "@/i18n/client";
 import type { ReadableMessage } from "@/types";
@@ -79,7 +80,7 @@ const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFoll
                   </a>
                 )}
                 {body.file && <FileView file={body.file} />}
-                {body.text && <p className="whitespace-pre-wrap break-words">{body.text}</p>}
+                {body.text && <Decrypted text={body.text} isLive={isLive} />}
               </div>
               <button type="button" aria-label={t("Message options")} aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}
                 className={clsx("icon-btn message-more !h-8 !w-8", isOpen && "!opacity-100")}>
@@ -101,7 +102,7 @@ const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFoll
                   return (
                     <li key={emoji}>
                       <button type="button" aria-pressed={isMine} title={names.join(", ")} onClick={() => onReact(message, emoji)}
-                        className={clsx("flex items-center gap-1 rounded-full border bg-surface px-2.5 py-0.5 text-sm", isMine ? "border-signal" : "border-line")}>
+                        className={clsx("reaction flex items-center gap-1 rounded-full border bg-surface px-2.5 py-0.5 text-sm", isMine ? "border-signal" : "border-line")}>
                         {emoji} <span className="tabular-nums">{names.length}</span><span className="sr-only"> {names.join(", ")}</span>
                       </button>
                     </li>
@@ -110,9 +111,9 @@ const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFoll
               </ul>
             )}
             {isOpen && (
-              <div className="mt-1 flex flex-wrap items-center rounded-panel bg-raised p-1" role="group" aria-label={t("Message options")}>
+              <div className="unfold mt-1 flex flex-wrap items-center rounded-panel bg-raised p-1" role="group" aria-label={t("Message options")}>
                 {EMOJIS.map((emoji) => (
-                  <button key={emoji} type="button" aria-label={t("React with {emoji}", { emoji })} className="icon-btn !h-10 !w-9 text-lg hover:!bg-surface" onClick={close(() => onReact(message, emoji))}>{emoji}</button>
+                  <button key={emoji} type="button" aria-label={t("React with {emoji}", { emoji })} className="icon-btn emoji-btn !h-10 !w-9 text-lg hover:!bg-surface" onClick={close(() => onReact(message, emoji))}>{emoji}</button>
                 ))}
                 <button type="button" className="btn btn-quiet !min-h-10 !px-2.5" onClick={close(() => onReply(message))}><HiArrowUturnLeft aria-hidden="true" />{t("Reply")}</button>
                 {isOwn && <button type="button" className="btn btn-quiet !min-h-10 !px-2.5" onClick={close(() => onEdit(message))}><HiPencil aria-hidden="true" />{t("Edit")}</button>}

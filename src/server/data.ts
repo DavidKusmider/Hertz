@@ -1,7 +1,7 @@
 import { createClient } from "@/utils/supabase/server";
 import type { Conversation, MessageRow, Notification, Person, Relation, Snapshot } from "@/types";
 import { getAccount } from "./account";
-import { isOnline } from "./live";
+import { isOnline, live } from "./live";
 
 type Answer = { data: any; error: { message: string } | null };
 /** The rows of an answer. A failure is logged, never hidden. */
@@ -18,7 +18,7 @@ export async function getSnapshot(): Promise<Snapshot | null> {
   if (!user || status !== "ok") return null;
   const db = createClient();
   const [people, relations, conversations, notifications, backup] = await Promise.all([
-    db.from("users").select("id, user_pseudo, user_profile_picture, public_key, is_demo").order("user_pseudo"),
+    db.from("users").select(PERSON_FIELDS).order("user_pseudo"),
     db.from("user_relation").select("id_user, id_other_user, state_relation").order("created_at"),
     db.rpc("my_conversations"),
     db.from("notification").select("id, id_actor, id_group, kind, created_at, read_at").order("id", { ascending: false }).limit(50),
@@ -45,6 +45,14 @@ export async function getSnapshot(): Promise<Snapshot | null> {
     notifications: rows<Notification>("notifications", notifications),
     online: Array.from(close).filter(isOnline),
   };
+}
+
+const PERSON_FIELDS = "id, user_pseudo, user_profile_picture, public_key, is_demo";
+
+/** Shows the new name, picture or key of a person to everybody. */
+export async function announce(id: string) {
+  const [person] = rows<Person>("person", await createClient().from("users").select(PERSON_FIELDS).eq("id", id));
+  if (person?.public_key) live.person(person);
 }
 
 export async function getMessage(id: number): Promise<MessageRow | null> {

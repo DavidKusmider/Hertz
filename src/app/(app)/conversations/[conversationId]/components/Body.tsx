@@ -2,21 +2,26 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import MessageBox, { type MessageActions } from "./MessageBox";
+import { useHertz } from "@/app/components/shell/HertzProvider";
+import Avatar from "@/app/components/signal/Avatar";
+import TypingDots from "@/app/components/ui/TypingDots";
 import EmptyState from "@/app/components/ui/EmptyState";
 import { useLang, useT } from "@/i18n/client";
-import type { ReadableMessage } from "@/types";
+import type { Person, ReadableMessage } from "@/types";
 
 interface BodyProps extends MessageActions {
   messages: ReadableMessage[];
   /** Received while the page was open. */
   live: Set<number>;
   focusId?: number;
+  /** People who are typing now. */
+  writers: string[];
   onEarlier?: () => Promise<void>;
 }
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-const Body: React.FC<BodyProps> = ({ messages, live, focusId, onEarlier, ...actions }) => {
+const Body: React.FC<BodyProps> = ({ messages, live, focusId, writers, onEarlier, ...actions }) => {
   const t = useT();
   const lang = useLang() === "fr" ? "fr-FR" : "en-GB";
   const log = useRef<HTMLDivElement>(null);
@@ -33,7 +38,7 @@ const Body: React.FC<BodyProps> = ({ messages, live, focusId, onEarlier, ...acti
   useLayoutEffect(() => {
     const element = log.current;
     if (element && wasAtBottom.current && !focusId) element.scrollTop = element.scrollHeight;
-  }, [lastId, focusId, messages]);
+  }, [lastId, focusId, messages, writers.length]);
   // Older messages appear above without moving the text on screen.
   useLayoutEffect(() => {
     if (log.current && heightBefore.current !== null) log.current.scrollTop += log.current.scrollHeight - heightBefore.current;
@@ -41,7 +46,12 @@ const Body: React.FC<BodyProps> = ({ messages, live, focusId, onEarlier, ...acti
   }, [firstId]);
 
   if (messages.length === 0) {
-    return <EmptyState title={t("The line is open")}>{t("Write the first message. It is encrypted before it leaves your browser.")}</EmptyState>;
+    return (
+      <>
+        <EmptyState title={t("The line is open")}>{t("Write the first message. It is encrypted before it leaves your browser.")}</EmptyState>
+        <Writers ids={writers} />
+      </>
+    );
   }
 
   const time = new Intl.DateTimeFormat(lang, { timeStyle: 'short' });
@@ -85,9 +95,28 @@ const Body: React.FC<BodyProps> = ({ messages, live, focusId, onEarlier, ...acti
           </div>
         );
       })}
-      <div className="pt-4" />
+      <Writers ids={writers} />
     </div>
   );
 }
+
+/** Always as tall as one bubble, so the messages do not jump. */
+const Writers: React.FC<{ ids: string[] }> = ({ ids }) => {
+  const { person } = useHertz();
+  const people = ids.map(person).filter((one): one is Person => !!one);
+  return (
+    <div className="flex h-14 shrink-0 items-center gap-2.5 px-0 pt-2" aria-hidden="true">
+      {people.length > 0 && (
+        <>
+          <span className="flex -space-x-3">{people.slice(0, 3).map((one) => <Avatar key={one.id} user={one} className="h-9 w-9" />)}</span>
+          <span className="bubble writing flex h-10 items-center gap-3 rounded-bubble rounded-tl-md bg-surface px-4">
+            <TypingDots />
+            {people.length > 1 && <span className="text-sm text-muted">{people.map((one) => one.user_pseudo).join(", ")}</span>}
+          </span>
+        </>
+      )}
+    </div>
+  );
+};
 
 export default Body;
