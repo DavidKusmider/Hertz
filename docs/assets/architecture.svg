@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 644" width="1220" height="644" role="img" aria-label="Two browsers hold the private keys. Between them a Caddy proxy, the Next.js application, PostgreSQL, the files and the mail server only carry encrypted messages.">
+<style>
+.title { font: 700 18px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.text { font: 500 14.5px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.small { font: 600 12px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.code { font: 600 13px ui-monospace, 'SFMono-Regular', Consolas, monospace; }
+@keyframes go { 0% { offset-distance: 0%; opacity: 0; } 12% { offset-distance: 12%; opacity: 1; } 88% { offset-distance: 88%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@keyframes back { 0% { offset-distance: 100%; opacity: 0; } 12% { offset-distance: 88%; opacity: 1; } 88% { offset-distance: 12%; opacity: 1; } 100% { offset-distance: 0%; opacity: 0; } }
+.key { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.wave { animation: slide 1.6s linear infinite; }
+@keyframes slide { from { transform: translateX(-60px); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .dot { display: none; } .key, .wave { animation: none; } }
+</style>
+<rect width="1220" height="644" rx="24" fill="#140922"/>
+<path d="M300 165 C380 165 380 270 450 270" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M300 165 C380 165 380 270 450 270'); animation: go 2.6s linear 0.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M300 165 C380 165 380 270 450 270'); animation: back 2.6s linear 1.3s infinite backwards"/>
+<path d="M300 420 C380 420 380 310 450 310" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M300 420 C380 420 380 310 450 310'); animation: go 2.6s linear 0.7s infinite backwards"/>
+<circle class="dot" r="6" fill="#cdf24e" style="offset-path: path('M300 420 C380 420 380 310 450 310'); animation: back 2.6s linear 2.0s infinite backwards"/>
+<path d="M610 290 H700" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M610 290 H700'); animation: go 1.8s linear 0.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M610 290 H700'); animation: back 1.8s linear 0.9s infinite backwards"/>
+<path d="M890 240 C935 240 935 150 980 150" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M890 240 C935 240 935 150 980 150'); animation: go 2.4s linear 0.0s infinite backwards"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M890 240 C935 240 935 150 980 150'); animation: back 2.4s linear 1.2s infinite backwards"/>
+<path d="M890 290 H980" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M890 290 H980'); animation: go 2.4s linear 0.5s infinite backwards"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M890 290 H980'); animation: back 2.4s linear 1.7s infinite backwards"/>
+<path d="M890 340 C935 340 935 430 980 430" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#cbb0f7" style="offset-path: path('M890 340 C935 340 935 430 980 430'); animation: go 2.8s linear 0.9s infinite backwards"/>
+<path d="M1090 78 V100" fill="none" stroke="#5b3f80" stroke-width="3"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M1090 78 V100'); animation: go 2.0s linear 0.0s infinite backwards"/>
+<path d="M795 380 V540" fill="none" stroke="#5b3f80" stroke-width="3" stroke-dasharray="5 6"/>
+<circle class="dot" r="6" fill="#ff7dab" style="offset-path: path('M795 380 V540'); animation: go 2.6s linear 0.3s infinite backwards"/>
+<rect x="425" y="24" width="771" height="482" rx="24" fill="none" stroke="#5b3f80" stroke-width="2" stroke-dasharray="8 8"/><rect x="449" y="12" width="262" height="25" rx="12" fill="#140922"/><text x="458" y="31" class="code" fill="#b8a5cf">docker compose up: your server</text>
+<rect x="24" y="90" width="276" height="138" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="42" y="122" class="title" fill="#f3ebfc">Ada’s browser</text><text x="42" y="147" class="text" fill="#b8a5cf">writes “See you at eight”</text><text x="42" y="167" class="text" fill="#b8a5cf">AES: a new key each time</text><text x="42" y="187" class="text" fill="#b8a5cf">RSA: one copy per member</text><text x="42" y="207" class="text" fill="#b8a5cf">ECDSA: her signature</text>
+<rect x="24" y="345" width="276" height="138" rx="16" fill="#211235" stroke="#cdf24e" stroke-width="2"/><text x="42" y="377" class="title" fill="#f3ebfc">Bob’s browser</text><text x="42" y="402" class="text" fill="#b8a5cf">his private key never leaves it</text><text x="42" y="422" class="text" fill="#b8a5cf">checks the signature</text><text x="42" y="442" class="text" fill="#b8a5cf">opens the envelope</text><text x="42" y="462" class="text" fill="#b8a5cf">reads “See you at eight”</text>
+<g class="key" fill="none" stroke="#cdf24e" stroke-width="4" stroke-linecap="round" transform="translate(246 108)"><circle cx="8" cy="8" r="7"/><path d="M15 8H36M29 8V16M36 8V14"/></g>
+<g class="key" fill="none" stroke="#cdf24e" stroke-width="4" stroke-linecap="round" transform="translate(246 363)"><circle cx="8" cy="8" r="7"/><path d="M15 8H36M29 8V16M36 8V14"/></g>
+<rect x="450" y="236" width="160" height="108" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="468" y="268" class="title" fill="#f3ebfc">Caddy</text><text x="592" y="267" text-anchor="end" class="code" fill="#cbb0f7">proxy</text><text x="468" y="293" class="text" fill="#b8a5cf">HTTPS and its</text><text x="468" y="313" class="text" fill="#b8a5cf">certificates</text>
+<rect x="700" y="190" width="190" height="190" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="718" y="222" class="title" fill="#f3ebfc">Next.js 16</text><text x="872" y="221" text-anchor="end" class="code" fill="#cbb0f7">app</text><text x="718" y="247" class="text" fill="#b8a5cf">pages, server actions</text><text x="718" y="267" class="text" fill="#b8a5cf">accounts, Argon2id</text><text x="718" y="287" class="text" fill="#b8a5cf">socket.io: live</text><text x="718" y="307" class="text" fill="#b8a5cf"></text><text x="718" y="327" class="text" fill="#b8a5cf">sees only envelopes</text>
+<rect x="980" y="100" width="200" height="100" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="998" y="132" class="title" fill="#f3ebfc">PostgreSQL 17</text><text x="1162" y="131" text-anchor="end" class="code" fill="#cbb0f7">db</text><text x="998" y="157" class="text" fill="#b8a5cf">one rule per table:</text><text x="998" y="177" class="text" fill="#b8a5cf">you see only your rows</text>
+<rect x="980" y="240" width="200" height="100" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="998" y="272" class="title" fill="#f3ebfc">Files</text><text x="1162" y="271" text-anchor="end" class="code" fill="#cbb0f7">volume</text><text x="998" y="297" class="text" fill="#b8a5cf">encrypted photos,</text><text x="998" y="317" class="text" fill="#b8a5cf">voice and documents</text>
+<rect x="980" y="380" width="200" height="100" rx="16" fill="#211235" stroke="#cbb0f7" stroke-width="2"/><text x="998" y="412" class="title" fill="#f3ebfc">Emails</text><text x="1162" y="411" text-anchor="end" class="code" fill="#cbb0f7">mail</text><text x="998" y="437" class="text" fill="#b8a5cf">Mailpit here, or</text><text x="998" y="457" class="text" fill="#b8a5cf">your SMTP server</text>
+<rect x="990" y="40" width="180" height="42" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="1008" y="72" class="title" fill="#f3ebfc">migrate</text>
+<rect x="680" y="540" width="230" height="80" rx="16" fill="#211235" stroke="#ff7dab" stroke-width="2"/><text x="698" y="572" class="title" fill="#f3ebfc">Sign-in, if you want</text><text x="698" y="597" class="text" fill="#b8a5cf">Google, GitHub, and others</text>
+<text x="24" y="40" class="title" fill="#f3ebfc">Only the browsers can read</text><text x="24" y="63" class="text" fill="#b8a5cf">Everything on the way is noise</text>
+<svg x="24" y="268" width="276" height="50" viewBox="0 -25 276 50"><path class="wave" d="M0 0 Q15 -22 30 0 T60 0 T90 0 T120 0 T150 0 T180 0 T210 0 T240 0 T270 0 T300 0 T330 0 T360 0" fill="none" stroke="#cbb0f7" stroke-width="4" stroke-linecap="round"/></svg>
+</svg>

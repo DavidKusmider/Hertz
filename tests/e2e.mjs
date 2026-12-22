@@ -463,7 +463,7 @@ await test("from the messages to the docs and back, on a computer and on a phone
     await alice.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Security docs" }).click();
     await alice.getByRole("heading", { name: "How Hertz keeps a secret" }).waitFor();
     const pages = alice.getByRole("navigation", { name: "Pages of the documentation" });
-    for (const [link, title] of [["In depth", "Inside the encryption"], ["Private keys", "The life of a private key"], ["Protocol and libraries", "The protocol, without curtains"]]) {
+    for (const [link, title] of [["Asymmetric encryption", "Two keys instead of one"], ["HTTPS", "What the padlock of the browser means"], ["Signal and WhatsApp", "How Signal and WhatsApp do it"], ["Hertz in depth", "Inside the encryption"], ["Private keys", "The life of a private key"], ["Protocol and libraries", "The protocol, without curtains"]]) {
       await pages.getByRole("link", { name: link }).click();
       await alice.getByRole("heading", { name: title, level: 1 }).waitFor();
     }
@@ -754,8 +754,7 @@ await test("guessing a password is stopped, and a false address does not help", 
 
 await test("the in-depth security page computes for real", async () => {
   const page = await blank("reader");
-  await page.goto(`${SITE}/security`);
-  await page.getByRole("link", { name: "Go deeper" }).first().click(); // at the top of the page
+  await page.goto(`${SITE}/security/details`);
   await page.getByRole("heading", { name: "Inside the encryption" }).waitFor();
   await page.getByRole("button", { name: "Next step" }).click();
   await page.locator('[aria-current="step"]').getByText("The envelope travels").waitFor();
@@ -763,10 +762,6 @@ await test("the in-depth security page computes for real", async () => {
   assert.equal(await page.getByTestId("pipeline").locator("li").count(), 4);
   await page.getByRole("button", { name: "Change one word" }).click();
   await page.getByText(/The checksum is wrong|bits of the key are different/).waitFor();
-  await page.getByLabel("Ada’s secret number").fill("6");
-  await page.getByLabel("Bob’s secret number").fill("15");
-  const found = await page.getByTestId("exchange").getByText(/^finds/).allInnerTexts();
-  assert.equal(found[0], found[1]);
   await page.getByRole("button", { name: "Copy the whole database" }).click();
   await page.getByText("Stopped at gate 7: Encryption.").waitFor();
   await page.getByLabel(/^Tries per minute/).fill("30");
@@ -774,6 +769,133 @@ await test("the in-depth security page computes for real", async () => {
   const code = (await page.locator("#codes strong").innerText()).replace(" ", "");
   assert.ok([totp("HERTZ2EXAMPLE2SECRET2222")].includes(code) || new Date().getSeconds() % 30 < 2, code);
   await page.context().close();
+});
+
+await test("two keys, HTTPS and the ratchet: the docs compute for real", async () => {
+  const page = await blank("reader");
+  await page.goto(`${SITE}/security`);
+  await page.getByRole("link", { name: "Go deeper" }).first().click(); // at the top of the page
+  await page.locator("#pages").getByRole("link", { name: /Asymmetric encryption/ }).click();
+  await page.getByRole("heading", { name: "Two keys instead of one" }).waitFor();
+  const rsa = page.getByTestId("rsa");
+  await rsa.getByLabel("One letter").fill("A");
+  await rsa.getByText("6517 mod 3233 = 2790").waitFor(); // the example of every textbook
+  await rsa.getByText("27902753 mod 3233 = 65").waitFor();
+  await rsa.getByRole("button", { name: "Break this key" }).click();
+  await rsa.getByText("3233 = 53 × 61").waitFor();
+  await page.getByRole("button", { name: "Measure" }).click();
+  await page.getByTestId("speed").getByText(/times faster/).waitFor({ timeout: 20000 });
+  await page.getByLabel("Ada’s secret number").fill("6");
+  await page.getByLabel("Bob’s secret number").fill("15");
+  const found = await page.getByTestId("exchange").getByText(/^finds/).allInnerTexts();
+  assert.equal(found[0], found[1]);
+
+  await page.getByRole("link", { name: /Next page/ }).click();
+  await page.getByRole("heading", { name: "What the padlock of the browser means" }).waitFor();
+  const tunnel = page.getByTestId("tunnel");
+  for (const [mode, readers] of [["HTTP", 5], ["HTTPS", 4], ["HTTPS and end-to-end", 2]]) {
+    await tunnel.getByRole("button", { name: mode, exact: true }).click();
+    assert.equal(await tunnel.getByText("Meet me at eight").count(), readers, mode);
+  }
+  await page.getByTestId("connection").getByText("Yes, by TLS").waitFor();
+
+  await page.getByRole("link", { name: /Next page/ }).click();
+  const ratchet = page.getByTestId("ratchet");
+  const open = ratchet.getByText(": Readable by the thief");
+  await ratchet.getByRole("button", { name: "Steal Bob’s keys now" }).click();
+  assert.equal(await open.count(), 0, "the earlier messages stay closed");
+  for (const writer of ["Bob", "Ada", "Bob", "Ada"]) await ratchet.getByRole("button", { name: `${writer} writes` }).click();
+  await ratchet.getByText("The conversation has healed: 2 of 7 messages were readable.").waitFor();
+  assert.equal(await open.count(), 2);
+  await page.context().close();
+});
+
+await test("only one message shows its options, and links can be opened", async () => {
+  const shown = log(alice).getByRole("group", { name: "Message options" });
+  await openRow(alice, "Team");
+  await send(alice, "Read https://example.org/a?b=1. And <b>javascript:alert(1)</b>");
+  await send(alice, "Second one");
+  const more = async (text) => {
+    const message = log(alice).locator(".group").filter({ hasText: text }).last();
+    await message.hover();
+    await message.getByRole("button", { name: "Message options" }).click();
+  };
+  await more("Second one");
+  await shown.waitFor();
+  await more("Read https");
+  await log(alice).locator("[data-open]").filter({ hasText: "Read https" }).waitFor();
+  assert.equal(await shown.count(), 1, "the first one is closed");
+  await box(alice).click();
+  await shown.waitFor({ state: "detached" });
+  await more("Second one");
+  await alice.keyboard.press("Escape");
+  await shown.waitFor({ state: "detached" });
+  const link = log(bob).getByRole("link", { name: "https://example.org/a?b=1", exact: true });
+  await openRow(bob, "Team");
+  await link.waitFor();
+  assert.deepEqual(await link.evaluate(({ href, rel, target }) => [href, rel, target]), ["https://example.org/a?b=1", "noopener noreferrer nofollow", "_blank"]);
+  assert.equal(await log(bob).locator('a[href^="javascript"]').count(), 0);
+});
+
+await test("what is written while a message leaves is not lost, and a failed message comes back", async () => {
+  await alice.route("**/conversations/**", async (route) => {
+    if (route.request().method() === "POST") await new Promise((resolve) => setTimeout(resolve, 600));
+    await route.continue();
+  });
+  await box(alice).fill("Slow line");
+  await alice.keyboard.press("Enter");
+  await box(alice).pressSequentially("Already the next");
+  await log(alice).getByText("Slow line").waitFor();
+  assert.equal(await box(alice).inputValue(), "Already the next");
+  await alice.unroute("**/conversations/**");
+  await alice.route("**/conversations/**", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await alice.keyboard.press("Enter");
+  await alice.getByText("Something went wrong. Try again.").waitFor();
+  assert.equal(await box(alice).inputValue(), "Already the next");
+  await alice.unroute("**/conversations/**");
+  problems.splice(0, problems.length, ...problems.filter((problem) => problem !== "alice: Failed to load resource: net::ERR_FAILED"));
+  await box(alice).fill("");
+});
+
+await test("the shared content of a group, by kind and by month", async () => {
+  const png = await alice.screenshot({ clip: { x: 0, y: 0, width: 300, height: 200 } });
+  for (const file of [{ name: "sea.png", mimeType: "image/png", buffer: png }, { name: "hill.png", mimeType: "image/png", buffer: png }, { name: "plan.txt", mimeType: "text/plain", buffer: Buffer.from("the plan") }]) {
+    await alice.locator('form input[type="file"]').setInputFiles(file);
+    await alice.getByRole("button", { name: "Send", exact: true }).click();
+    await log(alice).getByText(file.name).or(log(alice).getByRole("img", { name: file.name })).first().waitFor();
+  }
+  await bob.locator("section, main").getByRole("heading", { level: 2, name: /Team/ }).getByRole("button").click(); // the name opens the panel too
+  const panel = bob.getByRole("dialog");
+  const tile = (name) => panel.getByRole("button", { name });
+  await tile(/^Photos 2/).waitFor();
+  await tile(/^Links 1/).waitFor();
+  await tile(/^Photos/).click();
+  await panel.getByRole("button", { name: /^hill\.png, / }).click();
+  const large = bob.getByRole("dialog", { name: "hill.png" });
+  await large.getByRole("img").waitFor();
+  await large.getByText("1 / 2").waitFor();
+  await large.getByRole("button", { name: "Older photo" }).click();
+  await bob.getByRole("dialog", { name: "sea.png" }).getByText("2 / 2").waitFor();
+  await bob.screenshot({ path: `${SHOTS}/shared-photo.png` });
+  await bob.keyboard.press("Escape");
+  await tile(/^Links/).click();
+  await panel.getByRole("link", { name: /example\.org/ }).waitFor();
+  await tile(/^Files/).click();
+  await panel.getByText("plan.txt").waitFor();
+  await panel.getByRole("link", { name: "Show in the conversation" }).first().click();
+  await bob.waitForURL(/\?m=\d+/);
+  await panel.waitFor({ state: "detached" });
+});
+
+await test("a phone shows the logo above the list and in a conversation", async () => {
+  await alice.setViewportSize({ width: 390, height: 844 });
+  await alice.goto(`${SITE}/conversations`);
+  const logo = alice.getByRole("link", { name: "Home page" }).filter({ visible: true });
+  await logo.waitFor();
+  await openRow(alice, "Team");
+  await logo.waitFor();
+  assert.equal(await logo.count(), 1);
+  await alice.setViewportSize({ width: 1280, height: 800 });
 });
 
 await test("disappearing messages", async () => {
@@ -960,7 +1082,7 @@ await test("look, theme and language are remembered, and no page scrolls sideway
     }
   }
   const visitor = await blank("visitor", { viewport: { width: 320, height: 700 }, locale: "fr-FR" });
-  for (const path of ["/", "/security", "/security/details", "/login", "/signup", "/forgot", "/error", "/nowhere"]) {
+  for (const path of ["/", "/security", "/security/encryption", "/security/https", "/security/signal", "/security/details", "/login", "/signup", "/forgot", "/error", "/nowhere"]) {
     if (path === "/nowhere") expected++;
     await visitor.goto(`${SITE}${path}`);
     const overflow = await visitor.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

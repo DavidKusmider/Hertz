@@ -11,11 +11,13 @@ interface ModalProps {
   title: string;
   /** A sheet slides in from the right and fills the height. */
   sheet?: boolean;
+  /** Room for a photo. */
+  wide?: boolean;
   afterLeave?: () => void;
   children: React.ReactNode;
 }
 
-const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, sheet, afterLeave, children }) => {
+const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, sheet, wide, afterLeave, children }) => {
   const t = useT();
   const hidden = sheet ? 'translate-x-full' : 'opacity-0 translate-y-3';
   const shown = sheet ? 'translate-x-0' : 'opacity-100 translate-y-0';
@@ -39,10 +41,10 @@ const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, sheet, afterLeave
               leave="ease-in duration-150" leaveFrom={shown} leaveTo={hidden}
             >
               <DialogPanel className={`flex w-full flex-col bg-surface p-5 text-ink shadow-float transition ${
-                sheet ? 'max-w-sm' : 'max-h-[92dvh] max-w-md overflow-y-auto rounded-t-panel sm:rounded-panel'
+                sheet ? 'max-w-md' : `max-h-[92dvh] ${wide ? 'max-w-3xl' : 'max-w-md'} overflow-y-auto rounded-t-panel sm:rounded-panel`
               }`}>
                 <div className="mb-4 flex items-start justify-between gap-4">
-                  <DialogTitle className="display pt-2 text-xl">{title}</DialogTitle>
+                  <DialogTitle className="display min-w-0 pt-2 text-xl">{title}</DialogTitle>
                   <button type="button" aria-label={t("Close")} className="icon-btn -mr-2" onClick={onClose}>
                     <HiXMark size={24} aria-hidden="true" />
                   </button>

@@ -1,7 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react'
+import { HiArrowRightOnRectangle, HiPaintBrush, HiTrash, HiUserPlus } from 'react-icons/hi2';
 import CustomizeModal from './CustomizeModal';
+import SharedView, { KINDS, Photo } from './SharedView';
+import { useShared, type Kind } from './useShared';
 import { useAction, useHertz } from '@/app/components/shell/HertzProvider';
 import Avatar from '@/app/components/signal/Avatar';
 import ConversationAvatar from '@/app/components/signal/ConversationAvatar';
@@ -17,7 +20,7 @@ import type { Conversation, Person } from "@/types";
 
 const TIMERS: [number | null, Text][] = [[null, "Never"], [3600, "After 1 hour"], [86400, "After 1 day"], [604800, "After 1 week"], [2592000, "After 30 days"]];
 
-/** Members and their signals, the timer, and the way out. */
+/** Who and what a conversation holds: its shared content, its members, its settings. */
 const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClose: () => void }> = ({ conversation, isOpen, onClose }) => {
   const t = useT();
   const run = useAction();
@@ -25,6 +28,8 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
   const [next, setNext] = useState<"add" | "look" | "leave" | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [kind, setKind] = useState<Kind | null>(null);
+  const { lists, hasFailed } = useShared(conversation.id, isOpen, conversation.last_id);
   const { id, is_direct, members, admins, creator } = conversation;
   const isCreator = creator === me.id && !is_direct;
   const isAdmin = isCreator || (!is_direct && admins.includes(me.id));
@@ -54,16 +59,37 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
       <Modal sheet isOpen={isOpen} onClose={onClose} title={titleOf(conversation)} afterLeave={() => {
         setNext(queued.current);
         queued.current = null;
+        setKind(null);
       }}>
-        {!is_direct && (
-          <div className="mb-5 flex items-center gap-4">
-            <ConversationAvatar conversation={conversation} />
-            <p className="min-w-0 flex-1 break-words">{conversation.about || <span className="text-muted">{t("No description yet.")}</span>}</p>
-          </div>
-        )}
-        {isAdmin && <button type="button" className="btn mb-5 self-start border border-muted" onClick={() => goTo("look")}>{t("Customise the group")}</button>}
+        {kind && lists ? <SharedView lists={lists} kind={kind} onKind={setKind} onLeave={onClose} /> : <>
+        <div className="mb-6 flex flex-col items-center gap-3 text-center">
+          <span className="panel-face"><ConversationAvatar conversation={conversation} /></span>
+          {!is_direct && <p className="max-w-full break-words">{conversation.about || <span className="text-muted">{t("No description yet.")}</span>}</p>}
+        </div>
+
+        <Part title={t("Shared here")}>
+          <ul className="grid grid-cols-2 gap-2">
+            {KINDS.map(({ kind: one, label, icon: Icon }) => (
+              <li key={one}>
+                <button type="button" disabled={!lists} onClick={() => setKind(one)} className="tile flex h-full w-full items-center gap-2.5 rounded-control bg-raised p-3 text-left text-sm font-semibold">
+                  <Icon size={22} aria-hidden="true" className="shrink-0 text-signal" />
+                  <span className="min-w-0 flex-1 leading-tight">{t(label)}</span>
+                  <span className="tabular-nums text-muted">{lists?.[one].length ?? "…"}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!!lists?.photos.length && (
+            <button type="button" className="photo mt-2 grid w-full grid-cols-4 gap-1.5" aria-label={t("All photos")} onClick={() => setKind("photos")}>
+              {lists.photos.slice(0, 4).map(({ key, file }) => <Photo key={key} file={file!} className="aspect-square rounded-control" />)}
+            </button>
+          )}
+          <p role="status" className="mt-2 text-xs text-muted">{t(hasFailed ? "The shared content could not be loaded. Check your connection." : lists ? "Sorted on this device: the server cannot see what is shared." : "Decrypting your messages…")}</p>
+        </Part>
+
+        <Part title={is_direct ? t("Signals") : t("{count} members", { count: members.length })}>
         <p className="text-sm text-muted">{t("Each member has a signal, drawn from their key. If it changes, their key has changed.")}</p>
-        <ul className="my-4 divide-y divide-line">
+        <ul className="my-2 divide-y divide-line">
           {all.map((member) => (
             <li key={member.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
               <Avatar user={member} />
@@ -94,15 +120,21 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
           ))}
         </ul>
         {isCreator && members.length > 1 && <p className="mb-4 text-sm text-muted">{t("Co-admins can add and remove members. Only you can name them or delete the group.")}</p>}
-        {isAdmin && <button type="button" className="btn btn-main mb-6 self-start" onClick={() => goTo("add")}>{t("Add a member")}</button>}
-        <div className="mb-6">
+        {isAdmin && <button type="button" className="btn btn-main" onClick={() => goTo("add")}><HiUserPlus size={19} aria-hidden="true" />{t("Add a member")}</button>}
+        </Part>
+
+        <Part title={t("Settings")}>
+        {isAdmin && <button type="button" className="btn mb-4 w-full border border-muted" onClick={() => goTo("look")}><HiPaintBrush size={19} aria-hidden="true" />{t("Customise the group")}</button>}
+        <div>
           <label htmlFor="timer" className="mb-1.5 block text-sm font-semibold">{t("New messages disappear")}</label>
           <select id="timer" className="field" disabled={isLoading} value={conversation.ttl ?? ""}
             onChange={({ target }) => work(() => run(setTimer(id, target.value ? Number(target.value) : null)))}>
             {TIMERS.map(([seconds, label]) => <option key={label} value={seconds ?? ""}>{t(label)}</option>)}
           </select>
         </div>
-        {!is_direct && <button type="button" className="btn btn-quiet mt-auto !text-needle" onClick={() => goTo("leave")}>{t(isCreator ? "Delete conversation" : "Leave conversation")}</button>}
+        {!is_direct && <button type="button" className="btn btn-quiet mt-4 w-full !text-needle" onClick={() => goTo("leave")}>{isCreator ? <HiTrash size={19} aria-hidden="true" /> : <HiArrowRightOnRectangle size={19} aria-hidden="true" />}{t(isCreator ? "Delete conversation" : "Leave conversation")}</button>}
+        </Part>
+        </>}
       </Modal>
 
       {next === "look" && <CustomizeModal isOpen conversation={conversation} onClose={() => setNext(null)} />}
@@ -133,5 +165,12 @@ const GroupPanel: React.FC<{ conversation: Conversation, isOpen: boolean, onClos
     </>
   )
 }
+
+const Part: React.FC<{ title: string, children: React.ReactNode }> = ({ title, children }) => (
+  <section aria-label={title} className="border-t border-line py-5">
+    <h3 className="mb-3 font-semibold">{title}</h3>
+    {children}
+  </section>
+);
 
 export default GroupPanel;

@@ -111,7 +111,8 @@ const en = {
       "It is a student project, and no independent expert has checked it. For a secret that puts somebody in danger, use Signal.",
     ],
   },
-  deeper: { text: "Do you want the details? The next pages show every exchange and algorithm, the life of a private key, and the protocol with its libraries and its weak points.", link: "Go deeper" },
+  deeper: { text: "Do you want the details? The next pages explain the ideas from the beginning, then open Hertz piece by piece.", link: "Go deeper" },
+  library: { title: "Seven pages", intro: "This page gives the overview. Three others explain the ideas that every secure messenger uses, and the last three open Hertz itself." },
   end: "The code is public. You can check every sentence of this page.", code: "Read the code",
 };
 
@@ -225,7 +226,8 @@ const fr: Content = {
       "C’est un projet d’étudiants, et aucun expert indépendant ne l’a vérifié. Pour un secret qui met quelqu’un en danger, utilisez Signal.",
     ],
   },
-  deeper: { text: "Vous voulez les détails ? Les pages suivantes montrent chaque échange et chaque algorithme, la vie d’une clé privée, et le protocole avec ses bibliothèques et ses points faibles.", link: "Aller plus loin" },
+  deeper: { text: "Vous voulez les détails ? Les pages suivantes expliquent les idées depuis le début, puis ouvrent Hertz pièce par pièce.", link: "Aller plus loin" },
+  library: { title: "Sept pages", intro: "Cette page donne la vue d’ensemble. Trois autres expliquent les idées que toute messagerie sûre utilise, et les trois dernières ouvrent Hertz lui-même." },
   end: "Le code est public. Vous pouvez vérifier chaque phrase de cette page.", code: "Voir le code",
 };
 

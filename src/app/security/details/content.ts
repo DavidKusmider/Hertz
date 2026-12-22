@@ -1,9 +1,7 @@
 import type { Lang } from "@/i18n";
 
-/** Order of the lanes in the exchanges. */
-export const LANES = ["browser", "server", "database", "friend"] as const;
-export type Lane = (typeof LANES)[number];
-type Step = [from: Lane, to: Lane, name: string, text: string];
+import type { FlowTexts } from "../Flows";
+
 type Sight = "clear" | "locked" | "none";
 
 const en = {
@@ -14,7 +12,7 @@ const en = {
     title: "Six exchanges, step by step",
     intro: "Choose an exchange, then follow it. An arrow on one line means that the work happens there, without the network.",
     play: "Play", pause: "Pause", next: "Next step", again: "Start again",
-    lanes: { browser: "Browser", server: "Server", database: "Database", friend: "Friend" } as Record<Lane, string>,
+    lanes: { browser: "Browser", server: "Server", database: "Database", friend: "Friend" },
     list: [
       { name: "Create an account", steps: [
         ["browser", "server", "Name, email address, password", "In a form with a secret token, over HTTPS."],
@@ -58,7 +56,7 @@ const en = {
         ["database", "friend", "The new member is notified", "With the name of the admin and of the group."],
         ["browser", "browser", "One more copy of each key", "From now on. Earlier messages have no copy for the new member, so they stay closed."],
       ] },
-    ] as { name: string, steps: Step[] }[],
+    ] as FlowTexts["list"],
   },
   algorithms: {
     title: "Every algorithm, and why",
@@ -82,24 +80,6 @@ const en = {
     steps: { entropy: "128 random bits", words: "The same bits, as words", hkdf: "HKDF-SHA-256 mixes them with your account number", key: "The AES-256 key of the backup" },
     changed: "{count} of 256 bits of the key are different. The backup does not open.",
     invalid: "The checksum is wrong, so Hertz refuses these words at once.",
-  },
-  exchange: {
-    title: "And Diffie-Hellman?",
-    intro: "Hertz does not use it for messages. It encrypts a random key with RSA, for each member. Diffie-Hellman works in another way: two people mix numbers in public, and find the same secret. Try it with small numbers.",
-    ada: "Ada’s secret number", bob: "Bob’s secret number", sends: "sends {value}", finds: "finds {value}",
-    eve: "Eve sees {g}, {p}, {A} and {B}, but not the secret. With numbers this small she could try them all. Real ones have more than 250 bits.",
-    same: "Both have the same secret, and it was never sent.",
-    table: {
-      head: ["", "Hertz: RSA for each member", "Signal: Diffie-Hellman, again and again"],
-      rows: [
-        ["The friend can be offline", "Yes", "Yes, with keys prepared in advance"],
-        ["Messages for a group", "One envelope for everybody", "Needs one more protocol for groups"],
-        ["A private key is stolen", "Earlier messages can be opened", "Earlier messages stay closed (forward secrecy)"],
-        ["Several devices, whole history", "Simple: 12 words bring everything back", "Hard: old keys are destroyed"],
-        ["Code to get right", "Little: Web Crypto does the work", "A lot, with state on each device"],
-      ],
-    },
-    choice: "This is a choice: Hertz keeps your history on every device, and pays for it with forward secrecy. The next improvement would be X25519 with the Double Ratchet of Signal.",
   },
   sight: {
     title: "Who can see what",
@@ -246,24 +226,6 @@ const fr: Details = {
     steps: { entropy: "128 bits aléatoires", words: "Les mêmes bits, en mots", hkdf: "HKDF-SHA-256 les mélange avec votre numéro de compte", key: "La clé AES-256 de la sauvegarde" },
     changed: "{count} bits de la clé sur 256 sont différents. La sauvegarde ne s’ouvre pas.",
     invalid: "La somme de contrôle est fausse : Hertz refuse ces mots tout de suite.",
-  },
-  exchange: {
-    title: "Et Diffie-Hellman ?",
-    intro: "Hertz ne l’utilise pas pour les messages. Il chiffre une clé aléatoire avec RSA, pour chaque membre. Diffie-Hellman marche autrement : deux personnes mélangent des nombres en public, et trouvent le même secret. Essayez avec de petits nombres.",
-    ada: "Nombre secret d’Ada", bob: "Nombre secret de Bob", sends: "envoie {value}", finds: "trouve {value}",
-    eve: "Eve voit {g}, {p}, {A} et {B}, mais pas le secret. Avec des nombres aussi petits, elle pourrait tous les essayer. Les vrais ont plus de 250 bits.",
-    same: "Les deux ont le même secret, et il n’a jamais été envoyé.",
-    table: {
-      head: ["", "Hertz : RSA pour chaque membre", "Signal : Diffie-Hellman, encore et encore"],
-      rows: [
-        ["L’ami peut être hors ligne", "Oui", "Oui, avec des clés préparées à l’avance"],
-        ["Messages pour un groupe", "Une enveloppe pour tous", "Demande un protocole de plus pour les groupes"],
-        ["Une clé privée est volée", "Les anciens messages peuvent être ouverts", "Les anciens messages restent fermés (confidentialité persistante)"],
-        ["Plusieurs appareils, tout l’historique", "Simple : 12 mots rendent tout", "Difficile : les vieilles clés sont détruites"],
-        ["Code à ne pas rater", "Peu : Web Crypto fait le travail", "Beaucoup, avec un état sur chaque appareil"],
-      ],
-    },
-    choice: "C’est un choix : Hertz garde votre historique sur chaque appareil, et le paie avec la confidentialité persistante. La prochaine amélioration serait X25519 avec le Double Ratchet de Signal.",
   },
   sight: {
     title: "Qui peut voir quoi",

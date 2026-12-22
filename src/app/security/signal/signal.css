@@ -1,0 +1,8 @@
+.ratchet-chain { max-width: 88%; padding: 0.75rem 0.9rem; border-radius: var(--radius-panel); background: var(--raised); align-self: flex-start; }
+.ratchet-chain.is-bob { align-self: flex-end; }
+.ratchet-wheel { color: var(--signal); animation: ratchet-turn 900ms var(--ease) both; }
+@keyframes ratchet-turn { from { transform: rotate(-300deg) scale(0.4); } }
+.ratchet-key { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border-radius: var(--radius-control); background: var(--surface); font-family: var(--font-martian), monospace; font-size: 0.8125rem; transition: background 300ms; }
+.ratchet-key.is-open { background: var(--needle); color: var(--on-needle); }
+.ratchet-key.is-healed { background: var(--signal); color: var(--on-signal); }
+.ratchet-theft { padding: 0.3rem 0.6rem; border: 2px dashed var(--needle); border-radius: var(--radius-control); font-size: 0.8125rem; font-weight: 600; }

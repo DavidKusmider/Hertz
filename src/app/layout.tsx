@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 import localFont from "next/font/local";
 import { Toaster } from "react-hot-toast";
+import PressWaves from "./components/ui/PressWaves";
 import { LangProvider } from "@/i18n/client";
 import { getDictionary, getLang, getT } from "@/i18n/server";
 import { looks, toLook } from "@/utils/looks";
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             },
           }}
         />
+        <PressWaves />
         <LangProvider lang={lang} french={await getDictionary()}>{children}</LangProvider>
       </body>
     </html>

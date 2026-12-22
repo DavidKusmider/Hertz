@@ -2,19 +2,13 @@ import Link from "next/link";
 import { HiArrowLeft, HiArrowRight } from "react-icons/hi2";
 import SiteHeader from "@/app/components/ui/SiteHeader";
 import Logo from "@/app/components/ui/Logo";
-import type { Text } from "@/i18n";
 import { getT } from "@/i18n/server";
 import { getAccount } from "@/server/account";
 import DocTabs from "./DocTabs";
+import { PAGES } from "./pages";
 import "./security.css";
 
 export const CODE = "https://github.com/DavidKusmider/Hertz-Application-de-Messagerie-S-curis-e-avec-Cryptographie-Avanc-e";
-const PAGES: { href: string, name: Text }[] = [
-  { href: "/security", name: "Overview" },
-  { href: "/security/details", name: "In depth" },
-  { href: "/security/keys", name: "Private keys" },
-  { href: "/security/protocol", name: "Protocol and libraries" },
-];
 
 export interface DocSection { id: string; title: string; body: React.ReactNode }
 interface DocPageProps {
@@ -26,7 +20,7 @@ interface DocPageProps {
   sections: DocSection[];
   /** Under the introduction. */
   start?: React.ReactNode;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 /** A long page: title, sections, a list of them that stays on screen, and the way to the other pages. */
@@ -70,8 +64,8 @@ const DocPage: React.FC<DocPageProps> = async ({ page, title, intro, contents, s
             </section>
           ))}
           <div className="mt-14 border-t border-line pt-6">
-            {children}
-            {next && <Link href={next.href} className="btn btn-main mt-6">{t("Next page: {name}", { name: t(next.name) })}<HiArrowRight size={18} aria-hidden="true" /></Link>}
+            {children && <div className="mb-6">{children}</div>}
+            {next && <Link href={next.href} className="btn btn-main">{t("Next page: {name}", { name: t(next.name) })}<HiArrowRight size={18} aria-hidden="true" /></Link>}
           </div>
         </div>
       </div>

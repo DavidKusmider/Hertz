@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getLang } from "@/i18n/server";
 import { content } from "./content";
 import DocPage, { CODE } from "./DocPage";
 import Journey from "./Journey";
 import KeysPicture from "./KeysPicture";
 import Lab from "./Lab";
+import Library from "./Library";
 import SignalGrid from "./SignalGrid";
 import Strength from "./Strength";
 import Threats from "./Threats";
@@ -16,6 +16,7 @@ export const generateMetadata = async (): Promise<Metadata> => ({ title: content
 export default async function SecurityPage() {
   const c = content[await getLang()];
   const sections = [
+    { id: "pages", title: c.library.title, body: <><p className="lead">{c.library.intro}</p><Library /></> },
     { id: "journey", title: c.journey.title, body: <><p className="lead">{c.journey.intro}</p><Journey c={c.journey} /></> },
     { id: "keys", title: c.keys.title, body: <KeysPicture c={c.keys} /> },
     { id: "envelope", title: c.lab.title, body: <><p className="lead">{c.lab.intro}</p><Lab c={c.lab} /></> },
@@ -35,7 +36,7 @@ export default async function SecurityPage() {
 
   return (
     <DocPage page="/security" title={c.title} intro={c.intro} contents={c.contents} sections={sections}
-      start={<Link href="/security/details" className="btn btn-home mt-6">{c.deeper.link}</Link>}>
+      start={<a href="#pages" className="btn btn-home mt-6">{c.deeper.link}</a>}>
       <p className="mb-5 max-w-prose">{c.deeper.text}</p>
       <p>{c.end} <a className="font-semibold underline underline-offset-4" href={CODE}>{c.code}</a></p>
     </DocPage>

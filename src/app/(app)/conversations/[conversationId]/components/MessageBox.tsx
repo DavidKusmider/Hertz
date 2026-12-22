@@ -1,7 +1,6 @@
 'use client';
 
 import clsx from "clsx";
-import { useState } from "react";
 import { HiArrowUturnLeft, HiArrowUturnRight, HiClock, HiEllipsisHorizontal, HiPencil, HiTrash } from "react-icons/hi2";
 import FileView from "./FileView";
 import { useHertz } from "@/app/components/shell/HertzProvider";
@@ -28,28 +27,30 @@ interface MessageBoxProps extends MessageActions {
   isFollowUp: boolean;
   isLive: boolean;
   isFocused: boolean;
+  /** Its options are open. The list decides: only one message at a time. */
+  isOpen: boolean;
+  onToggle: (isOpen: boolean) => void;
 }
 
 const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🎉"];
 
-const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFollowUp, isLive, isFocused, onReply, onForward, onEdit, onDelete, onReact }) => {
+const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFollowUp, isLive, isFocused, isOpen, onToggle, onReply, onForward, onEdit, onDelete, onReact }) => {
   const t = useT();
   const { me, person } = useHertz();
-  const [isOpen, setIsOpen] = useState(false);
   const isOwn = message.id_user === me.id;
   const author = person(message.id_user);
   const nameOf = (id: string) => (id === me.id ? t("You") : person(id)?.user_pseudo ?? t("Unknown person"));
   const { state, body } = message;
   const counts = Array.from(new Set(message.reactions.map(({ emoji }) => emoji)));
   const close = (action: () => void) => () => {
-    setIsOpen(false);
+    onToggle(false);
     action();
   };
 
   const notice = "rounded-bubble border border-dashed border-muted px-4 py-2 text-muted";
 
   return (
-    <div className={clsx('group flex gap-2.5', isOwn && 'justify-end', isFollowUp ? 'mt-1' : 'mt-4')}>
+    <div data-open={isOpen || undefined} className={clsx('group flex gap-2.5', isOwn && 'justify-end', isFollowUp ? 'mt-1' : 'mt-4')}>
       {!isOwn && (isFollowUp ? <span className="w-9 shrink-0" /> : <Avatar user={author} className="h-9 w-9" />)}
       <div className={clsx('flex min-w-0 max-w-[88%] flex-col lg:max-w-[65ch]', isOwn && 'items-end')}>
         {!isFollowUp && (
@@ -85,7 +86,7 @@ const MessageBox: React.FC<MessageBoxProps> = ({ message, answered, time, isFoll
                 {body.file && <FileView file={body.file} />}
                 {body.text && <Decrypted text={body.text} isLive={isLive} />}
               </div>
-              <button type="button" aria-label={t("Message options")} aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}
+              <button type="button" aria-label={t("Message options")} aria-expanded={isOpen} onClick={() => onToggle(!isOpen)}
                 className={clsx("icon-btn message-more !h-8 !w-8", isOpen && "!opacity-100")}>
                 <HiEllipsisHorizontal size={20} aria-hidden="true" />
               </button>
